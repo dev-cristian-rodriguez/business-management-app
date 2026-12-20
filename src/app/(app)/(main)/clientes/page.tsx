@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { ContactList } from "@/components/contacts";
+import { MainHeader } from "@/components/shell/main-header";
+import { requirePage } from "@/server/auth";
+import { getContacts } from "@/server/queries";
+
+export const metadata: Metadata = { title: "Clientes" };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = ((await searchParams).q ?? "").trim().slice(0, 80);
+  const { business } = await requirePage();
+  const { rows, total } = await getContacts(business.id, "client", q);
+  return (
+    <>
+      <MainHeader title="Clientes" />
+      <div className="flex flex-1 flex-col px-4 pt-4 md:px-0">
+        <ContactList kind="client" rows={rows} total={total} q={q} />
+      </div>
+    </>
+  );
+}

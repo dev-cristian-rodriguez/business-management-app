@@ -1,0 +1,46 @@
+"use client";
+
+import { Eye, EyeOff } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Button, cn, ErrorText, Field, inputClass } from "@/components/ui/core";
+import { send } from "@/lib/client-api";
+
+export function LoginForm({ next }: { next: string }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const { error } = await send("POST", "/api/auth/login", { email, password });
+    if (error) {
+      setBusy(false);
+      return setError(error);
+    }
+    window.location.href = next;
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-8 space-y-4">
+      <Field label="Correo electrónico">
+        <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="tu@correo.com" />
+      </Field>
+      <Field label="Contraseña">
+        <div className="relative">
+          <input className={cn(inputClass, "pr-12")} type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface" aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}>
+            {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+      </Field>
+      <ErrorText>{error}</ErrorText>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        {busy ? "Ingresando..." : "Iniciar sesión"}
+      </Button>
+    </form>
+  );
+}

@@ -1,0 +1,19 @@
+import { prisma } from "@/lib/db";
+import { AppError, ok, readJson, route } from "@/lib/http";
+import { registerSchema } from "@/lib/validators";
+import { createSession, hashPassword, rateLimit } from "@/server/auth";
+import { createBusiness } from "@/server/ledger";
+
+export const POST = route(async (req) => {
+  await rateLimit("register", 20);
+  const input = registerSchema.parse(await readJson(req));
+  if (await prisma.user.findUnique({ where: { email: input.email } })) throw new AppError("Ya existe una cuenta con ese correo", 409);
+  const passwordHash = await hashPassword(input.password);
+  const user = await prisma.$transaction(async (tx) => {
+    const u = await tx.user.create({ data: { name: input.name, email: input.email, passwordHash } });
+    await createBusiness(u.id, { name: input.businessName, category: input.businessCategory }, tx);
+    return u;
+  });
+  await createSession(user.id);
+  return ok({ ok: true }, 201);
+});

@@ -1,0 +1,426 @@
+// business-management-app — business ledger (sales, expenses, debts, inventory, contacts, quotes).
+//
+// Multi-tenant: a User belongs to one or more Business through Membership (with a role).
+// Every business record (clients, products, transactions, debts...) carries businessId and
+// every query is scoped by it.
+//
+// Money: integer COP (pesos) in Int columns — never floats.
+// Quantities: Decimal(14,3) so a product can be sold by unit, kg, lb, litre, etc.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Accounts ─────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  EMPLOYEE
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  passwordHash     String
+  activeBusinessId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  memberships  Membership[]
+  sessions     Session[]
+  transactions Transaction[]   @relation("CreatedBy")
+  movements    StockMovement[]
+  quotes       Quote[]
+}
+
+/// id = SHA-256 of the opaque token stored in the httpOnly cookie (raw token never persisted).
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Business {
+  id           String   @id @default(cuid())
+  name         String
+  category     String // free text: "Tienda", "Carnicería", "Avícola", ...
+  phone        String?
+  address      String?
+  taxId        String? // NIT / documento
+  txCounter    Int      @default(0) // sequential "Transacción #N"
+  quoteCounter Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members           Membership[]
+  clients           Client[]
+  suppliers         Supplier[]
+  products          Product[]
+  productImages     ProductImage[]
+  expenseCategories ExpenseCategory[]
+  transactions      Transaction[]
+  debts             Debt[]
+  stockMovements    StockMovement[]
+  quotes            Quote[]
+}
+
+model Membership {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  role       Role     @default(EMPLOYEE)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+// ───────────────────────────── Contacts ─────────────────────────────
+
+model Client {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String?
+  email      String?
+  document   String?
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  transactions Transaction[]
+  debts        Debt[]
+  quotes       Quote[]
+
+  @@index([businessId, name])
+}
+
+model Supplier {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String?
+  email      String?
+  document   String?
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  transactions Transaction[]
+  debts        Debt[]
+
+  @@index([businessId, name])
+}
+
+// ───────────────────────────── Inventory ─────────────────────────────
+
+enum ProductUnit {
+  UNIT
+  KG
+  G
+  LB
+  L
+  ML
+  M
+  BOX
+  PACK
+  SERVICE
+}
+
+model Product {
+  id                String        @id @default(cuid())
+  businessId        String
+  business          Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  sku               String? // code / barcode
+  category          String? // free-text product category
+  unit              ProductUnit   @default(UNIT)
+  trackStock        Boolean       @default(true) // false for services
+  salePrice         Int // COP per unit
+  costPrice         Int // COP per unit
+  stockQty          Decimal       @default(0) @db.Decimal(14, 3)
+  lowStockThreshold Decimal       @default(5) @db.Decimal(14, 3)
+  imageId           String?       @unique
+  image             ProductImage? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  items      TransactionItem[]
+  movements  StockMovement[]
+  quoteItems QuoteItem[]
+
+  @@index([businessId, name])
+}
+
+/// Images live in Postgres so the app stays 100% local and self-contained.
+model ProductImage {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  mime       String
+  data       Bytes
+  createdAt  DateTime @default(now())
+
+  product Product?
+
+  @@index([businessId])
+}
+
+enum StockMovementType {
+  INITIAL
+  SALE
+  SALE_REVERSAL
+  PURCHASE
+  PURCHASE_REVERSAL
+  ADJUSTMENT
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  businessId    String
+  business      Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type          StockMovementType
+  quantity      Decimal           @db.Decimal(14, 3) // signed delta
+  stockAfter    Decimal           @db.Decimal(14, 3)
+  note          String?
+  transactionId String?
+  transaction   Transaction?      @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  userId        String?
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+
+  @@index([productId, createdAt])
+  @@index([businessId])
+}
+
+// ───────────────────────────── Ledger ─────────────────────────────
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionOrigin {
+  SALE // venta de productos
+  FREE_SALE // venta libre
+  EXPENSE
+  DEBT_PAYMENT // abono
+}
+
+/// PAID counts in Balance immediately; CREDIT lives in Deudas until abonada.
+enum TransactionStatus {
+  PAID
+  CREDIT
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  NEQUI
+  DAVIPLATA
+  OTHER
+}
+
+/// Per-business, editable expense categories (Arriendo, Nómina, Compra de productos...).
+model ExpenseCategory {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  icon       String   @default("receipt") // lucide icon key, see src/lib/catalog.ts
+  isPurchase Boolean  @default(false) // "Compra de productos": offers restocking inventory
+  sortOrder  Int      @default(0)
+  archived   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  transactions Transaction[]
+
+  @@unique([businessId, name])
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  businessId  String
+  business    Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number      Int // per-business sequence → "Transacción #14"
+  type        TransactionType
+  origin      TransactionOrigin
+  status      TransactionStatus
+  occurredAt  DateTime
+  subtotal    Int // COP before discount
+  discount    Int               @default(0)
+  amount      Int // COP total (subtotal - discount), always > 0
+  description String
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  categoryId  String?
+  category    ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  clientId    String?
+  client      Client?          @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  supplierId  String?
+  supplier    Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdBy   User?            @relation("CreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  items        TransactionItem[]
+  payments     TransactionPayment[]
+  debt         Debt?
+  debtPayments DebtPayment[]
+  movements    StockMovement[]
+  quote        Quote?
+
+  @@unique([businessId, number])
+  @@index([businessId, occurredAt])
+  @@index([clientId])
+  @@index([supplierId])
+}
+
+/// Split payments: a PAID sale can be paid with several methods (1..8 pagos).
+model TransactionPayment {
+  id            String        @id @default(cuid())
+  transactionId String
+  transaction   Transaction   @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  method        PaymentMethod
+  amount        Int
+
+  @@index([transactionId])
+}
+
+model TransactionItem {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name          String // snapshot
+  unit          ProductUnit @default(UNIT)
+  quantity      Decimal     @db.Decimal(14, 3)
+  unitPrice     Int // COP snapshot (editable at sale time)
+  unitCost      Int // COP snapshot, used for "Ganancia"
+  subtotal      Int
+
+  @@index([transactionId])
+  @@index([productId])
+}
+
+enum DebtKind {
+  RECEIVABLE // Por cobrar
+  PAYABLE // Por pagar
+}
+
+enum DebtStatus {
+  OPEN
+  PAID
+}
+
+model Debt {
+  id             String     @id @default(cuid())
+  businessId     String
+  business       Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind           DebtKind
+  status         DebtStatus @default(OPEN)
+  description    String
+  originalAmount Int
+  balance        Int
+  occurredAt     DateTime
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  clientId      String?
+  client        Client?      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  supplierId    String?
+  supplier      Supplier?    @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  payments DebtPayment[]
+
+  @@index([businessId, kind, status])
+  @@index([clientId])
+  @@index([supplierId])
+}
+
+model DebtPayment {
+  id            String        @id @default(cuid())
+  debtId        String
+  debt          Debt          @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  amount        Int
+  method        PaymentMethod
+  occurredAt    DateTime
+  note          String?
+  createdAt     DateTime      @default(now())
+  /// The PAID INCOME/EXPENSE transaction this abono produced in Balance.
+  transactionId String?
+  transaction   Transaction?  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([debtId])
+  @@index([transactionId])
+}
+
+// ───────────────────────────── Quotes ─────────────────────────────
+
+enum QuoteStatus {
+  OPEN
+  CONVERTED
+}
+
+model Quote {
+  id          String       @id @default(cuid())
+  businessId  String
+  business    Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number      Int
+  status      QuoteStatus  @default(OPEN)
+  subtotal    Int
+  discount    Int          @default(0)
+  total       Int
+  notes       String?
+  validUntil  DateTime?
+  createdAt   DateTime     @default(now())
+  clientId    String?
+  client      Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  saleId      String?      @unique
+  sale        Transaction? @relation(fields: [saleId], references: [id], onDelete: SetNull)
+
+  items QuoteItem[]
+
+  @@unique([businessId, number])
+}
+
+model QuoteItem {
+  id        String      @id @default(cuid())
+  quoteId   String
+  quote     Quote       @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  unit      ProductUnit @default(UNIT)
+  quantity  Decimal     @db.Decimal(14, 3)
+  unitPrice Int
+  subtotal  Int
+
+  @@index([quoteId])
+}
