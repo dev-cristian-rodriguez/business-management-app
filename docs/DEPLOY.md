@@ -46,6 +46,7 @@ app.example.com {
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | yes | (none) | Postgres connection string. In `docker-compose.prod.yml` it is built from `POSTGRES_*`. |
+| `DB_PORT` | no (local dev) | `5433` | Host port of the development Postgres in `docker-compose.yml`. Not used by `docker-compose.prod.yml`, where Postgres isn't published. |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | compose | `bm_admin` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
 | `APP_URL` | yes | `http://localhost:3000` | Public base URL, used for links in emails (password reset, email verification). |
 | `APP_PORT` | no | `3000` | Host port that compose publishes. |
@@ -111,11 +112,12 @@ docker compose -f docker-compose.prod.yml start app
 A backup you have never restored is a hope, not a backup. Restore the latest dump into a scratch database and check it:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec postgres createdb -U business bm_restore_drill
+# bm_admin is the default POSTGRES_USER; use yours if you changed it.
+docker compose -f docker-compose.prod.yml exec postgres createdb -U bm_admin bm_restore_drill
 POSTGRES_DB=bm_restore_drill CONFIRM=bm_restore_drill scripts/restoreDb.sh "$(ls -1t /srv/backups/*.dump | head -1)"
-docker compose -f docker-compose.prod.yml exec postgres psql -U business -d bm_restore_drill \
+docker compose -f docker-compose.prod.yml exec postgres psql -U bm_admin -d bm_restore_drill \
   -c 'select count(*) as transactions, max("createdAt") as latest from "Transaction";'
-docker compose -f docker-compose.prod.yml exec postgres dropdb -U business bm_restore_drill
+docker compose -f docker-compose.prod.yml exec postgres dropdb -U bm_admin bm_restore_drill
 ```
 
 The counts and the latest date should match production as of the backup time.
@@ -137,7 +139,18 @@ The response is `Cache-Control: no-store` and reveals nothing sensitive. The ima
 - `docker compose -f docker-compose.prod.yml logs -f app` follows them. Compose rotates them (`json-file`, 5 × 10 MB). Ship them to CloudWatch, Loki or Datadog with your platform's log driver.
 - With `MAIL_DRIVER=mock`, emails aren't sent. The `[mock-mail]` log line has the link, and the message is saved under `/app/.data/mail-outbox` in the `appdata` volume.
 
-## 7. Security headers
+## 7. Housekeeping
+
+The app server cleans up after itself, so no cron job is needed. About a minute after start-up, and then every `MAINTENANCE_INTERVAL_HOURS` (default 24), it deletes:
+
+- expired sessions, and used or expired password-reset and email-verification tokens;
+- stale rate-limit counters;
+- product photos uploaded more than a day ago but never attached to a product (metadata and object);
+- activity-log entries older than `AUDIT_RETENTION_DAYS` (default 730; `0` keeps them forever).
+
+Each run logs one `maintenance.done` line with the counts. Every step is idempotent, so several app instances running it at the same time is harmless. To run it from an external scheduler instead, set `MAINTENANCE_INTERVAL_HOURS=0` and run `npm run maintenance` from a checkout of the repository with `DATABASE_URL` set (the runtime image doesn't include the script runner).
+
+## 8. Security headers
 
 `next.config.ts` sends these headers on every response:
 
@@ -152,7 +165,7 @@ The `X-Powered-By` header is disabled.
 
 If you add a third-party service (analytics, Sentry, an S3 or CDN domain for images), extend the CSP in `next.config.ts`, or the browser will block it. Your reverse proxy shouldn't add a second, conflicting CSP. Once you're sure every subdomain is HTTPS, consider submitting the domain to the HSTS preload list.
 
-## 8. Upgrade checklist
+## 9. Upgrade checklist
 
 1. Read the changes since your deployed version. Look especially for new migrations in `prisma/migrations` and new environment variables in `.env.example`.
 2. Back up: `scripts/backupDb.sh`. Confirm that the new file exists and isn't tiny.
