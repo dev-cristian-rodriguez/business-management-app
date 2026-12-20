@@ -6,10 +6,11 @@ import { PAYMENT_METHODS } from "@/lib/catalog";
 import { cn } from "../ui/core";
 import { MethodIcon } from "../ui/icons";
 
-export function MethodGrid({ value, onChange }: { value: PaymentMethod; onChange: (m: PaymentMethod) => void }) {
+/** Payment method tiles. `compact`: smaller tiles for the desktop checkout panel. */
+export function MethodGrid({ value, onChange, compact }: { value: PaymentMethod; onChange: (m: PaymentMethod) => void; compact?: boolean }) {
   const tc = useTranslations("catalog");
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className={cn("grid grid-cols-3", compact ? "gap-2" : "gap-2.5")}>
       {PAYMENT_METHODS.map((m) => (
         <button
           key={m}
@@ -17,11 +18,12 @@ export function MethodGrid({ value, onChange }: { value: PaymentMethod; onChange
           aria-pressed={value === m}
           onClick={() => onChange(m)}
           className={cn(
-            "flex h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-white px-1 text-center text-[13.5px] font-semibold leading-tight transition",
+            "flex flex-col items-center justify-center rounded-2xl border-2 bg-card px-1 text-center font-semibold leading-tight transition",
+            compact ? "h-[64px] gap-1 rounded-xl text-[12px]" : "h-[88px] gap-2 text-[13.5px]",
             value === m ? "border-income text-ink shadow-sm" : "border-line text-ink-soft hover:border-line-strong",
           )}
         >
-          <MethodIcon method={m} size={26} />
+          <MethodIcon method={m} size={compact ? 20 : 26} />
           {tc(`method.${m}`)}
         </button>
       ))}

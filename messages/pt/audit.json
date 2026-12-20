@@ -101,5 +101,12 @@
     "total": "Total",
     "none": "Nenhum",
     "open": "Ver o que foi excluído"
+  },
+  "table": {
+    "time": "Hora",
+    "member": "Membro",
+    "activity": "Atividade",
+    "detail": "Detalhe",
+    "view": "Ver"
   }
 }

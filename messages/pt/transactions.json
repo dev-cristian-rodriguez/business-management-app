@@ -31,7 +31,8 @@
     "quote": "Orçamento",
     "products": "Lista de produtos",
     "payments": "Pagamentos",
-    "appliedTo": "Aplicado a"
+    "appliedTo": "Aplicado a",
+    "unitPrice": "Preço unitário"
   },
   "receipt": {
     "metaTitle": "Comprovante",

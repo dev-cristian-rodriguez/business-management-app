@@ -101,5 +101,12 @@
     "total": "Total",
     "none": "None",
     "open": "See what was deleted"
+  },
+  "table": {
+    "time": "Time",
+    "member": "Member",
+    "activity": "Activity",
+    "detail": "Detail",
+    "view": "View"
   }
 }

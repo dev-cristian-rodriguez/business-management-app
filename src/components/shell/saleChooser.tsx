@@ -36,7 +36,7 @@ export function SaleChooser({ open, opts, onClose }: { open: boolean; opts: { cl
       <ul className="space-y-3 pt-2">
         {items.map((it) => (
           <li key={it.href}>
-            <Link href={it.href} onClick={onClose} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 transition hover:border-ink/30 hover:shadow-card">
+            <Link href={it.href} onClick={onClose} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-3 transition hover:border-ink/30 hover:shadow-card">
               <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl ${it.bg}`}>{it.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold">{it.title}</span>

@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/*
+ * Theme. Components use these tokens only (never raw white/black for surfaces), so the
+ * dark palette below re-colors the whole app. The theme comes from the `bm_theme` cookie,
+ * rendered as <html data-theme="light|dark|system">; "system" follows the OS setting.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-brand: #ffd23f;
   --color-brand-strong: #f5c211;
@@ -8,31 +15,45 @@
   --color-ink-soft: #2a3746;
   --color-muted: #5f6c7b;
   --color-subtle: #8a96a3;
-  --color-line: #e2e7ed;
+  --color-line: #e4e8ee;
   --color-line-strong: #cbd3dc;
-  --color-surface: #f3f5f8;
+  --color-surface: #f4f6f9;
+  --color-card: #ffffff;
+  /** Dark surfaces with white text (hero card, primary button, active chip), in both themes. */
+  --color-inverse: #16212e;
+  --color-inverse-soft: #2a3746;
   --color-income: #0d8a56;
   --color-income-soft: #e5f5ed;
-  --color-expense: #a8202f;
+  --color-expense: #b42335;
   --color-expense-soft: #fcebed;
   --color-info: #1a6ed8;
   --color-info-soft: #e8f1fd;
   --color-warn: #a15c00;
   --color-warn-soft: #fff3df;
+  --color-violet: #6d4fd8;
+  --color-violet-soft: #f0ecfd;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --shadow-card: 0 1px 2px rgb(22 33 46 / 0.04), 0 1px 3px rgb(22 33 46 / 0.06);
-  --shadow-float: 0 10px 30px -10px rgb(22 33 46 / 0.35);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.05);
+  --shadow-elevated: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -6px rgb(16 24 40 / 0.1);
+  --shadow-popover: 0 12px 40px -8px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.06);
+  --shadow-float: 0 10px 30px -10px rgb(16 24 40 / 0.35);
 
   --animate-sheet-up: sheet-up 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-drawer-in: drawer-in 0.26s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-pop: pop 0.18s ease-out;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
 
   @keyframes sheet-up {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -42,15 +63,78 @@
     from { opacity: 0; transform: translateY(6px) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
+  @keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
 }
 
+/* Dark palette: explicit choice, or the OS preference when the theme is "system". */
 @layer base {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-brand-soft: rgb(255 210 63 / 0.14);
+    --color-ink: #e7ecf2;
+    --color-ink-soft: #c5cfda;
+    --color-muted: #9ba7b4;
+    --color-subtle: #76838f;
+    --color-line: #243041;
+    --color-line-strong: #33414f;
+    --color-surface: #0c121a;
+    --color-card: #141c26;
+    --color-inverse: #233246;
+    --color-inverse-soft: #2c3e55;
+    --color-income: #3cc98a;
+    --color-income-soft: rgb(60 201 138 / 0.14);
+    --color-expense: #f2707f;
+    --color-expense-soft: rgb(242 112 127 / 0.14);
+    --color-info: #62a6ff;
+    --color-info-soft: rgb(98 166 255 / 0.14);
+    --color-warn: #f0a845;
+    --color-warn-soft: rgb(240 168 69 / 0.14);
+    --color-violet: #a48bff;
+    --color-violet-soft: rgb(164 139 255 / 0.14);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.45);
+    --shadow-popover: 0 16px 48px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-theme="system"] {
+      color-scheme: dark;
+      --color-brand-soft: rgb(255 210 63 / 0.14);
+      --color-ink: #e7ecf2;
+      --color-ink-soft: #c5cfda;
+      --color-muted: #9ba7b4;
+      --color-subtle: #76838f;
+      --color-line: #243041;
+      --color-line-strong: #33414f;
+      --color-surface: #0c121a;
+      --color-card: #141c26;
+      --color-inverse: #233246;
+      --color-inverse-soft: #2c3e55;
+      --color-income: #3cc98a;
+      --color-income-soft: rgb(60 201 138 / 0.14);
+      --color-expense: #f2707f;
+      --color-expense-soft: rgb(242 112 127 / 0.14);
+      --color-info: #62a6ff;
+      --color-info-soft: rgb(98 166 255 / 0.14);
+      --color-warn: #f0a845;
+      --color-warn-soft: rgb(240 168 69 / 0.14);
+      --color-violet: #a48bff;
+      --color-violet-soft: rgb(164 139 255 / 0.14);
+      --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+      --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.45);
+      --shadow-popover: 0 16px 48px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+    }
+  }
+
   html { -webkit-tap-highlight-color: transparent; }
   body { @apply bg-surface text-ink antialiased; font-feature-settings: "cv11", "ss01"; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-ink; }
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; }
+  ::selection { background: rgb(255 210 63 / 0.45); }
 }
 
 @utility no-scrollbar {
@@ -58,7 +142,26 @@
   &::-webkit-scrollbar { display: none; }
 }
 @utility tnum { font-variant-numeric: tabular-nums; }
+/* Thin, theme-aware scrollbars for scrollable panels on desktop. */
+@utility thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
 
+/* Paper is white: printing always uses the light palette. */
 @media print {
+  [data-theme] {
+    color-scheme: light;
+    --color-ink: #16212e;
+    --color-ink-soft: #2a3746;
+    --color-muted: #5f6c7b;
+    --color-subtle: #8a96a3;
+    --color-line: #e4e8ee;
+    --color-line-strong: #cbd3dc;
+    --color-surface: #ffffff;
+    --color-card: #ffffff;
+    --color-income: #0d8a56;
+    --color-expense: #b42335;
+  }
   body { background: white; }
 }

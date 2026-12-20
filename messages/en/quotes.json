@@ -10,7 +10,8 @@
     "emptyTitle": "You don't have any quotes yet",
     "emptyBody": "Create quotes with your products, share them on WhatsApp, and turn them into a sale with one tap.",
     "item": "Quote #{number}",
-    "products": "{count, plural, one {{qty} product} other {{qty} products}}"
+    "products": "{count, plural, one {{qty} product} other {{qty} products}}",
+    "subtitle": "Prices you share with customers, ready to turn into a sale"
   },
   "status": {
     "converted": "Sold",
@@ -26,7 +27,10 @@
     "product": "Product",
     "qtyShort": "Qty",
     "price": "Price",
-    "convertedTo": "Converted into <link>sale #{number}</link>."
+    "convertedTo": "Converted into <link>sale #{number}</link>.",
+    "items": "Products",
+    "validLabel": "Valid until",
+    "createdBy": "Created by"
   },
   "share": {
     "header": "Quote #{number} · {date}",
@@ -42,5 +46,22 @@
     "print": "Print",
     "confirmTitle": "Delete quote #{number}?",
     "confirmBody": "This doesn't affect your inventory or your balance."
+  },
+  "kpi": {
+    "open": "Open quotes",
+    "openHint": "{count, plural, =0 {None waiting} one {# waiting for an answer} other {# waiting for an answer}}",
+    "converted": "Turned into sales",
+    "recent": "{count, plural, one {Of the last # quote} other {Of the last # quotes}}",
+    "rate": "Conversion rate",
+    "rateHint": "Quotes that became a sale"
+  },
+  "table": {
+    "quote": "Quote",
+    "customer": "Customer",
+    "date": "Date",
+    "validUntil": "Valid until",
+    "items": "Products",
+    "status": "Status",
+    "total": "Total"
   }
 }

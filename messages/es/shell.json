@@ -32,7 +32,10 @@
     "general": "General",
     "management": "Gestión",
     "sale": "Venta",
-    "expense": "Gasto"
+    "expense": "Gasto",
+    "newSale": "Nueva venta",
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú"
   },
   "switcher": {
     "title": "Tus negocios",
@@ -84,5 +87,64 @@
   },
   "pdf": {
     "unavailable": "Disponible cuando se configure el almacenamiento de archivos"
+  },
+  "topbar": {
+    "search": "Buscar o ir a…",
+    "breadcrumb": "Ruta de navegación"
+  },
+  "newMenu": {
+    "button": "Nuevo",
+    "sale": "Venta",
+    "quickSale": "Venta rápida",
+    "expense": "Gasto",
+    "product": "Producto",
+    "customer": "Cliente",
+    "supplier": "Proveedor",
+    "quote": "Cotización",
+    "cashClosing": "Cierre de caja",
+    "records": "Registrar",
+    "catalog": "Agregar al catálogo"
+  },
+  "crumbs": {
+    "new": "Nuevo",
+    "edit": "Editar",
+    "history": "Historial",
+    "receipt": "Comprobante",
+    "summary": "Resumen",
+    "receivable": "Por cobrar",
+    "payable": "Por pagar",
+    "detail": "Detalle",
+    "search": "Buscar",
+    "changePassword": "Cambiar contraseña",
+    "createBusiness": "Crear negocio",
+    "transaction": "Transacción"
+  },
+  "palette": {
+    "title": "Paleta de comandos",
+    "placeholder": "Busca clientes, productos, transacciones… o escribe un comando",
+    "pages": "Ir a",
+    "actions": "Acciones",
+    "customers": "Clientes",
+    "suppliers": "Proveedores",
+    "products": "Productos",
+    "transactions": "Transacciones",
+    "noResults": "Sin resultados para “{q}”",
+    "searching": "Buscando…",
+    "hintNavigate": "para moverte",
+    "hintOpen": "para abrir",
+    "hintClose": "para cerrar",
+    "stock": "{qty} en stock",
+    "keyEnter": "Enter",
+    "keyEsc": "Esc"
+  },
+  "user": {
+    "menu": "Menú de la cuenta",
+    "theme": "Tema",
+    "account": "Ajustes de la cuenta"
+  },
+  "theme": {
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
   }
 }

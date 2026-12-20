@@ -28,5 +28,24 @@
     "save": "Guardar cierre",
     "saved": "Cierre de caja guardado",
     "errorCounted": "Ingresa el efectivo contado"
+  },
+  "subtitle": "Cuenta la caja y compárala con lo que dicen las ventas y gastos del día",
+  "byMethod": "Por método de pago",
+  "kpi": {
+    "cashIn": "Efectivo recibido",
+    "cashOut": "Efectivo pagado",
+    "net": "Balance de efectivo del día",
+    "netHint": "Recibido menos pagado, en efectivo",
+    "allMethods": "{amount} en todos los métodos"
+  },
+  "table": {
+    "method": "Método",
+    "in": "Entradas",
+    "out": "Salidas",
+    "net": "Neto",
+    "date": "Fecha",
+    "by": "Cerrado por",
+    "counted": "Contado",
+    "difference": "Diferencia"
   }
 }

@@ -88,5 +88,13 @@
     "paid": "Pagado",
     "debt": "Deuda",
     "settled": "Saldada"
+  },
+  "table": {
+    "concept": "Concepto",
+    "contact": "Contacto",
+    "method": "Método",
+    "date": "Fecha",
+    "status": "Estado",
+    "amount": "Valor"
   }
 }

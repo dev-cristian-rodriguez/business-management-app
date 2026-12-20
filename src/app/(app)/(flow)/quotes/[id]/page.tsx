@@ -39,8 +39,8 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <FlowHeader title={t("detail.title", { number: q.number })} back="/quotes" />
-      <div className="px-4 pb-8 pt-4 md:px-0">
-        <article className="rounded-2xl border border-line bg-white p-6 shadow-card print:border-0 print:shadow-none">
+      <div className="px-4 pb-8 pt-4 md:px-0 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6">
+        <article className="rounded-2xl border border-line bg-card p-6 shadow-card print:border-0 print:shadow-none">
           <header className="flex items-start justify-between gap-4 border-b border-line pb-5">
             <div>
               <p className="text-xl font-bold">{business.name}</p>
@@ -118,7 +118,38 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             </p>
           ) : null}
         </article>
-        <QuoteActions id={q.id} number={q.number} open={q.status === "OPEN"} whatsapp={wa} />
+        <aside className="lg:sticky lg:top-24">
+          <div className="hidden rounded-2xl border border-line bg-card p-5 shadow-card lg:block print:hidden">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-muted">{tCommon("total")}</p>
+              <Badge tone={q.status === "CONVERTED" ? "income" : "info"}>{q.status === "CONVERTED" ? t("status.converted") : t("status.open")}</Badge>
+            </div>
+            <p className="mt-1 text-[28px] font-bold tracking-tight tnum">{fmt.cop(q.total)}</p>
+            <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">{t("detail.client")}</dt>
+                <dd className="truncate font-medium">{q.client?.name ?? t("detail.noClient")}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">{t("detail.items")}</dt>
+                <dd className="font-medium tnum">{fmt.group(q.items.length)}</dd>
+              </div>
+              {q.validUntil ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">{t("detail.validLabel")}</dt>
+                  <dd className="font-medium tnum">{fmt.date(q.validUntil)}</dd>
+                </div>
+              ) : null}
+              {q.createdBy ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">{t("detail.createdBy")}</dt>
+                  <dd className="truncate font-medium">{q.createdBy.name}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+          <QuoteActions id={q.id} number={q.number} open={q.status === "OPEN"} whatsapp={wa} />
+        </aside>
       </div>
     </>
   );

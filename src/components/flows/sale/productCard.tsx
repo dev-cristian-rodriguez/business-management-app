@@ -18,7 +18,7 @@ export function ProductCard({ p, qty, onQty }: { p: ProductDTO; qty: number; onQ
   const fmt = useFmt();
   const out = p.trackStock && p.stockQty <= 0;
   return (
-    <li className={cn("flex gap-3 rounded-2xl border bg-white p-3 transition", qty > 0 ? "border-ink shadow-card" : "border-line-strong/70", out && "opacity-60")}>
+    <li className={cn("flex gap-3 rounded-2xl border bg-card p-3 transition", qty > 0 ? "border-ink shadow-card" : "border-line-strong/70", out && "opacity-60")}>
       <ProductThumb imageId={p.imageId} name={p.name} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">

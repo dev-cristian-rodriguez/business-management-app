@@ -123,6 +123,12 @@ The backend is a set of JSON route handlers under `src/app/api/` (Next.js App Ro
 | POST | `/api/files` | Member | Upload a product image (multipart). Behind `NEXT_PUBLIC_FEATURE_FILE_UPLOADS`: `503` while it's off. |
 | GET | `/api/files/[id]` | Member | Serve a stored file of the active business (with an ETag). |
 
+## Search
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| GET | `/api/search` | Member | Quick search for the command palette (Ctrl/Cmd+K): `q` (2–80 characters) matches customers, suppliers, products and transactions (`#number` too) of the active business, a few of each. A shorter `q` returns empty lists. |
+
 ## CSV exports
 
 | Method | Endpoint | Access | Description |

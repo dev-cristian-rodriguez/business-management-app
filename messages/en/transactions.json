@@ -31,7 +31,8 @@
     "quote": "Quote",
     "products": "Products",
     "payments": "Payments",
-    "appliedTo": "Applied to"
+    "appliedTo": "Applied to",
+    "unitPrice": "Unit price"
   },
   "receipt": {
     "metaTitle": "Receipt",

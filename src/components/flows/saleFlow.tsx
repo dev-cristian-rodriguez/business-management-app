@@ -4,10 +4,12 @@ import { useState } from "react";
 import type { PartyBrief, ProductPage } from "@/server/queries";
 import { CartStep } from "./sale/cartStep";
 import { CheckoutStep } from "./sale/checkoutStep";
+import { PosSkeleton, PosView } from "./sale/posView";
 import { ProductStep } from "./sale/productStep";
 import type { CartItem, Mode, Step } from "./sale/types";
 import { useCart } from "./sale/useCart";
 import { useCheckout } from "./sale/useCheckout";
+import { useIsDesktop } from "./sale/useIsDesktop";
 
 export type { CartItem, CartLine } from "./sale/types";
 
@@ -24,7 +26,8 @@ type Props = {
 };
 
 /**
- * Sale / quote / free-sale flow: select products → confirm → checkout. When a sale is queued
+ * Sale / quote / free-sale flow. Mobile: select products → confirm → checkout. Desktop: products
+ * and quotes use the point-of-sale view (grid + cart/checkout panel). When a sale is queued
  * offline the whole flow is remounted (fresh cart and a new clientRef).
  */
 export function SaleFlow(props: Props) {
@@ -38,7 +41,26 @@ function SaleFlowRun({ initialPage, initialClient, mode, initialCart = [], initi
   const lines = cart.items.map(({ productId, quantity, unitPrice }) => ({ productId, quantity, unitPrice }));
   const co = useCheckout({ mode, lines, subtotal: cart.subtotal, quoteId, initialClientId, initialDebt, defaultDate, onQueued });
 
-  if (step === "select") return <ProductStep initialPage={initialPage} cart={cart} backHref={mode === "quote" ? "/quotes" : "/balance"} onNext={() => setStep("confirm")} />;
-  if (step === "confirm") return <CartStep mode={mode} cart={cart} onBack={() => setStep("select")} onNext={() => setStep("checkout")} />;
-  return <CheckoutStep mode={mode} co={co} count={cart.count} initialClient={initialClient} onBack={mode === "free" ? undefined : () => setStep("confirm")} />;
+  const desktop = useIsDesktop();
+  const backHref = mode === "quote" ? "/quotes" : "/balance";
+
+  if (mode !== "free" && desktop) return <PosView mode={mode} initialPage={initialPage} cart={cart} co={co} initialClient={initialClient} backHref={backHref} />;
+
+  const steps =
+    step === "select" ? (
+      <ProductStep initialPage={initialPage} cart={cart} backHref={backHref} onNext={() => setStep("confirm")} />
+    ) : step === "confirm" ? (
+      <CartStep mode={mode} cart={cart} onBack={() => setStep("select")} onNext={() => setStep("checkout")} />
+    ) : (
+      <CheckoutStep mode={mode} co={co} count={cart.count} initialClient={initialClient} onBack={mode === "free" ? undefined : () => setStep("confirm")} />
+    );
+  if (mode === "free") return steps;
+  // Before the viewport is known (server render + hydration) the mobile steps render, hidden on
+  // desktop behind a skeleton; the wrapper stays the same element so mobile never remounts.
+  return (
+    <>
+      <div className={desktop === null ? "flex flex-1 flex-col md:hidden" : "flex flex-1 flex-col"}>{steps}</div>
+      {desktop === null ? <PosSkeleton /> : null}
+    </>
+  );
 }

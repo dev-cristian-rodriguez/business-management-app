@@ -3,13 +3,21 @@
     "title": "Inventario",
     "newProduct": "Nuevo producto",
     "editProduct": "Editar producto",
-    "history": "Historial del producto"
+    "history": "Historial del producto",
+    "product": "Producto"
   },
   "page": {
     "title": "Inventario",
     "export": "Exportar",
     "totalRefs": "Total de referencias",
-    "totalCost": "Costo total"
+    "totalCost": "Costo total",
+    "newProduct": "Nuevo producto",
+    "subtitle": "{count, plural, one {# producto} other {# productos}} en tu catálogo",
+    "saleValue": "Stock a precio de venta",
+    "lowCount": "Stock bajo",
+    "lowHint": "por reabastecer",
+    "costHint": "stock × costo unitario",
+    "saleHint": "ingreso potencial"
   },
   "qtyUnit": "{qty} {unit}",
   "list": {
@@ -53,14 +61,29 @@
     "code": "Código",
     "availableQty": "Cantidad disponible",
     "seeHistory": "Ver historial",
-    "seeHistoryHint": "Revisa todos los movimientos"
+    "seeHistoryHint": "Revisa todos los movimientos",
+    "category": "Categoría",
+    "unit": "Se vende por",
+    "lowAlert": "Alerta de stock bajo",
+    "stockValue": "Valor del stock",
+    "margin": "Margen",
+    "price": "Precio",
+    "updated": "Actualizado {date}",
+    "recentMovements": "Movimientos recientes"
   },
   "history": {
     "title": "Historial",
     "available": "Disponibles",
     "emptyTitle": "Sin movimientos",
     "emptyBody": "Las ventas, compras y ajustes de este producto aparecerán aquí.",
-    "remaining": "Quedan {qty}"
+    "remaining": "Quedan {qty}",
+    "date": "Fecha",
+    "movement": "Movimiento",
+    "by": "Por",
+    "note": "Nota",
+    "quantity": "Cantidad",
+    "after": "Stock después",
+    "reference": "Referencia"
   },
   "form": {
     "createTitle": "Crear producto",
@@ -107,6 +130,29 @@
       "19": "19%"
     },
     "favorite": "Favorito",
-    "favoriteHint": "Aparece fijo arriba en la pantalla de venta."
+    "favoriteHint": "Aparece fijo arriba en la pantalla de venta.",
+    "sectionDetails": "Detalles",
+    "sectionPricing": "Precio y stock",
+    "sectionExtra": "Más opciones"
+  },
+  "table": {
+    "product": "Producto",
+    "sku": "Código",
+    "stock": "Stock",
+    "cost": "Costo",
+    "price": "Precio",
+    "margin": "Margen",
+    "status": "Estado",
+    "actions": "Acciones",
+    "edit": "Editar {name}",
+    "history": "Historial de {name}",
+    "open": "Abrir {name}",
+    "noCategory": "Sin categoría"
+  },
+  "status": {
+    "ok": "Disponible",
+    "low": "Stock bajo",
+    "out": "Agotado",
+    "service": "Servicio"
   }
 }

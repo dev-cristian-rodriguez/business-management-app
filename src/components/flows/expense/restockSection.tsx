@@ -28,7 +28,7 @@ export function RestockSection({ lines, onChange, onUseEstimate }: { lines: Rest
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="rounded-2xl border border-line bg-card p-4">
       <p className="flex items-center gap-2 text-[15px] font-semibold">
         <PackagePlus size={19} /> {t("flow.restockTitle")}
       </p>

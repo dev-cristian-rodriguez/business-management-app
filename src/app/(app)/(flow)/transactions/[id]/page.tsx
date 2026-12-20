@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { ProductThumb } from "@/components/productThumb";
 import { RegisterPaymentButton, TransactionActions } from "@/components/transactionActions";
 import { Badge, Card, FlowHeader } from "@/components/ui/core";
+import { Table, TableCard, Td, Th, THead, Tr } from "@/components/ui/table";
 import { getFmt } from "@/i18n/server";
 import { can } from "@/lib/catalog";
 import { requirePage } from "@/server/auth";
@@ -43,8 +44,11 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   return (
     <>
       <FlowHeader title={tr(`detail.title.${kindKey}`)} back={back} />
-      <div className="flex flex-1 flex-col px-4 pt-4 md:px-0">
-        <Card className="px-5 pb-3 pt-5">
+      {/* Mobile: one column. Desktop: the receipt-like summary on the left (sticky), details on the right. */}
+      <div className="flex flex-1 flex-col px-4 pt-4 md:mt-2 md:grid md:flex-none md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-6 md:px-0 lg:grid-cols-[420px_minmax(0,1fr)]">
+        <div className="md:sticky md:top-20 md:row-span-2">
+        <Card className="relative overflow-hidden px-5 pb-3 pt-5 md:px-6 md:pt-6">
+          <span className={`absolute inset-x-0 top-0 hidden h-1 md:block ${income ? "bg-income" : "bg-expense"}`} aria-hidden />
           <h2 className="text-xl font-bold">{tr(`detail.summary.${kindKey}`)}</h2>
           <p className="text-[15px] text-muted">{tr("detail.number", { number: String(t.number) })}</p>
           <div className="my-4 border-t border-line" />
@@ -119,9 +123,52 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
             <RegisterPaymentButton payment={{ kind: t.client ? "RECEIVABLE" : "PAYABLE", partyId: party.id, debtId: openDebt.id, balance: openDebt.balance }} label={`${party.name} · ${t.description}`} />
           </div>
         ) : null}
+        </div>
 
+        <div className="flex flex-col md:gap-4">
         {t.items.length ? (
-          <details open className="group mt-4 rounded-2xl border border-line bg-white shadow-card">
+          <TableCard className="hidden md:block">
+            <Table>
+              <THead>
+                <Th>{tr("detail.products")}</Th>
+                <Th align="right">{tcommon("quantity")}</Th>
+                <Th align="right">{tr("detail.unitPrice")}</Th>
+                <Th align="right">{tcommon("subtotal")}</Th>
+              </THead>
+              <tbody>
+                {t.items.map((it) => (
+                  <Tr key={it.id}>
+                    <Td>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <ProductThumb imageId={it.imageId} name={it.name} size="sm" />
+                        <span className="truncate font-medium">{it.name}</span>
+                      </div>
+                    </Td>
+                    <Td align="right" className="whitespace-nowrap text-muted tnum">
+                      {fmt.qty(it.quantity)} {tc(`unitShort.${it.unit}`)}
+                    </Td>
+                    <Td align="right" className="whitespace-nowrap text-muted tnum">{fmt.cop(it.unitPrice)}</Td>
+                    <Td align="right" className="whitespace-nowrap font-semibold tnum">{fmt.cop(it.subtotal)}</Td>
+                  </Tr>
+                ))}
+              </tbody>
+              <tfoot>
+                {t.discount > 0 ? (
+                  <tr className="border-t border-line text-muted">
+                    <td colSpan={3} className="px-5 py-2 text-right">{tcommon("discount")}</td>
+                    <td className="px-5 py-2 text-right tnum">-{fmt.cop(t.discount)}</td>
+                  </tr>
+                ) : null}
+                <tr className="border-t border-line bg-surface/60">
+                  <td colSpan={3} className="px-5 py-3 text-right font-semibold">{tcommon("total")}</td>
+                  <td className="px-5 py-3 text-right text-base font-bold tnum">{fmt.cop(t.amount)}</td>
+                </tr>
+              </tfoot>
+            </Table>
+          </TableCard>
+        ) : null}
+        {t.items.length ? (
+          <details open className="group mt-4 rounded-2xl border border-line bg-card shadow-card md:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-[17px] font-bold">
               {tr("detail.products")} <ChevronDown size={20} className="transition group-open:rotate-180" />
             </summary>
@@ -143,7 +190,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
         ) : null}
 
         {t.debt && t.debt.payments.length ? (
-          <Card className="mt-4 p-5">
+          <Card className="mt-4 p-5 md:mt-0">
             <p className="text-[17px] font-bold">{tr("detail.payments")}</p>
             <ul className="mt-2 divide-y divide-line">
               {t.debt.payments.map((p) => (
@@ -159,7 +206,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
         ) : null}
 
         {t.debtPayments.length ? (
-          <Card className="mt-4 p-5">
+          <Card className="mt-4 p-5 md:mt-0">
             <p className="text-[17px] font-bold">{tr("detail.appliedTo")}</p>
             <ul className="mt-2 divide-y divide-line">
               {t.debtPayments.map((p) => (
@@ -177,6 +224,8 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
             </ul>
           </Card>
         ) : null}
+
+        </div>
 
         <TransactionActions
           id={t.id}

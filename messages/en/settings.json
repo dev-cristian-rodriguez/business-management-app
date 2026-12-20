@@ -9,6 +9,16 @@
       "recurring": "Recurring expenses",
       "account": "My account",
       "businesses": "My businesses"
+    },
+    "subtitle": "Your business, team, categories and account.",
+    "navLabel": "Settings sections",
+    "desc": {
+      "business": "Name, type and contact details shown on receipts and quotes.",
+      "team": "Invite people to your business and choose what each one can do.",
+      "categories": "Group your expenses. Purchase categories add stock to your inventory.",
+      "recurring": "Rent, payroll and other bills that repeat, ready to record when due.",
+      "account": "Your profile, language, appearance, password and data.",
+      "businesses": "Switch between your businesses or create a new one."
     }
   },
   "business": {
@@ -38,7 +48,14 @@
     "adding": "Adding...",
     "removeTitle": "Remove {name}?",
     "removeBody": "They'll lose access to this business. Their records are kept.",
-    "memberRemoved": "Member removed"
+    "memberRemoved": "Member removed",
+    "col": {
+      "member": "Member",
+      "email": "Email",
+      "role": "Role",
+      "actions": "Actions"
+    },
+    "membersCount": "{count, plural, one {# member} other {# members}}"
   },
   "categories": {
     "count": "{count, plural, one {# expense} other {# expenses}}",
@@ -65,7 +82,9 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "passwordHint": "At least 8 characters.",
-    "updatePassword": "Update password"
+    "updatePassword": "Update password",
+    "theme": "Appearance",
+    "themeHint": "Light, dark, or follow your device. Saved on this device."
   },
   "businesses": {
     "active": "Active",
@@ -101,6 +120,14 @@
     "supplier": "Supplier",
     "deleteTitle": "Delete “{name}”?",
     "deleteBody": "Expenses already recorded are kept.",
-    "deleted": "Deleted"
+    "deleted": "Deleted",
+    "col": {
+      "concept": "Concept",
+      "frequency": "Frequency",
+      "next": "Next date",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "listTitle": "{count, plural, one {# recurring expense} other {# recurring expenses}}"
   }
 }

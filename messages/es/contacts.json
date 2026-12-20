@@ -32,7 +32,25 @@
       "supplier": "Le debes {amount}"
     },
     "seeMore": "Ver más",
-    "showing": "Mostrando {shown} de {total}"
+    "showing": "Mostrando {shown} de {total}",
+    "subtitle": {
+      "client": "Quienes te compran, lo que te deben y su historial",
+      "supplier": "A quién le compras y cuánto le debes"
+    },
+    "kpi": {
+      "withDebt": "{count, plural, =0 {Sin deudas abiertas} one {# con deuda abierta} other {# con deudas abiertas}}",
+      "upToDate": "Al día"
+    },
+    "table": {
+      "name": "Nombre",
+      "phone": "Teléfono",
+      "note": "Nota",
+      "actions": "Acciones",
+      "pageTotal": "Saldo mostrado"
+    },
+    "upToDate": "Al día",
+    "callName": "Llamar a {name}",
+    "whatsappName": "WhatsApp a {name}"
   },
   "header": {
     "document": "Doc. {document}",

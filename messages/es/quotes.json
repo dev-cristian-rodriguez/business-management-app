@@ -10,7 +10,8 @@
     "emptyTitle": "Aún no tienes cotizaciones",
     "emptyBody": "Crea cotizaciones con tus productos, compártelas por WhatsApp y conviértelas en venta con un toque.",
     "item": "Cotización #{number}",
-    "products": "{count, plural, one {{qty} producto} other {{qty} productos}}"
+    "products": "{count, plural, one {{qty} producto} other {{qty} productos}}",
+    "subtitle": "Precios que compartes con tus clientes, listos para convertir en venta"
   },
   "status": {
     "converted": "Vendida",
@@ -26,7 +27,10 @@
     "product": "Producto",
     "qtyShort": "Cant.",
     "price": "Precio",
-    "convertedTo": "Convertida en la <link>venta #{number}</link>."
+    "convertedTo": "Convertida en la <link>venta #{number}</link>.",
+    "items": "Productos",
+    "validLabel": "Válida hasta",
+    "createdBy": "Creada por"
   },
   "share": {
     "header": "Cotización #{number} · {date}",
@@ -42,5 +46,22 @@
     "print": "Imprimir",
     "confirmTitle": "¿Eliminar la cotización #{number}?",
     "confirmBody": "No afecta tu inventario ni tu balance."
+  },
+  "kpi": {
+    "open": "Cotizaciones abiertas",
+    "openHint": "{count, plural, =0 {Ninguna en espera} one {# esperando respuesta} other {# esperando respuesta}}",
+    "converted": "Convertidas en venta",
+    "recent": "{count, plural, one {De la última # cotización} other {De las últimas # cotizaciones}}",
+    "rate": "Tasa de conversión",
+    "rateHint": "Cotizaciones que terminaron en venta"
+  },
+  "table": {
+    "quote": "Cotización",
+    "customer": "Cliente",
+    "date": "Fecha",
+    "validUntil": "Válida hasta",
+    "items": "Productos",
+    "status": "Estado",
+    "total": "Total"
   }
 }

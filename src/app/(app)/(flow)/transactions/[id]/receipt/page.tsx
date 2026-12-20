@@ -50,7 +50,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     <>
       <FlowHeader title={tr("receipt.metaTitle")} back={`/transactions/${t.id}`} />
       <div className="px-4 pb-8 pt-4 md:px-0">
-        <article className="mx-auto max-w-sm rounded-2xl border border-line bg-white p-6 font-mono text-[13px] shadow-card print:max-w-none print:border-0 print:shadow-none">
+        <article className="mx-auto max-w-sm rounded-2xl border border-line bg-card p-6 font-mono text-[13px] shadow-card print:max-w-none print:border-0 print:shadow-none">
           <header className="text-center">
             <p className="font-sans text-lg font-bold">{business.name}</p>
             {business.taxId ? <p>{tr("receipt.taxId", { taxId: business.taxId })}</p> : null}

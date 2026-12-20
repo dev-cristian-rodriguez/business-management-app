@@ -32,7 +32,25 @@
       "supplier": "You owe {amount}"
     },
     "seeMore": "See more",
-    "showing": "Showing {shown} of {total}"
+    "showing": "Showing {shown} of {total}",
+    "subtitle": {
+      "client": "People who buy from you, what they owe and their history",
+      "supplier": "Who you buy from and how much you owe them"
+    },
+    "kpi": {
+      "withDebt": "{count, plural, =0 {No open debts} one {# with an open debt} other {# with open debts}}",
+      "upToDate": "Up to date"
+    },
+    "table": {
+      "name": "Name",
+      "phone": "Phone",
+      "note": "Note",
+      "actions": "Actions",
+      "pageTotal": "Balance shown"
+    },
+    "upToDate": "Up to date",
+    "callName": "Call {name}",
+    "whatsappName": "WhatsApp {name}"
   },
   "header": {
     "document": "ID {document}",

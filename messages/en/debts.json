@@ -28,7 +28,10 @@
     "ofAmount": "of {amount}",
     "noDebts": "No debts recorded",
     "noPaymentsTitle": "No payments yet",
-    "noPaymentsMessage": "Payments you record will show up here."
+    "noPaymentsMessage": "Payments you record will show up here.",
+    "owesYou": "Owes you",
+    "youOwe": "You owe",
+    "addDebt": "New debt"
   },
   "payment": {
     "title": "Record payment",
@@ -67,5 +70,27 @@
     "saved": "Due date saved",
     "cleared": "Due date removed",
     "pastHint": "This date has already passed, so the debt will show as overdue."
+  },
+  "subtitle": "What your customers owe you and what you owe your suppliers",
+  "kpi": {
+    "toCollect": "To collect",
+    "toPay": "To pay",
+    "net": "Net balance",
+    "netHint": "To collect minus to pay",
+    "overdue": "Overdue",
+    "overdueHint": "{count, plural, =0 {Nothing overdue} one {# debt to follow up} other {# debts to follow up}}",
+    "openHint": "{count, plural, =0 {No open debts} one {# open debt} other {# open debts}}"
+  },
+  "table": {
+    "contact": "Contact",
+    "open": "Open",
+    "lastMovement": "Last movement",
+    "status": "Status",
+    "balance": "Balance",
+    "actions": "Actions",
+    "total": "Total",
+    "age": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
+    "pending": "Pending",
+    "stale": "Follow up"
   }
 }

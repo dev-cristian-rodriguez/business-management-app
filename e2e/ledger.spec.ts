@@ -19,10 +19,11 @@ test("free sale shows up in Balance", async ({ page }) => {
   await page.getByRole("button", { name: /Create sale/ }).click();
 
   await expect(page).toHaveURL(/\/balance/);
-  await expect(page.getByText(description)).toBeVisible();
+  // Balance renders a card list (mobile) and a table (desktop); only one is visible.
+  await expect(page.getByText(description).filter({ visible: true })).toBeVisible();
 });
 
-test("product sale shows up in Balance", async ({ page }) => {
+test("product sale shows up in Balance", async ({ page, isMobile }) => {
   // A fresh product per run keeps the test independent of the seed's stock levels.
   const name = `E2E Product ${uid()}`;
   await createProduct(page.request, name, 12_000);
@@ -30,17 +31,27 @@ test("product sale shows up in Balance", async ({ page }) => {
 
   await page.goto("/sales/new");
   await page.getByPlaceholder("Search by name or code").fill(name);
-  const card = page.getByRole("listitem").filter({ hasText: name });
-  await card.getByRole("button", { name: "Increase" }).click();
-  await card.getByRole("button", { name: "Increase" }).click();
-  await page.getByRole("button", { name: /Add products/ }).click();
-  await page.getByRole("button", { name: /Confirm/ }).click();
+  if (isMobile) {
+    // Mobile: pick → confirm the cart → checkout, one step per screen.
+    const card = page.getByRole("listitem").filter({ hasText: name });
+    await card.getByRole("button", { name: "Increase" }).click();
+    await card.getByRole("button", { name: "Increase" }).click();
+    await page.getByRole("button", { name: /Add products/ }).click();
+    await page.getByRole("button", { name: /Confirm/ }).click();
+  } else {
+    // Desktop point of sale: each click on a product tile adds one; the checkout is beside the grid.
+    const tile = page.getByRole("button", { name: `Add ${name}` });
+    await tile.click();
+    await tile.click();
+    await expect(page.getByRole("complementary").getByText(name)).toBeVisible();
+  }
 
   await nameSale(page, description);
   await page.getByRole("button", { name: /Create sale/ }).click();
 
   await expect(page).toHaveURL(/\/balance/);
-  const row = page.getByRole("link").filter({ hasText: description });
+  // Mobile: a card link. Desktop: a table row (the whole row is a link).
+  const row = page.locator("a, tr").filter({ hasText: description }).filter({ visible: true });
   await expect(row).toBeVisible();
   await expect(row).toContainText(copEn(24_000));
 });
@@ -56,7 +67,8 @@ test("record an expense", async ({ page }) => {
   await page.getByRole("button", { name: "Create expense" }).click();
 
   await expect(page).toHaveURL(/\/balance.*tab=expenses/);
-  await expect(page.getByText(description)).toBeVisible();
+  // Balance renders a card list (mobile) and a table (desktop); only one is visible.
+  await expect(page.getByText(description).filter({ visible: true })).toBeVisible();
 });
 
 test("credit sale creates a debt and a partial payment reduces it", async ({ page }) => {
@@ -78,7 +90,7 @@ test("credit sale creates a debt and a partial payment reduces it", async ({ pag
   // Credit sales land on the customer's debt page.
   await expect(page).toHaveURL(/\/debts\/receivable\//);
   await expect(page.getByRole("heading", { name: client })).toBeVisible();
-  await expect(page.getByText(copEn(50_000)).first()).toBeVisible();
+  await expect(page.getByText(copEn(50_000)).filter({ visible: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Record payment" }).click();
   const sheet = page.getByRole("dialog");
@@ -87,6 +99,6 @@ test("credit sale creates a debt and a partial payment reduces it", async ({ pag
   await expect(sheet).toBeHidden();
 
   // Outstanding balance is now 30,000 ("of $50,000" stays as the original amount).
-  await expect(page.getByText(copEn(30_000), { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(copEn(30_000), { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(`of ${copEn(50_000)}`)).toBeVisible();
 });

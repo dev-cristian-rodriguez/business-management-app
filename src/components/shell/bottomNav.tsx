@@ -11,7 +11,7 @@ export function BottomNav() {
   const t = useTranslations("shell.nav");
   const items = [...MAIN_NAV, MOBILE_MORE];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-8px_rgb(22_33_46/0.12)] md:hidden print:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-8px_rgb(22_33_46/0.12)] md:hidden print:hidden">
       <div className="mx-auto grid h-16 max-w-md grid-cols-5">
         {items.map(({ href, key, icon: Icon }) => {
           const active = href === "/more" ? pathname === "/more" || MORE_NAV.some((m) => isActive(pathname, m.href)) : isActive(pathname, href);

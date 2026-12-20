@@ -28,5 +28,24 @@
     "save": "Salvar fechamento",
     "saved": "Fechamento de caixa salvo",
     "errorCounted": "Informe o dinheiro contado"
+  },
+  "subtitle": "Conte o caixa e compare com o que dizem as vendas e despesas do dia",
+  "byMethod": "Por forma de pagamento",
+  "kpi": {
+    "cashIn": "Dinheiro recebido",
+    "cashOut": "Dinheiro pago",
+    "net": "Saldo em dinheiro do dia",
+    "netHint": "Recebido menos pago, em dinheiro",
+    "allMethods": "{amount} em todas as formas"
+  },
+  "table": {
+    "method": "Forma",
+    "in": "Entradas",
+    "out": "Saídas",
+    "net": "Líquido",
+    "date": "Data",
+    "by": "Fechado por",
+    "counted": "Contado",
+    "difference": "Diferença"
   }
 }

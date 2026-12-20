@@ -9,6 +9,16 @@
       "recurring": "Despesas recorrentes",
       "account": "Minha conta",
       "businesses": "Meus negócios"
+    },
+    "subtitle": "Seu negócio, equipe, categorias e conta.",
+    "navLabel": "Seções de configurações",
+    "desc": {
+      "business": "Nome, tipo e dados de contato exibidos em comprovantes e orçamentos.",
+      "team": "Convide pessoas para o seu negócio e escolha o que cada uma pode fazer.",
+      "categories": "Agrupe suas despesas. Categorias de compra somam estoque ao inventário.",
+      "recurring": "Aluguel, folha e outras contas que se repetem, prontas para registrar no vencimento.",
+      "account": "Seu perfil, idioma, aparência, senha e dados.",
+      "businesses": "Alterne entre seus negócios ou crie um novo."
     }
   },
   "business": {
@@ -38,7 +48,14 @@
     "adding": "Adicionando...",
     "removeTitle": "Remover {name}?",
     "removeBody": "A pessoa perderá o acesso a este negócio. Os registros dela são mantidos.",
-    "memberRemoved": "Membro removido"
+    "memberRemoved": "Membro removido",
+    "col": {
+      "member": "Membro",
+      "email": "E-mail",
+      "role": "Função",
+      "actions": "Ações"
+    },
+    "membersCount": "{count, plural, one {# membro} other {# membros}}"
   },
   "categories": {
     "count": "{count, plural, one {# despesa} other {# despesas}}",
@@ -65,7 +82,9 @@
     "currentPassword": "Senha atual",
     "newPassword": "Nova senha",
     "passwordHint": "Mínimo de 8 caracteres.",
-    "updatePassword": "Atualizar senha"
+    "updatePassword": "Atualizar senha",
+    "theme": "Aparência",
+    "themeHint": "Claro, escuro ou o do seu dispositivo. Salvo neste dispositivo."
   },
   "businesses": {
     "active": "Ativo",
@@ -101,6 +120,14 @@
     "supplier": "Fornecedor",
     "deleteTitle": "Excluir “{name}”?",
     "deleteBody": "As despesas já registradas são mantidas.",
-    "deleted": "Excluído"
+    "deleted": "Excluído",
+    "col": {
+      "concept": "Descrição",
+      "frequency": "Frequência",
+      "next": "Próxima data",
+      "amount": "Valor",
+      "actions": "Ações"
+    },
+    "listTitle": "{count, plural, one {# despesa recorrente} other {# despesas recorrentes}}"
   }
 }

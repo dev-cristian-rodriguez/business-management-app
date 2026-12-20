@@ -25,13 +25,13 @@ export function QuoteActions({ id, number, open, whatsapp }: { id: string; numbe
     router.refresh();
   }
   return (
-    <div className="mt-5 grid gap-2 print:hidden">
+    <div className="mt-5 grid gap-2 lg:mt-3 print:hidden">
       {open ? (
         <Link href={`/sales/new?type=products&quote=${id}`} className={buttonClass("income", "lg")}>
           <ShoppingCart size={18} /> {t("actions.convert")}
         </Link>
       ) : null}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
         <PdfButton href={`/api/quotes/${id}/pdf`} size="md" />
         <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
           <MessageCircle size={17} /> {t("actions.send")}

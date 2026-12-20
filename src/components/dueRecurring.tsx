@@ -11,8 +11,11 @@ import { useApp } from "./shell/appProvider";
 import { Button, Card, SectionTitle } from "./ui/core";
 import { CategoryIcon } from "./ui/icons";
 
-/** Home: recurring expenses whose date arrived — confirm (books a PAID expense) or skip. */
-export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSkip: boolean }) {
+/**
+ * Home: recurring expenses whose date arrived — confirm (books a PAID expense) or skip.
+ * `section` (mobile): section title + list. `card` (desktop side column): self-contained panel.
+ */
+export function DueRecurring({ items, canSkip, variant = "section" }: { items: RecurringRow[]; canSkip: boolean; variant?: "section" | "card" }) {
   const router = useRouter();
   const { toast } = useApp();
   const t = useTranslations("home");
@@ -29,6 +32,43 @@ export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSki
     toast(skip ? t("dueRecurring.skipped") : t("dueRecurring.booked", { number: String(res.data?.number ?? "") }));
     router.refresh();
   }
+
+  if (variant === "card")
+    return (
+      <section className="rounded-2xl border border-line bg-card shadow-card">
+        <h2 className="flex items-center gap-2 px-5 pb-2 pt-4 text-[15px] font-semibold">
+          <CalendarClock size={17} className="text-warn" /> {t("dueRecurring.title")}
+        </h2>
+        <ul className="divide-y divide-line px-5 pb-2">
+          {items.map((r) => (
+            <li key={r.id} className="py-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-expense-soft text-expense">
+                  <CategoryIcon icon={r.category.icon} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{r.description}</p>
+                  <p className="text-xs text-muted">
+                    {fmt.dayMonthLong(r.nextDate)} · {tc(`frequency.${r.frequency}`)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm font-semibold tnum">{fmt.cop(r.amount)}</span>
+              </div>
+              <div className="mt-2 flex justify-end gap-2">
+                {canSkip ? (
+                  <Button size="sm" variant="ghost" disabled={busy === r.id} onClick={() => act(r, true)}>
+                    {t("dueRecurring.skip")}
+                  </Button>
+                ) : null}
+                <Button size="sm" variant="expense" disabled={busy === r.id} onClick={() => act(r, false)}>
+                  {t("dueRecurring.book")}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
 
   return (
     <>

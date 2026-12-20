@@ -1,4 +1,4 @@
-import { ArrowDown, Download } from "lucide-react";
+import { ArrowDown, ArrowUpDown, Download } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getFmt } from "@/i18n/server";
@@ -17,7 +17,7 @@ export async function ProductProfitTable({ rows, sort, showCost, sortHref, csvHr
     key ? (
       <Link href={sortHref(key)} replace scroll={false} className={cn("inline-flex items-center gap-1 hover:text-ink", sort === key ? "text-ink" : "")} aria-current={sort === key ? "true" : undefined}>
         {label}
-        {sort === key ? <ArrowDown size={13} /> : null}
+        {sort === key ? <ArrowDown size={13} /> : <ArrowUpDown size={13} className="hidden opacity-40 md:inline" />}
       </Link>
     ) : (
       label
@@ -42,7 +42,7 @@ export async function ProductProfitTable({ rows, sort, showCost, sortHref, csvHr
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-[14px]">
             <thead>
-              <tr className="border-b border-line text-left text-[12px] font-semibold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line text-left text-[12px] font-semibold uppercase tracking-wide text-muted md:bg-surface/60">
                 <th className="px-5 py-2.5">{t("products.col.product")}</th>
                 <th className="px-3 py-2.5 text-right">{head(t("products.col.units"), "units")}</th>
                 <th className="px-3 py-2.5 text-right">{head(t("products.col.revenue"), "revenue")}</th>

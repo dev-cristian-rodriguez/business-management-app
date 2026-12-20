@@ -87,5 +87,18 @@
     "synced": "{count, plural, one {# offline record synced} other {# offline records synced}}",
     "stillOffline": "Still offline. We'll retry automatically.",
     "rejected": "{kind, select, sale {A sale} other {An expense}} of {amount} saved offline was rejected: {error}"
+  },
+  "pos": {
+    "cartTitle": "Current sale",
+    "quoteTitle": "Quote",
+    "itemCount": "{count, plural, one {# product} other {# products}}",
+    "emptyTitle": "The cart is empty",
+    "emptyBody": "Click a product or scan its barcode to add it.",
+    "addItem": "Add {name}",
+    "inCart": "{qty} in the cart",
+    "clear": "Clear cart",
+    "payment": "Payment",
+    "quoteDetails": "Quote details",
+    "keyboardHint": "/ search · ↑↓ move · Enter add"
   }
 }

@@ -21,7 +21,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const [t, ts] = await Promise.all([getTranslations("auth.layout"), getTranslations("shell")]);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col">
+      <section className="relative hidden overflow-hidden bg-inverse p-12 text-white lg:flex lg:flex-col">
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/20 blur-3xl" aria-hidden />
         <div className="absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-income/20 blur-3xl" aria-hidden />
         <div className="relative flex items-center gap-3">
@@ -45,7 +45,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </div>
         <p className="relative text-sm text-white/40">{t("footer")}</p>
       </section>
-      <section className="relative flex flex-col bg-white">
+      <section className="relative flex flex-col bg-card">
         <LanguageSwitcher variant="compact" className="absolute right-5 top-5 z-10" />
         <div className="flex items-center gap-2.5 bg-brand px-5 py-5 lg:hidden">
           <Logo size={34} />

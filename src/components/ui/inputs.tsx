@@ -58,7 +58,7 @@ export function Stepper({ value, onChange, min = 0, max, decimals, size = "md", 
   };
   const btn = "flex items-center justify-center rounded-full text-ink transition hover:bg-surface disabled:text-line-strong disabled:hover:bg-transparent";
   return (
-    <div className={cn("inline-flex items-center rounded-xl border border-line-strong/80 bg-white", size === "sm" ? "h-11 px-1" : "h-12 px-1.5")}>
+    <div className={cn("inline-flex items-center rounded-xl border border-line-strong/80 bg-card", size === "sm" ? "h-11 px-1" : "h-12 px-1.5")}>
       <button type="button" aria-label={t("decrease")} disabled={value <= min} onClick={() => onChange(clamp(Math.round((value - 1) * 1000) / 1000))} className={cn(btn, "h-9 w-9")}>
         <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-current">
           <Minus size={13} strokeWidth={3} />
@@ -96,7 +96,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         onClick={() => onChange(!checked)}
         className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", checked ? "bg-income" : "bg-line-strong")}
       >
-        <span className={cn("absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
+        <span className={cn("absolute left-0 top-0.5 h-6 w-6 rounded-full bg-card shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
       </button>
     </label>
   );
@@ -105,10 +105,10 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
 /** Paid / Debt style pill toggle. */
 export function PillToggle<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; tone?: "income" | "expense" | "ink" }[] }) {
   return (
-    <div role="radiogroup" className="grid rounded-xl border border-line bg-white p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div role="radiogroup" className="grid rounded-xl border border-line bg-card p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map((o) => {
         const active = o.value === value;
-        const tone = o.tone === "expense" ? "bg-expense" : o.tone === "ink" ? "bg-ink" : "bg-income";
+        const tone = o.tone === "expense" ? "bg-expense" : o.tone === "ink" ? "bg-inverse" : "bg-income";
         return (
           <button key={o.value} type="button" role="radio" aria-checked={active} onClick={() => onChange(o.value)} className={cn("h-10 rounded-lg text-[15px] font-semibold transition", active ? `${tone} text-white shadow-sm` : "text-ink hover:bg-surface")}>
             {o.label}
@@ -127,7 +127,7 @@ export function Chips<T extends string>({ value, onChange, options }: { value: T
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition", value === o.value ? "border-brand bg-brand text-ink" : "border-line-strong bg-white text-muted hover:text-ink")}
+          className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition", value === o.value ? "border-brand bg-brand text-ink" : "border-line-strong bg-card text-muted hover:text-ink")}
         >
           {o.icon}
           {o.label}

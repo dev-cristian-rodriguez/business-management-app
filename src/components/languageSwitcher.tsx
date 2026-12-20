@@ -35,7 +35,7 @@ export function LanguageSwitcher({ variant = "select", className }: { variant?: 
         disabled={pending}
         onChange={(e) => change(e.target.value as Locale)}
         className={cn(
-          "appearance-none rounded-xl border border-line bg-white font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          "appearance-none rounded-xl border border-line bg-card font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand",
           variant === "compact" ? "h-9 pl-8 pr-3 text-sm" : "h-11 w-full pl-9 pr-4 text-[15px]",
         )}
       >

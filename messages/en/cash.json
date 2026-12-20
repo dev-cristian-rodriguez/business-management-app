@@ -28,5 +28,24 @@
     "save": "Save closing",
     "saved": "Cash closing saved",
     "errorCounted": "Enter the counted cash"
+  },
+  "subtitle": "Count the drawer and compare it with what the day's sales and expenses say",
+  "byMethod": "By payment method",
+  "kpi": {
+    "cashIn": "Cash received",
+    "cashOut": "Cash paid out",
+    "net": "Cash balance of the day",
+    "netHint": "Received minus paid out, in cash",
+    "allMethods": "{amount} across all methods"
+  },
+  "table": {
+    "method": "Method",
+    "in": "In",
+    "out": "Out",
+    "net": "Net",
+    "date": "Date",
+    "by": "Closed by",
+    "counted": "Counted",
+    "difference": "Difference"
   }
 }

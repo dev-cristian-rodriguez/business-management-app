@@ -15,7 +15,7 @@ export async function logout() {
   window.location.href = "/login";
 }
 
-export function BusinessSwitcher({ variant }: { variant: "bar" | "sidebar" }) {
+export function BusinessSwitcher({ variant }: { variant: "bar" | "sidebar" | "compact" }) {
   const { session, toast } = useApp();
   const t = useTranslations("shell");
   const tc = useTranslations("catalog");
@@ -40,21 +40,31 @@ export function BusinessSwitcher({ variant }: { variant: "bar" | "sidebar" }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        title={variant === "compact" ? session.business.name : undefined}
+        aria-label={variant === "compact" ? t("switcher.title") : undefined}
         className={cn(
           "flex min-w-0 items-center gap-3 text-left",
-          variant === "sidebar" && "w-full rounded-2xl border border-line bg-white p-2.5 shadow-card transition hover:border-ink/20",
+          variant === "sidebar" && "w-full rounded-xl border border-line bg-surface/60 p-2 transition hover:border-line-strong hover:bg-surface",
+          variant === "compact" && "mx-auto justify-center rounded-xl p-1 transition hover:bg-surface",
         )}
       >
-        <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-white text-ink", variant === "bar" ? "h-11 w-11 shadow-sm" : "h-10 w-10 bg-brand")}>
-          <span className="text-sm font-bold">{session.business.name.slice(0, 2).toUpperCase()}</span>
+        <span
+          className={cn(
+            "flex shrink-0 items-center justify-center text-ink",
+            variant === "bar" ? "h-11 w-11 rounded-full bg-card shadow-sm" : "h-9 w-9 rounded-lg bg-brand text-[#16212e]",
+          )}
+        >
+          <span className="text-[13px] font-bold">{session.business.name.slice(0, 2).toUpperCase()}</span>
         </span>
+        {variant === "compact" ? null : (
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1">
-            <span className="truncate text-[17px] font-bold leading-tight">{session.business.name}</span>
-            <ChevronDown size={18} className="shrink-0" />
+            <span className={cn("truncate font-bold leading-tight", variant === "bar" ? "text-[17px]" : "text-[14.5px]")}>{session.business.name}</span>
+            <ChevronDown size={variant === "bar" ? 18 : 15} className="shrink-0" />
           </span>
-          <span className={cn("block truncate text-sm", variant === "bar" ? "text-ink/70" : "text-muted")}>{tc(`role.${session.role}`)}</span>
+          <span className={cn("block truncate", variant === "bar" ? "text-sm text-ink/70" : "text-xs text-muted")}>{tc(`role.${session.role}`)}</span>
         </span>
+        )}
       </button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t("switcher.title")} subtitle={session.user.email}>

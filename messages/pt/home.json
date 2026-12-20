@@ -41,5 +41,30 @@
     "book": "Registrar",
     "skipped": "Pulada até a próxima data",
     "booked": "Despesa registrada (#{number})"
+  },
+  "dashboard": {
+    "subtitle": "Veja como está {business} · {date}",
+    "rangeLabel": "Período",
+    "range": "{days} dias",
+    "vsPrevious": "vs. {days} dias anteriores",
+    "kpi": {
+      "income": "Receitas",
+      "expense": "Despesas",
+      "balance": "Saldo",
+      "sales": "Vendas"
+    },
+    "chart": {
+      "title": "Receitas e despesas",
+      "subtitle": "Transações pagas, últimos {days} dias",
+      "details": "Ver detalhes"
+    },
+    "methods": {
+      "title": "Como você recebeu",
+      "total": "Recebido"
+    },
+    "lowStock": {
+      "threshold": "Alerta em {qty}",
+      "allGood": "Todos os seus produtos têm estoque suficiente."
+    }
   }
 }

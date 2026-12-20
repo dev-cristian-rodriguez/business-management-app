@@ -47,6 +47,45 @@
     "topProducts": "Productos más vendidos",
     "noProducts": "Aún no hay ventas de productos en este periodo.",
     "productLine": "{qty} {unit} · ganancia {profit}",
-    "footnote": "Balance = ingresos pagados − egresos pagados. Las ventas y gastos a crédito suman cuando se registran sus abonos. La ganancia en ventas usa el costo de cada producto al momento de la venta."
+    "footnote": "Balance = ingresos pagados − egresos pagados. Las ventas y gastos a crédito suman cuando se registran sus abonos. La ganancia en ventas usa el costo de cada producto al momento de la venta.",
+    "incomeTitle": "Ingresos",
+    "incomeSubtitle": "Ingresos pagados por tipo",
+    "expenseTitle": "Gastos",
+    "expenseSubtitle": "Gastos pagados por categoría",
+    "col": {
+      "type": "Tipo",
+      "method": "Método de pago",
+      "category": "Categoría",
+      "amount": "Valor",
+      "share": "Participación",
+      "product": "Producto",
+      "qty": "Vendido",
+      "revenue": "Ventas",
+      "profit": "Ganancia",
+      "margin": "Margen"
+    },
+    "total": "Total"
+  },
+  "desktop": {
+    "vsPrevious": "vs. periodo anterior",
+    "export": "Exportar",
+    "summary": "Ver resumen",
+    "trendTitle": "Ingresos vs. gastos",
+    "trendDaily": "Transacciones pagadas por día",
+    "trendMonthly": "Transacciones pagadas por mes",
+    "methodTitle": "Ingresos por método de pago",
+    "methodSubtitle": "Ingresos pagados en el periodo",
+    "methodEmpty": "No hay ingresos pagados en este periodo.",
+    "methodCenter": "Ingresos",
+    "paidTotal": "Pagado en el periodo",
+    "shownOf": "{shown} de {total}",
+    "incomeTab": "Ingresos",
+    "expenseTab": "Gastos"
+  },
+  "origin": {
+    "SALE": "Ventas de productos",
+    "FREE_SALE": "Ventas rápidas",
+    "EXPENSE": "Gastos",
+    "DEBT_PAYMENT": "Abonos a deudas"
   }
 }

@@ -16,6 +16,8 @@ import { Badge, Button, ButtonLink, cn, inputClass } from "./ui/core";
 import { EmptyState } from "./ui/emptyState";
 import { Chips, Stepper } from "./ui/inputs";
 import { Sheet } from "./ui/sheet";
+import { TableCard } from "./ui/table";
+import { InventoryTable, marginPct, StatusPill, stockStatus } from "./inventory/inventoryTable";
 
 const SORTS: InventorySort[] = ["name", "stock", "price", "recent"];
 const low = (p: ProductDTO) => p.trackStock && p.stockQty <= p.lowStockThreshold;
@@ -26,10 +28,32 @@ function stockBadge(p: ProductDTO, t: T, tc: T, fmt: Fmt) {
   if (!p.trackStock) return <Badge tone="info">{t("badge.service")}</Badge>;
   const qty = fmt.qty(p.stockQty);
   const text = p.stockQty <= 0 ? t("badge.soldOut") : UNIT_DECIMALS[p.unit] ? t("qtyUnit", { qty, unit: tc(`unitShort.${p.unit}`) }) : t("badge.available", { count: p.stockQty, qty });
-  return <Badge tone={low(p) ? "expense" : "income"} className="text-[13px]">{text}</Badge>;
+  return (
+    <Badge tone={low(p) ? "expense" : "income"} className="text-[13px]">
+      {text}
+    </Badge>
+  );
 }
 
-export function InventoryView({ products, hasMore, matching, limit, lowOnly, sort, q, canEdit }: { products: ProductDTO[]; hasMore: boolean; matching: number; limit: number; lowOnly: boolean; sort: InventorySort; q: string; canEdit: boolean }) {
+export function InventoryView({
+  products,
+  hasMore,
+  matching,
+  limit,
+  lowOnly,
+  sort,
+  q,
+  canEdit,
+}: {
+  products: ProductDTO[];
+  hasMore: boolean;
+  matching: number;
+  limit: number;
+  lowOnly: boolean;
+  sort: InventorySort;
+  q: string;
+  canEdit: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -45,13 +69,16 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
   const [busy, setBusy] = useState(false);
 
   const push = (patch: Record<string, string | null>) => {
+    router.replace(hrefWith(patch), { scroll: false });
+  };
+  function hrefWith(patch: Record<string, string | null>) {
     const p = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(patch)) {
       if (v) p.set(k, v);
       else p.delete(k);
     }
-    router.replace(`${pathname}${p.size ? `?${p}` : ""}`, { scroll: false });
-  };
+    return `${pathname}${p.size ? `?${p}` : ""}`;
+  }
   // Debounced search: typing schedules one URL update; each keystroke replaces the pending one.
   const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(searchTimer.current), []);
@@ -70,7 +97,11 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
   async function updateUnits() {
     if (!selected) return;
     setBusy(true);
-    const { error } = await send("POST", `/api/products/${selected.id}/stock`, { quantity: qty, expected: selected.stockQty, note: null });
+    const { error } = await send("POST", `/api/products/${selected.id}/stock`, {
+      quantity: qty,
+      expected: selected.stockQty,
+      note: null,
+    });
     setBusy(false);
     if (error) return toast(error, "error");
     toast(t("detail.unitsUpdated"));
@@ -80,22 +111,53 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
 
   return (
     <>
-      <div className="mt-4 flex gap-2">
-        <div className="relative flex-1">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle" />
-          <input className={cn(inputClass, "pl-11")} placeholder={t("list.searchPlaceholder")} value={query} onChange={(e) => onQuery(e.target.value)} />
+      {/* Mobile: search + sort button, chips below. Desktop: one toolbar row (headers sort). */}
+      <div className="mt-4 flex flex-wrap gap-2 md:mt-6 md:flex-nowrap md:items-center md:gap-3">
+        <div className="relative flex-1 md:max-w-md">
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle md:left-3.5 md:size-4" />
+          <input type="search" className={cn(inputClass, "pl-11 md:pl-10 md:text-sm")} placeholder={t("list.searchPlaceholder")} value={query} onChange={(e) => onQuery(e.target.value)} />
         </div>
-        <button type="button" onClick={() => setSortOpen(true)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-white" aria-label={t("list.sortAria")}>
+        <button
+          type="button"
+          onClick={() => setSortOpen(true)}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-inverse text-white md:hidden"
+          aria-label={t("list.sortAria")}
+        >
           <ArrowDownUp size={20} />
         </button>
+        <div className="hidden md:block">
+          <Chips
+            value={lowOnly ? "low" : "all"}
+            onChange={(v) => push({ filter: v === "low" ? "low" : null })}
+            options={[
+              { value: "all", label: t("list.filterAll") },
+              {
+                value: "low",
+                label: t("list.filterLow"),
+                icon: <AlertCircle size={16} />,
+              },
+            ]}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setSortOpen(true)}
+          className="ml-auto hidden h-12 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-medium text-muted shadow-card transition hover:text-ink md:flex"
+        >
+          <ArrowDownUp size={15} /> {t(`list.sort.${sort}`)}
+        </button>
       </div>
-      <div className="mt-3">
+      <div className="mt-3 md:hidden">
         <Chips
           value={lowOnly ? "low" : "all"}
           onChange={(v) => push({ filter: v === "low" ? "low" : null })}
           options={[
             { value: "all", label: t("list.filterAll") },
-            { value: "low", label: t("list.filterLow"), icon: <AlertCircle size={16} /> },
+            {
+              value: "low",
+              label: t("list.filterLow"),
+              icon: <AlertCircle size={16} />,
+            },
           ]}
         />
       </div>
@@ -104,46 +166,81 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
         <EmptyState
           title={q ? t("list.empty.noResultsTitle") : lowOnly ? t("list.empty.allStockedTitle") : t("list.empty.firstTitle")}
           message={q ? t("list.empty.noResultsBody") : lowOnly ? t("list.empty.allStockedBody") : t("list.empty.firstBody")}
-          action={!q && !lowOnly && canEdit ? <ButtonLink href="/inventory/new" variant="brand">{t("list.createProduct")}</ButtonLink> : undefined}
+          action={
+            !q && !lowOnly && canEdit ? (
+              <ButtonLink href="/inventory/new" variant="brand">
+                {t("list.createProduct")}
+              </ButtonLink>
+            ) : undefined
+          }
         />
       ) : (
-        <ul className="mt-4 grid gap-3 pb-24 md:grid-cols-2">
-          {products.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => open(p)} className="flex w-full gap-3 rounded-2xl border border-line-strong/70 bg-white p-3 text-left transition hover:border-ink/30 hover:shadow-card">
-                <ProductThumb imageId={p.imageId} name={p.name} size="lg" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-start gap-2">
-                    <span className="min-w-0 flex-1 truncate text-[17px] font-medium">{p.name}</span>
-                    {low(p) ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-expense" /> : null}
+        <>
+          <ul className="mt-4 grid gap-3 pb-24 md:hidden">
+            {products.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => open(p)}
+                  className="flex w-full gap-3 rounded-2xl border border-line-strong/70 bg-card p-3 text-left transition hover:border-ink/30 hover:shadow-card"
+                >
+                  <ProductThumb imageId={p.imageId} name={p.name} size="lg" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-start gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[17px] font-medium">{p.name}</span>
+                      {low(p) ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-expense" /> : null}
+                    </span>
+                    <span className="mt-1.5 block">{stockBadge(p, t, tc, fmt)}</span>
+                    <span className="mt-2 block text-[18px] font-bold tnum">
+                      {fmt.cop(p.salePrice)}
+                      {UNIT_DECIMALS[p.unit] ? <span className="text-sm font-medium text-muted"> /{tc(`unitShort.${p.unit}`)}</span> : null}
+                    </span>
                   </span>
-                  <span className="mt-1.5 block">{stockBadge(p, t, tc, fmt)}</span>
-                  <span className="mt-2 block text-[18px] font-bold tnum">
-                    {fmt.cop(p.salePrice)}
-                    {UNIT_DECIMALS[p.unit] ? <span className="text-sm font-medium text-muted"> /{tc(`unitShort.${p.unit}`)}</span> : null}
-                  </span>
+                </button>
+              </li>
+            ))}
+            {hasMore ? (
+              <li className="flex flex-col items-center gap-1 py-2">
+                <Button variant="outline" onClick={() => push({ limit: String(limit + 120) })}>
+                  {t("list.seeMore")}
+                </Button>
+                <span className="text-xs text-subtle">
+                  {t("list.showing", {
+                    shown: fmt.group(products.length),
+                    total: fmt.group(matching),
+                  })}
                 </span>
-              </button>
-            </li>
-          ))}
-          {hasMore ? (
-            <li className="flex flex-col items-center gap-1 py-2 md:col-span-2">
-              <Button variant="outline" onClick={() => push({ limit: String(limit + 120) })}>
-                {t("list.seeMore")}
-              </Button>
-              <span className="text-xs text-subtle">
-                {t("list.showing", { shown: fmt.group(products.length), total: fmt.group(matching) })}
-              </span>
-            </li>
-          ) : null}
-        </ul>
+              </li>
+            ) : null}
+          </ul>
+          <TableCard
+            className="mt-4 hidden md:block"
+            footer={
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted">
+                  {t("list.showing", {
+                    shown: fmt.group(products.length),
+                    total: fmt.group(matching),
+                  })}
+                </span>
+                {hasMore ? (
+                  <Button variant="outline" size="sm" onClick={() => push({ limit: String(limit + 120) })}>
+                    {t("list.seeMore")}
+                  </Button>
+                ) : null}
+              </div>
+            }
+          >
+            <InventoryTable products={products} sort={sort} sortHref={(s) => hrefWith({ sort: s === "name" ? null : s, limit: null })} onOpen={open} canEdit={canEdit} />
+          </TableCard>
+        </>
       )}
 
       {canEdit ? (
         <Link
           href="/inventory/new"
           aria-label={t("list.createProduct")}
-          className="fixed bottom-[88px] right-[max(1rem,calc(50vw-13rem))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-ink shadow-float ring-4 ring-white transition hover:bg-brand-strong md:bottom-8 md:right-10"
+          className="fixed bottom-[88px] right-[max(1rem,calc(50vw-13rem))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-ink shadow-float ring-4 ring-card transition hover:bg-brand-strong md:hidden"
         >
           <Plus size={28} strokeWidth={2.5} />
         </Link>
@@ -169,6 +266,7 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
       <Sheet
         open={!!selected}
         onClose={() => setSelected(null)}
+        side="right"
         footer={
           selected ? (
             <div className="grid gap-2">
@@ -196,12 +294,20 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
                   {UNIT_DECIMALS[selected.unit] ? ` / ${tc(`unitShort.${selected.unit}`)}` : ""}
                 </p>
               </div>
-              <ProductThumb imageId={selected.imageId} name={selected.name} />
+              <ProductThumb imageId={selected.imageId} name={selected.name} category={selected.category} />
+            </div>
+            <div className="mt-3 hidden md:block">
+              <StatusPill status={stockStatus(selected)} />
             </div>
             {selected.description ? (
               <div className="mt-4 flex items-start justify-between gap-3">
                 <p className="text-[16px] text-ink-soft">{selected.description}</p>
-                <button type="button" onClick={() => (navigator.clipboard?.writeText(`${selected.name} — ${fmt.cop(selected.salePrice)}\n${selected.description}`), toast(t("detail.copied")))} className="rounded-lg p-1.5 hover:bg-surface" aria-label={t("detail.copyDescription")}>
+                <button
+                  type="button"
+                  onClick={() => (navigator.clipboard?.writeText(`${selected.name} — ${fmt.cop(selected.salePrice)}\n${selected.description}`), toast(t("detail.copied")))}
+                  className="rounded-lg p-1.5 hover:bg-surface"
+                  aria-label={t("detail.copyDescription")}
+                >
                   <Copy size={22} />
                 </button>
               </div>
@@ -220,6 +326,26 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
                 <p className="truncate font-semibold">{selected.sku ?? "—"}</p>
               </div>
             </div>
+            {/* Desktop drawer: the rest of the product sheet at a glance. */}
+            <dl className="mt-4 hidden divide-y divide-line rounded-2xl border border-line text-sm md:block">
+              {[
+                [t("detail.category"), selected.category || t("table.noCategory")],
+                [t("detail.unit"), tc(`unit.${selected.unit}`)],
+                [t("detail.margin"), marginPct(selected) === null ? "—" : `${marginPct(selected)}%`],
+                ...(selected.trackStock
+                  ? [
+                      [t("detail.lowAlert"), fmt.qty(selected.lowStockThreshold)],
+                      [t("detail.stockValue"), fmt.cop(Math.round(Math.max(0, selected.stockQty) * selected.costPrice))],
+                    ]
+                  : []),
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="truncate font-medium tnum">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 hidden text-xs text-subtle md:block">{t("detail.updated", { date: fmt.date(selected.updatedAt) })}</p>
             {selected.trackStock ? (
               <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line-strong/70 p-4">
                 <span className="text-[17px] font-semibold">{t("detail.availableQty")}</span>

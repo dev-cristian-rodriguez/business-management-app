@@ -110,7 +110,7 @@ export function TransactionActions(p: Props) {
 
   return (
     <>
-      <div className="sticky bottom-0 z-20 -mx-4 mt-6 rounded-t-3xl border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_24px_-12px_rgb(22_33_46/0.18)] md:static md:mx-0 md:rounded-2xl md:border md:shadow-card print:hidden">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 md:col-start-2 md:mt-4 rounded-t-3xl border-t border-line bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_24px_-12px_rgb(22_33_46/0.18)] md:static md:mx-0 md:rounded-2xl md:border md:shadow-card print:hidden">
         <div className={cn("grid gap-2", items.length === 4 ? "grid-cols-4" : "grid-cols-2")}>
           {items.map((it) => {
             const inner = (

@@ -41,5 +41,30 @@
     "book": "Record",
     "skipped": "Skipped until the next date",
     "booked": "Expense recorded (#{number})"
+  },
+  "dashboard": {
+    "subtitle": "Here's how {business} is doing · {date}",
+    "rangeLabel": "Period",
+    "range": "{days} days",
+    "vsPrevious": "vs previous {days} days",
+    "kpi": {
+      "income": "Income",
+      "expense": "Expenses",
+      "balance": "Balance",
+      "sales": "Sales"
+    },
+    "chart": {
+      "title": "Income and expenses",
+      "subtitle": "Paid transactions, last {days} days",
+      "details": "Details"
+    },
+    "methods": {
+      "title": "How you got paid",
+      "total": "Collected"
+    },
+    "lowStock": {
+      "threshold": "Alert at {qty}",
+      "allGood": "All your products have enough stock."
+    }
   }
 }

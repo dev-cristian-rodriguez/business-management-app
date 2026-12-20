@@ -103,7 +103,12 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
       taxRate,
       favorite,
     };
-    const res = product ? await send("PATCH", `/api/products/${product.id}`, body) : await send("POST", "/api/products", { ...body, stockQty: parseQty(stock, decimals) ?? 0 });
+    const res = product
+      ? await send("PATCH", `/api/products/${product.id}`, body)
+      : await send("POST", "/api/products", {
+          ...body,
+          stockQty: parseQty(stock, decimals) ?? 0,
+        });
     setBusy(false);
     if (res.error) return setError(res.error);
     toast(product ? t("form.updated") : t("form.created"));
@@ -123,137 +128,169 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:px-0">
-      {!FEATURES.fileUploads ? (
-        <Card className="flex items-center gap-4 p-4">
-          <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-subtle">
-            {imageId ? (
-              // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
-              <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <ImagePlus size={28} />
-            )}
-          </span>
-          <div className="flex-1">
-            <p className="flex flex-wrap items-center gap-2 font-semibold">
-              {t("form.photo")} <ComingSoon label={tCommon("comingSoon")} />
-            </p>
-            <p className="text-sm text-muted">{t("form.photoComingSoon")}</p>
-            <Button size="sm" variant="soft" className="mt-2 cursor-not-allowed opacity-50" disabled title={tCommon("comingSoon")}>
-              <Camera size={16} /> {t("form.uploadPhoto")}
-            </Button>
-          </div>
-        </Card>
-      ) : (
-      <Card className="flex items-center gap-4 p-4">
-        <button type="button" onClick={() => file.current?.click()} className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line-strong bg-surface text-muted transition hover:border-ink/40">
-          {imageId ? (
-            // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
-            <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
+    <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:px-0 md:pt-2">
+      {/* Mobile: one column, fields in the original order (CSS order). Desktop: details | price and stock. */}
+      <div className="flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-start md:gap-6">
+        <section className="contents md:flex md:flex-col md:gap-5 md:rounded-2xl md:border md:border-line md:bg-card md:p-6 md:shadow-card">
+          <h2 className="hidden text-[15px] font-semibold md:block">{t("form.sectionDetails")}</h2>
+          {!FEATURES.fileUploads ? (
+            <Card className="order-1 flex items-center gap-4 p-4 md:order-none md:bg-surface/50 md:shadow-none">
+              <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-subtle">
+                {imageId ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
+                  <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <ImagePlus size={28} />
+                )}
+              </span>
+              <div className="flex-1">
+                <p className="flex flex-wrap items-center gap-2 font-semibold">
+                  {t("form.photo")} <ComingSoon label={tCommon("comingSoon")} />
+                </p>
+                <p className="text-sm text-muted">{t("form.photoComingSoon")}</p>
+                <Button size="sm" variant="soft" className="mt-2 cursor-not-allowed opacity-50" disabled title={tCommon("comingSoon")}>
+                  <Camera size={16} /> {t("form.uploadPhoto")}
+                </Button>
+              </div>
+            </Card>
           ) : (
-            <ImagePlus size={28} />
-          )}
-          {uploading ? <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-xs font-semibold">{t("form.uploading")}</span> : null}
-        </button>
-        <div className="flex-1">
-          <p className="font-semibold">{t("form.photo")}</p>
-          <p className="text-sm text-muted">{t("form.photoHint")}</p>
-          <div className="mt-2 flex gap-2">
-            <Button size="sm" variant="soft" onClick={() => file.current?.click()}>
-              <Camera size={16} /> {imageId ? t("form.changePhoto") : t("form.uploadPhoto")}
-            </Button>
-            {imageId ? (
-              <Button size="sm" variant="ghost" onClick={() => setImageId(null)}>
-                {tCommon("remove")}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-        <input ref={file} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-      </Card>
-      )}
-
-      <Field label={t("form.name")} required>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t("form.namePlaceholder")} />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t("form.salePrice")} required>
-          <MoneyInput value={salePrice} onChange={setSalePrice} />
-        </Field>
-        <Field label={t("form.unitCost")} hint={margin !== null ? t("form.profitPer", { unit: unitShort, amount: fmt.cop(margin) }) : undefined}>
-          <MoneyInput value={costPrice} onChange={setCostPrice} />
-        </Field>
-      </div>
-      <Field label={t("form.taxRate")} hint={t("form.taxRateHint")}>
-        <select className={inputClass} value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value) as TaxRate)}>
-          {TAX_RATES.map((r) => (
-            <option key={r} value={r}>
-              {t(`form.taxOption.${r}`)}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t("form.soldBy")}>
-          <select className={inputClass} value={unit} onChange={(e) => setUnit(e.target.value as ProductUnit)}>
-            {UNITS.map((u) => (
-              <option key={u} value={u}>
-                {tc(`unit.${u}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t("form.category")}>
-          <input className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={60} placeholder={t("form.categoryPlaceholder")} />
-        </Field>
-      </div>
-
-      {!service ? (
-        <Card className="space-y-4 p-4">
-          <Toggle checked={trackStock} onChange={setTrackStock} label={t("form.trackStock")} description={t("form.trackStockHint")} />
-          {trackStock ? (
-            <div className="grid grid-cols-2 gap-3">
-              {!product ? (
-                <Field label={t("form.initialQty", { unit: unitShort })}>
-                  <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={stock} onChange={(e) => setStock(e.target.value)} />
-                </Field>
-              ) : (
-                <div className="rounded-xl bg-surface p-3 text-sm">
-                  <p className="text-muted">{t("form.available")}</p>
-                  <p className="text-lg font-bold">{fmt.qty(product.stockQty)}</p>
-                  <p className="text-xs text-muted">{t("form.adjustHint")}</p>
+            <Card className="order-1 flex items-center gap-4 p-4 md:order-none md:bg-surface/50 md:shadow-none">
+              <button
+                type="button"
+                onClick={() => file.current?.click()}
+                className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line-strong bg-surface text-muted transition hover:border-ink/40"
+              >
+                {imageId ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
+                  <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <ImagePlus size={28} />
+                )}
+                {uploading ? <span className="absolute inset-0 flex items-center justify-center bg-card/80 text-xs font-semibold">{t("form.uploading")}</span> : null}
+              </button>
+              <div className="flex-1">
+                <p className="font-semibold">{t("form.photo")}</p>
+                <p className="text-sm text-muted">{t("form.photoHint")}</p>
+                <div className="mt-2 flex gap-2">
+                  <Button size="sm" variant="soft" onClick={() => file.current?.click()}>
+                    <Camera size={16} /> {imageId ? t("form.changePhoto") : t("form.uploadPhoto")}
+                  </Button>
+                  {imageId ? (
+                    <Button size="sm" variant="ghost" onClick={() => setImageId(null)}>
+                      {tCommon("remove")}
+                    </Button>
+                  ) : null}
                 </div>
-              )}
-              <Field label={t("form.lowAlert")}>
-                <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
-              </Field>
-            </div>
-          ) : null}
-        </Card>
-      ) : null}
+              </div>
+              <input ref={file} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+            </Card>
+          )}
 
-      <Field label={t("form.description")}>
-        <textarea className={cn(inputClass, "h-24 py-3")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder={t("form.descriptionPlaceholder")} />
-      </Field>
-      <Field label={t("form.sku")}>
-        <div className="flex gap-2">
-          <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} inputMode="text" autoComplete="off" />
-          <BarcodeScanButton onDetected={(code) => setSku(code.slice(0, 60))} />
-        </div>
-      </Field>
-      <Card className="p-4">
-        <Toggle checked={favorite} onChange={setFavorite} label={t("form.favorite")} description={t("form.favoriteHint")} />
-      </Card>
+          <div className="order-2 md:order-none">
+            <Field label={t("form.name")} required>
+              <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t("form.namePlaceholder")} />
+            </Field>
+          </div>
+          <div className="order-5 grid grid-cols-2 gap-3 md:order-none">
+            <Field label={t("form.soldBy")}>
+              <select className={inputClass} value={unit} onChange={(e) => setUnit(e.target.value as ProductUnit)}>
+                {UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {tc(`unit.${u}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("form.category")}>
+              <input className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={60} placeholder={t("form.categoryPlaceholder")} />
+            </Field>
+          </div>
+          <div className="order-7 md:order-none">
+            <Field label={t("form.description")}>
+              <textarea className={cn(inputClass, "h-24 py-3")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder={t("form.descriptionPlaceholder")} />
+            </Field>
+          </div>
+          <div className="order-8 md:order-none">
+            <Field label={t("form.sku")}>
+              <div className="flex gap-2">
+                <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} inputMode="text" autoComplete="off" />
+                <BarcodeScanButton onDetected={(code) => setSku(code.slice(0, 60))} />
+              </div>
+            </Field>
+          </div>
+        </section>
+
+        <section className="contents md:flex md:flex-col md:gap-5 md:rounded-2xl md:border md:border-line md:bg-card md:p-6 md:shadow-card">
+          <h2 className="hidden text-[15px] font-semibold md:block">{t("form.sectionPricing")}</h2>
+          <div className="order-3 grid grid-cols-2 gap-3 md:order-none">
+            <Field label={t("form.salePrice")} required>
+              <MoneyInput value={salePrice} onChange={setSalePrice} />
+            </Field>
+            <Field
+              label={t("form.unitCost")}
+              hint={
+                margin !== null
+                  ? t("form.profitPer", {
+                      unit: unitShort,
+                      amount: fmt.cop(margin),
+                    })
+                  : undefined
+              }
+            >
+              <MoneyInput value={costPrice} onChange={setCostPrice} />
+            </Field>
+          </div>
+          <div className="order-4 md:order-none">
+            <Field label={t("form.taxRate")} hint={t("form.taxRateHint")}>
+              <select className={inputClass} value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value) as TaxRate)}>
+                {TAX_RATES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`form.taxOption.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          {!service ? (
+            <Card className="order-6 space-y-4 p-4 md:order-none md:bg-surface/50 md:shadow-none">
+              <Toggle checked={trackStock} onChange={setTrackStock} label={t("form.trackStock")} description={t("form.trackStockHint")} />
+              {trackStock ? (
+                <div className="grid grid-cols-2 gap-3">
+                  {!product ? (
+                    <Field label={t("form.initialQty", { unit: unitShort })}>
+                      <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={stock} onChange={(e) => setStock(e.target.value)} />
+                    </Field>
+                  ) : (
+                    <div className="rounded-xl bg-surface p-3 text-sm">
+                      <p className="text-muted">{t("form.available")}</p>
+                      <p className="text-lg font-bold">{fmt.qty(product.stockQty)}</p>
+                      <p className="text-xs text-muted">{t("form.adjustHint")}</p>
+                    </div>
+                  )}
+                  <Field label={t("form.lowAlert")}>
+                    <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+                  </Field>
+                </div>
+              ) : null}
+            </Card>
+          ) : null}
+
+          <Card className="order-9 p-4 md:order-none md:bg-surface/50 md:shadow-none">
+            <Toggle checked={favorite} onChange={setFavorite} label={t("form.favorite")} description={t("form.favoriteHint")} />
+          </Card>
+        </section>
+      </div>
 
       <ErrorText>{error}</ErrorText>
       <StickyFooter>
-        <div className="flex gap-2">
+        <div className="flex gap-2 md:justify-end">
           {product ? (
-            <Button variant="danger" size="lg" className="w-14 shrink-0 px-0" onClick={() => setConfirmDelete(true)} aria-label={t("form.deleteAria")}>
+            <Button variant="danger" size="lg" className="w-14 shrink-0 px-0 md:mr-auto" onClick={() => setConfirmDelete(true)} aria-label={t("form.deleteAria")}>
               <Trash2 size={20} />
             </Button>
           ) : null}
-          <Button size="lg" className="flex-1" disabled={busy || uploading || !name.trim() || salePrice === null} onClick={submit}>
+          <Button size="lg" className="flex-1 md:min-w-56 md:flex-none" disabled={busy || uploading || !name.trim() || salePrice === null} onClick={submit}>
             {busy ? tCommon("saving") : product ? tCommon("saveChanges") : t("form.create")}
           </Button>
         </div>

@@ -25,7 +25,7 @@ export function CreditInfo({ clientId, total }: { clientId: string; total: numbe
   if (!c || c.creditLimit == null || c.available == null) return null;
   const over = total > c.available;
   return (
-    <div className={cn("rounded-2xl border px-4 py-3 text-[15px]", over ? "border-expense/40 bg-expense-soft" : "border-line bg-white")}>
+    <div className={cn("rounded-2xl border px-4 py-3 text-[15px]", over ? "border-expense/40 bg-expense-soft" : "border-line bg-card")}>
       <p className="font-semibold">{t("credit.available", { amount: fmt.cop(c.available) })}</p>
       <p className="text-sm text-muted">{t("credit.detail", { limit: fmt.cop(c.creditLimit), owed: fmt.cop(c.outstanding) })}</p>
       {over ? <p className="mt-1 text-sm font-medium text-expense">{t("credit.exceeds")}</p> : null}

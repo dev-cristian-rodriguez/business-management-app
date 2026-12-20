@@ -31,7 +31,8 @@
     "quote": "Cotización",
     "products": "Listado de productos",
     "payments": "Abonos",
-    "appliedTo": "Aplicado a"
+    "appliedTo": "Aplicado a",
+    "unitPrice": "Precio unitario"
   },
   "receipt": {
     "metaTitle": "Comprobante",

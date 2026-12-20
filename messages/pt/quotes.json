@@ -10,7 +10,8 @@
     "emptyTitle": "Você ainda não tem orçamentos",
     "emptyBody": "Crie orçamentos com seus produtos, compartilhe pelo WhatsApp e transforme em venda com um toque.",
     "item": "Orçamento #{number}",
-    "products": "{count, plural, one {{qty} produto} other {{qty} produtos}}"
+    "products": "{count, plural, one {{qty} produto} other {{qty} produtos}}",
+    "subtitle": "Preços que você compartilha com clientes, prontos para virar venda"
   },
   "status": {
     "converted": "Vendido",
@@ -26,7 +27,10 @@
     "product": "Produto",
     "qtyShort": "Qtd.",
     "price": "Preço",
-    "convertedTo": "Convertido na <link>venda #{number}</link>."
+    "convertedTo": "Convertido na <link>venda #{number}</link>.",
+    "items": "Produtos",
+    "validLabel": "Válido até",
+    "createdBy": "Criado por"
   },
   "share": {
     "header": "Orçamento #{number} · {date}",
@@ -42,5 +46,22 @@
     "print": "Imprimir",
     "confirmTitle": "Excluir o orçamento #{number}?",
     "confirmBody": "Isso não afeta seu estoque nem seu balanço."
+  },
+  "kpi": {
+    "open": "Orçamentos em aberto",
+    "openHint": "{count, plural, =0 {Nenhum aguardando} one {# aguardando resposta} other {# aguardando resposta}}",
+    "converted": "Convertidos em venda",
+    "recent": "{count, plural, one {Do último # orçamento} other {Dos últimos # orçamentos}}",
+    "rate": "Taxa de conversão",
+    "rateHint": "Orçamentos que viraram venda"
+  },
+  "table": {
+    "quote": "Orçamento",
+    "customer": "Cliente",
+    "date": "Data",
+    "validUntil": "Válido até",
+    "items": "Produtos",
+    "status": "Status",
+    "total": "Total"
   }
 }

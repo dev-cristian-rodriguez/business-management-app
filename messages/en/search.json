@@ -11,5 +11,10 @@
     "transactions": "Transactions"
   },
   "inStock": "{qty} avail.",
-  "service": "Service"
+  "service": "Service",
+  "col": {
+    "product": "Product",
+    "stock": "Stock",
+    "price": "Price"
+  }
 }

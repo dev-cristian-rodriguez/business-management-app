@@ -32,7 +32,25 @@
       "supplier": "Você deve {amount}"
     },
     "seeMore": "Ver mais",
-    "showing": "Mostrando {shown} de {total}"
+    "showing": "Mostrando {shown} de {total}",
+    "subtitle": {
+      "client": "Quem compra de você, quanto deve e o histórico",
+      "supplier": "De quem você compra e quanto deve"
+    },
+    "kpi": {
+      "withDebt": "{count, plural, =0 {Sem dívidas em aberto} one {# com dívida em aberto} other {# com dívidas em aberto}}",
+      "upToDate": "Em dia"
+    },
+    "table": {
+      "name": "Nome",
+      "phone": "Telefone",
+      "note": "Observação",
+      "actions": "Ações",
+      "pageTotal": "Saldo exibido"
+    },
+    "upToDate": "Em dia",
+    "callName": "Ligar para {name}",
+    "whatsappName": "WhatsApp para {name}"
   },
   "header": {
     "document": "Doc. {document}",

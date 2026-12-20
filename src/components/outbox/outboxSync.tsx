@@ -93,7 +93,7 @@ export function OutboxSync() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-warn/40 bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-float"
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-warn/40 bg-card px-3 py-1.5 text-xs font-semibold text-ink shadow-float"
         >
           {syncing ? <RefreshCw size={14} className="animate-spin" /> : <CloudOff size={14} className="text-warn" />}
           {t("pending", { count: items.length })}

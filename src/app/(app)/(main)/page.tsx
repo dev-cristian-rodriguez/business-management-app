@@ -12,8 +12,10 @@ import { hourOf, todayKey } from "@/lib/dates";
 import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { DueRecurring } from "@/components/dueRecurring";
+import { DesktopDashboard } from "@/components/home/desktopDashboard";
+import { RangeTabs } from "@/components/home/rangeTabs";
 import { can } from "@/lib/catalog";
-import { getDueRecurring, getHome } from "@/server/queries";
+import { getDashboard, getDueRecurring, getHome, isDashboardRange } from "@/server/queries";
 
 /** Message key (namespace `home`) for the time-of-day greeting. */
 function greeting() {
@@ -21,11 +23,13 @@ function greeting() {
   return h < 12 ? "greeting.morning" : h < 19 ? "greeting.afternoon" : "greeting.evening";
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const { business, user, role } = await requirePage();
+  const rangeParam = Number((await searchParams).range);
+  const range = isDashboardRange(rangeParam) ? rangeParam : 30;
   const [t, tc, fmt] = await Promise.all([getTranslations("home"), getTranslations("common"), getFmt()]);
   const today = todayKey();
-  const [h, due] = await Promise.all([getHome(business.id, today), getDueRecurring(business.id, today)]);
+  const [h, due, dash] = await Promise.all([getHome(business.id, today), getDueRecurring(business.id, today), getDashboard(business.id, today, range)]);
   const max = Math.max(1, ...h.days.flatMap((d) => [d.income, d.expense]));
   const todayBalance = h.today.income - h.today.expense;
   const monthBalance = h.month.income - h.month.expense;
@@ -40,9 +44,15 @@ export default async function HomePage() {
 
   return (
     <>
-      <MainHeader title={t(greeting(), { name: user.name.split(" ")[0] })} />
-      <div className="flex flex-1 flex-col px-4 pt-4 md:px-0">
-        <div className="overflow-hidden rounded-2xl bg-ink text-white shadow-float">
+      <MainHeader
+        title={t(greeting(), { name: user.name.split(" ")[0] })}
+        subtitle={t("dashboard.subtitle", { business: business.name, date: `${fmt.weekday(today)}, ${fmt.dayMonthLong(today)}` })}
+        actions={<RangeTabs value={range} />}
+      />
+      <DesktopDashboard home={h} dash={dash} due={due} canSkip={can.manageCatalog(role)} today={today} />
+      {/* Mobile home (unchanged). */}
+      <div className="flex flex-1 flex-col px-4 pt-4 md:hidden">
+        <div className="overflow-hidden rounded-2xl bg-inverse text-white shadow-float">
           <div className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-white/70">{t("today.title", { date: fmt.dayMonthLong(today) })}</p>
@@ -83,7 +93,7 @@ export default async function HomePage() {
                 <span className="text-[13px] font-semibold">{s.label}</span>
               </>
             );
-            const cls = "flex w-[84px] shrink-0 flex-col items-center gap-2 rounded-2xl border border-line bg-white py-3 shadow-card transition hover:border-ink/25 md:w-auto";
+            const cls = "flex w-[84px] shrink-0 flex-col items-center gap-2 rounded-2xl border border-line bg-card py-3 shadow-card transition hover:border-ink/25 md:w-auto";
             return s.sale ? (
               <OpenSaleButton key={s.label} className={cls}>
                 {inner}
@@ -143,7 +153,7 @@ export default async function HomePage() {
             </SectionTitle>
             <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
               {h.lowStock.map((p) => (
-                <Link key={p.id} href="/inventory?filter=low" className="flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card">
+                <Link key={p.id} href="/inventory?filter=low" className="flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-card">
                   <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.name}</p>

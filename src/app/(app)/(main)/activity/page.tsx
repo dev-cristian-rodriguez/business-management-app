@@ -32,10 +32,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const to = isDateKey(one(sp.to)) ? (one(sp.to) as string) : "";
   const limit = Math.min(1000, Math.max(AUDIT_PAGE, Number(one(sp.limit)) || AUDIT_PAGE));
 
-  const [page, members] = await Promise.all([
-    getAuditFeed(business.id, { group, userId: member || undefined, from: from || undefined, to: to || undefined, limit }),
-    getAuditActors(business.id),
-  ]);
+  const [page, members] = await Promise.all([getAuditFeed(business.id, { group, userId: member || undefined, from: from || undefined, to: to || undefined, limit }), getAuditActors(business.id)]);
 
   const today = todayKey();
   const yesterday = addDays(today, -1);
@@ -57,16 +54,21 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <MainHeader title={t("title")} />
+      <MainHeader title={t("title")} subtitle={t("subtitle")} />
       <div className="flex flex-1 flex-col px-4 pt-4 md:px-0">
-        <p className="mb-4 text-[15px] text-muted">{t("subtitle")}</p>
+        <p className="mb-4 text-[15px] text-muted md:hidden">{t("subtitle")}</p>
         <ActivityFilters value={filters} members={members} />
         {days.length ? (
           <>
             <ActivityFeed days={days} />
             {page.hasMore ? (
               <div className="mt-4 flex flex-col items-center gap-1 pb-4">
-                <Link href={`/activity?${more.toString()}`} replace scroll={false} className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+                <Link
+                  href={`/activity?${more.toString()}`}
+                  replace
+                  scroll={false}
+                  className="rounded-xl border border-line-strong bg-card px-5 py-2.5 text-sm font-semibold transition hover:bg-surface"
+                >
                   {t("loadMore")}
                 </Link>
                 <span className="text-xs text-subtle">{t("showing", { shown: fmt.group(page.items.length) })}</span>
@@ -74,7 +76,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             ) : null}
           </>
         ) : (
-          <EmptyState title={t(filtered ? "empty.filteredTitle" : "empty.title")} message={t(filtered ? "empty.filteredMessage" : "empty.message")} />
+          <div className="md:rounded-2xl md:border md:border-line md:bg-card md:shadow-card">
+            <EmptyState title={t(filtered ? "empty.filteredTitle" : "empty.title")} message={t(filtered ? "empty.filteredMessage" : "empty.message")} />
+          </div>
         )}
       </div>
     </>

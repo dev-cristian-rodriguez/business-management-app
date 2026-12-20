@@ -13,7 +13,7 @@ npm run db:seed        # optional demo data (idempotent)
 npm run dev            # http://localhost:3000
 ```
 
-The local database settings come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_PORT`, `DATABASE_URL`). Port 5433 is used so the app doesn't clash with a Postgres already running on 5432.
+The local database settings come from `.env` (`DB_USER`, `DB_PASSWORD`, `DB_DATABASE`, `DB_HOST`, `DB_PORT`, `DATABASE_URL`). Port 5433 is used so the app doesn't clash with a Postgres already running on 5432.
 
 Demo accounts (password `demo1234`):
 
@@ -52,13 +52,14 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: schema vali
 - End-to-end tests (Playwright, Chromium, with a mobile and a desktop viewport) live in `e2e/`. They drive the real app with the demo data:
 
   ```bash
-  npm run db:migrate && npm run db:seed        # demo accounts must exist
   npm run build
   npx playwright install --with-deps chromium  # once
-  E2E_START_SERVER=1 npm run test:e2e          # starts `next start -p 3100` and runs every spec
-  # or, against an app that is already running:
+  E2E_START_SERVER=1 npm run test:e2e          # migrates + seeds its own database, starts `next start -p 3100`, runs every spec
+  # or, against an app that is already running (it must have the demo data):
   E2E_BASE_URL=http://localhost:3000 npm run test:e2e
   ```
+
+  With `E2E_START_SERVER=1` the tests never touch your development data: they run on a separate database, `E2E_DATABASE_URL`, or by default the `DATABASE_URL` server with the database name + `_e2e` (created, migrated and seeded with the demo accounts on every run).
 
   The report and traces go to `test-results/`. Open the report with `npx playwright show-report test-results/report`.
 
@@ -83,11 +84,13 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: schema vali
 | **Cash closing** | `/cash` | Cash received and paid for the day by payment method, the cash expected in the drawer, the counted amount and the difference (over/short). Keeps a history of closings. |
 | **Reports** | `/reports` | Profit and margin per product, best sellers, sales by weekday and hour, this period against the previous one, and top customers. CSV export. Employees don't see cost or profit. |
 | **Activity** | `/activity` | Owners and admins: who recorded, edited or deleted what, and when. A deleted transaction keeps a full snapshot. |
-| **Search** | `/search` | Customers, suppliers, products and transactions (by text or `#number`). |
+| **Search** | `/search`, Ctrl/Cmd+K | Customers, suppliers, products and transactions (by text or `#number`). On desktop, the command palette (Ctrl/Cmd+K, or the search box in the top bar) also jumps to any page or starts any action. |
 | **Settings** | `/settings` | Business profile, team (add members, change roles), expense categories, recurring expenses, account, password and language, data export, account deletion, and multiple businesses per user. |
 
 Also:
 
+- **Desktop and mobile layouts**: on phones, one column with a bottom nav. On desktop, a collapsible sidebar, a top bar (breadcrumbs, search, "+ New" menu), dashboards with charts, sortable tables, side panels for details, and a point-of-sale screen (product grid with a fixed cart; `/` focuses search, Enter adds, barcode scanners work as keyboards).
+- **Light and dark themes**: System, Light or Dark from the account menu or Settings → Account, remembered per device (`bm_theme` cookie, so there's no flash on load).
 - **Recurring expenses**: rent, payroll, utilities. They are never booked on their own: when one comes due it shows on Home, and you confirm it with one tap (or skip it).
 - **Selling faster**: favorite products pinned at the top, phone-camera barcode scanning (in browsers that support BarcodeDetector), and server-side product search for large catalogs.
 - **IVA**: a tax rate per product (0/5/19%, included in the price). The receipt shows the base and IVA per rate, plus the business NIT. This is not a DIAN electronic invoice.
@@ -149,6 +152,8 @@ docs/             API and deployment docs
 - **File and folder names in camelCase** (`saleFlow.tsx`, `useCart.ts`, `mockS3.ts`), except names a tool requires (`not-found.tsx`, `docker-compose.yml`, `package-lock.json`).
 - **URLs in kebab-case**: route folders under `src/app` are URL segments, so multi-word ones use kebab-case (`/forgot-password`, `/api/cash-closings`).
 - **No hardcoded UI text**: every user-facing string goes through `messages/` (enforced by a test).
+- **Theme colors through tokens**: colors come from the CSS variables in `src/app/globals.css` (`bg-card`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-inverse` for dark surfaces with white text, `text-income`/`text-expense`…), which switch in dark mode. Don't use `bg-white`, `bg-ink` or hex colors in components; use `bg-black/NN` for overlays.
+- **Responsive split**: mobile and desktop share pages; desktop-only markup is `hidden md:block`, mobile-only is `md:hidden`. Desktop changes must leave the mobile layout as it is.
 - **Partial updates** only touch the fields that were sent (`sentOnly` in `src/lib/http.ts`), because Zod applies `.default()` even inside `.partial()`.
 
 ### Users, tenancy and security

@@ -88,5 +88,13 @@
     "paid": "Paid",
     "debt": "Debt",
     "settled": "Settled"
+  },
+  "table": {
+    "concept": "Concept",
+    "contact": "Contact",
+    "method": "Method",
+    "date": "Date",
+    "status": "Status",
+    "amount": "Amount"
   }
 }

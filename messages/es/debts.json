@@ -28,7 +28,10 @@
     "ofAmount": "de {amount}",
     "noDebts": "Sin deudas registradas",
     "noPaymentsTitle": "Aún no hay abonos",
-    "noPaymentsMessage": "Los pagos que registres aparecerán aquí."
+    "noPaymentsMessage": "Los pagos que registres aparecerán aquí.",
+    "owesYou": "Te debe",
+    "youOwe": "Le debes",
+    "addDebt": "Nueva deuda"
   },
   "payment": {
     "title": "Registrar abono",
@@ -67,5 +70,27 @@
     "saved": "Fecha de vencimiento guardada",
     "cleared": "Fecha de vencimiento eliminada",
     "pastHint": "Esta fecha ya pasó, así que la deuda aparecerá como vencida."
+  },
+  "subtitle": "Lo que te deben tus clientes y lo que les debes a tus proveedores",
+  "kpi": {
+    "toCollect": "Por cobrar",
+    "toPay": "Por pagar",
+    "net": "Balance neto",
+    "netHint": "Por cobrar menos por pagar",
+    "overdue": "Vencidas",
+    "overdueHint": "{count, plural, =0 {Nada vencido} one {# deuda por gestionar} other {# deudas por gestionar}}",
+    "openHint": "{count, plural, =0 {Sin deudas abiertas} one {# deuda abierta} other {# deudas abiertas}}"
+  },
+  "table": {
+    "contact": "Contacto",
+    "open": "Abiertas",
+    "lastMovement": "Último movimiento",
+    "status": "Estado",
+    "balance": "Saldo",
+    "actions": "Acciones",
+    "total": "Total",
+    "age": "{days, plural, =0 {hoy} one {hace # día} other {hace # días}}",
+    "pending": "Pendiente",
+    "stale": "Gestionar"
   }
 }

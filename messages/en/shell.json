@@ -32,7 +32,10 @@
     "general": "General",
     "management": "Management",
     "sale": "Sale",
-    "expense": "Expense"
+    "expense": "Expense",
+    "newSale": "New sale",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "switcher": {
     "title": "Your businesses",
@@ -84,5 +87,64 @@
   },
   "pdf": {
     "unavailable": "Available once file storage is set up"
+  },
+  "topbar": {
+    "search": "Search or jump to…",
+    "breadcrumb": "Breadcrumb"
+  },
+  "newMenu": {
+    "button": "New",
+    "sale": "Sale",
+    "quickSale": "Quick sale",
+    "expense": "Expense",
+    "product": "Product",
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "quote": "Quote",
+    "cashClosing": "Cash closing",
+    "records": "Record",
+    "catalog": "Add to catalog"
+  },
+  "crumbs": {
+    "new": "New",
+    "edit": "Edit",
+    "history": "History",
+    "receipt": "Receipt",
+    "summary": "Summary",
+    "receivable": "To collect",
+    "payable": "To pay",
+    "detail": "Detail",
+    "search": "Search",
+    "changePassword": "Change password",
+    "createBusiness": "Create business",
+    "transaction": "Transaction"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search customers, products, transactions… or type a command",
+    "pages": "Go to",
+    "actions": "Actions",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "products": "Products",
+    "transactions": "Transactions",
+    "noResults": "No results for “{q}”",
+    "searching": "Searching…",
+    "hintNavigate": "to navigate",
+    "hintOpen": "to open",
+    "hintClose": "to close",
+    "stock": "{qty} in stock",
+    "keyEnter": "Enter",
+    "keyEsc": "Esc"
+  },
+  "user": {
+    "menu": "Account menu",
+    "theme": "Theme",
+    "account": "Account settings"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

@@ -67,5 +67,14 @@
     "profit": "Ganancia",
     "margin": "Margen %",
     "total": "Total"
+  },
+  "desktop": {
+    "vsPrevious": "vs. {from} – {to}",
+    "trendTitle": "Ingresos vs. gastos",
+    "trendSubtitle": "Transacciones pagadas en el periodo",
+    "customerCol": "Cliente",
+    "revenueCol": "Compras",
+    "debtCol": "Debe",
+    "rankCol": "Puesto"
   }
 }

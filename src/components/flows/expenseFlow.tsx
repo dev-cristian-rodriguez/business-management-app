@@ -19,7 +19,12 @@ import { CategoryIcon } from "../ui/icons";
 import { Chips, MoneyInput, PillToggle } from "../ui/inputs";
 import { Sheet } from "../ui/sheet";
 
-type Props = { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string };
+type Props = {
+  lookups: ExpenseLookups;
+  initialSupplier?: PartyBrief | null;
+  initialDebt?: boolean;
+  defaultDate?: string;
+};
 
 /** New expense. When a submit is queued offline the form is remounted (fresh state, new clientRef). */
 export function ExpenseFlow(props: Props) {
@@ -74,14 +79,27 @@ function ExpenseForm({ lookups, initialSupplier, initialDebt, defaultDate, onQue
       repeat: repeat === "NONE" ? null : repeat,
     };
     setBusy(true);
-    const r = await submitOrQueue<{ number: number }>({ kind: "expense", url: "/api/expenses", body, amount, businessId: session.business.id, userId: session.user.id, fallbackError: tCommon("error") });
+    const r = await submitOrQueue<{ number: number }>({
+      kind: "expense",
+      url: "/api/expenses",
+      body,
+      amount,
+      businessId: session.business.id,
+      userId: session.user.id,
+      fallbackError: tCommon("error"),
+    });
     setBusy(false);
     if ("queued" in r) {
       toast(ts("outbox.savedOffline"));
       return onQueued();
     }
     if ("error" in r) return setError(r.error);
-    toast(t(repeat !== "NONE" ? "toast.createdRecurring" : "toast.created", { number: r.data.number, amount: fmt.cop(amount) }));
+    toast(
+      t(repeat !== "NONE" ? "toast.createdRecurring" : "toast.created", {
+        number: r.data.number,
+        amount: fmt.cop(amount),
+      }),
+    );
     router.push(status === "CREDIT" ? `/debts/payable/${supplierId}` : `/balance?period=day&date=${date}&tab=expenses`);
     router.refresh();
   }
@@ -89,82 +107,97 @@ function ExpenseForm({ lookups, initialSupplier, initialDebt, defaultDate, onQue
   return (
     <div className="flex min-h-dvh flex-col md:min-h-0">
       <FlowHeader title={t("flow.title")} back="/balance" />
-      <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:px-0">
-        <PillToggle
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: "PAID", label: t("flow.paid"), tone: "expense" },
-            { value: "CREDIT", label: t("flow.debt"), tone: "ink" },
-          ]}
-        />
-        {status === "CREDIT" ? <InfoBanner>{t("flow.debtBanner")}</InfoBanner> : null}
-
-        <Field label={t("flow.date")} required>
-          <div className="relative">
-            <input type="date" className={cn(inputClass, "absolute inset-0 opacity-0")} value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label={t("flow.date")} />
-            <div className={cn(inputClass, "pointer-events-none flex items-center justify-between")}>
-              <span>{date === today ? t("flow.todayDate", { date: fmt.dayMonthLong(date) }) : fmt.dayMonthLong(date)}</span>
-              <CalendarDays size={20} />
-            </div>
-          </div>
-        </Field>
-
-        <Field label={t("flow.category")} required>
-          <button type="button" onClick={() => setCatOpen(true)} className={cn(inputClass, "flex items-center gap-3 text-left")}>
-            {category ? <CategoryIcon icon={category.icon} className="text-expense" /> : null}
-            <span className={cn("flex-1 truncate", !category && "text-subtle")}>{category?.name ?? t("flow.selectOption")}</span>
-            <ChevronDown size={20} />
-          </button>
-        </Field>
-
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
-          <label className="block px-4 pt-3">
-            <span className="text-[15px] font-medium">
-              {t("flow.value")} <span className="text-expense">*</span>
-            </span>
-            <MoneyInput value={amount} onChange={setAmount} large className="[&_input]:border-0 [&_input]:px-6 [&_input]:focus:ring-0 [&_span]:left-0" />
-          </label>
-          <div className="flex items-center justify-between bg-surface px-4 py-3 text-[16px] font-semibold">
-            <span>{t("flow.totalValue")}</span>
-            <span className="tnum">{fmt.cop(amount ?? 0)}</span>
-          </div>
-        </div>
-
-        {status === "PAID" ? (
-          <Field label={t("flow.method")} required>
-            <MethodGrid value={method} onChange={setMethod} />
-          </Field>
-        ) : null}
-
-        <Field label={t("flow.supplier")} required={status === "CREDIT"}>
-          <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder={t("flow.supplierPlaceholder")} />
-        </Field>
-
-        {status === "CREDIT" ? (
-          <Field label={t("flow.dueDate")} hint={t("flow.dueDateHint")}>
-            <input type="date" className={inputClass} value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
-          </Field>
-        ) : null}
-
-        <Field label={t("flow.concept")}>
-          <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder={t("flow.conceptPlaceholder")} />
-        </Field>
-
-        <Field label={t("flow.repeat")} hint={repeat === "NONE" ? undefined : t("flow.repeatHint")}>
-          <Chips
-            value={repeat}
-            onChange={setRepeat}
+      {/* Mobile: one column. Desktop: a two-column card (what and how it's paid | who, extras, submit). */}
+      <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:mt-2 md:grid md:flex-none md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start md:[&>*:last-child]:mt-0 md:gap-x-10 md:gap-y-5 md:rounded-3xl md:border md:border-line md:bg-card md:p-8 md:shadow-card">
+        <div className="flex flex-col gap-5 md:row-span-2">
+          <PillToggle
+            value={status}
+            onChange={setStatus}
             options={[
-              { value: "NONE", label: t("flow.noRepeat") },
-              ...FREQUENCIES.map((f) => ({ value: f, label: tc(`frequency.${f}`) })),
+              { value: "PAID", label: t("flow.paid"), tone: "expense" },
+              { value: "CREDIT", label: t("flow.debt"), tone: "ink" },
             ]}
           />
-        </Field>
+          {status === "CREDIT" ? <InfoBanner>{t("flow.debtBanner")}</InfoBanner> : null}
 
-        {category?.isPurchase && lookups.hasStockable ? <RestockSection lines={restock} onChange={setRestock} onUseEstimate={setAmount} /> : null}
+          <Field label={t("flow.date")} required>
+            <div className="relative">
+              <input
+                type="date"
+                className={cn(inputClass, "absolute inset-0 opacity-0")}
+                value={date}
+                max={today}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                aria-label={t("flow.date")}
+              />
+              <div className={cn(inputClass, "pointer-events-none flex items-center justify-between")}>
+                <span>{date === today ? t("flow.todayDate", { date: fmt.dayMonthLong(date) }) : fmt.dayMonthLong(date)}</span>
+                <CalendarDays size={20} />
+              </div>
+            </div>
+          </Field>
 
-        <ErrorText>{error}</ErrorText>
+          <Field label={t("flow.category")} required>
+            <button type="button" onClick={() => setCatOpen(true)} className={cn(inputClass, "flex items-center gap-3 text-left")}>
+              {category ? <CategoryIcon icon={category.icon} className="text-expense" /> : null}
+              <span className={cn("flex-1 truncate", !category && "text-subtle")}>{category?.name ?? t("flow.selectOption")}</span>
+              <ChevronDown size={20} />
+            </button>
+          </Field>
+
+          <div className="overflow-hidden rounded-2xl border border-line bg-card">
+            <label className="block px-4 pt-3">
+              <span className="text-[15px] font-medium">
+                {t("flow.value")} <span className="text-expense">*</span>
+              </span>
+              <MoneyInput value={amount} onChange={setAmount} large className="[&_input]:border-0 [&_input]:px-6 [&_input]:focus:ring-0 [&_span]:left-0" />
+            </label>
+            <div className="flex items-center justify-between bg-surface px-4 py-3 text-[16px] font-semibold">
+              <span>{t("flow.totalValue")}</span>
+              <span className="tnum">{fmt.cop(amount ?? 0)}</span>
+            </div>
+          </div>
+
+          {status === "PAID" ? (
+            <Field label={t("flow.method")} required>
+              <MethodGrid value={method} onChange={setMethod} />
+            </Field>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <Field label={t("flow.supplier")} required={status === "CREDIT"}>
+            <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder={t("flow.supplierPlaceholder")} />
+          </Field>
+
+          {status === "CREDIT" ? (
+            <Field label={t("flow.dueDate")} hint={t("flow.dueDateHint")}>
+              <input type="date" className={inputClass} value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
+            </Field>
+          ) : null}
+
+          <Field label={t("flow.concept")}>
+            <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder={t("flow.conceptPlaceholder")} />
+          </Field>
+
+          <Field label={t("flow.repeat")} hint={repeat === "NONE" ? undefined : t("flow.repeatHint")}>
+            <Chips
+              value={repeat}
+              onChange={setRepeat}
+              options={[
+                { value: "NONE", label: t("flow.noRepeat") },
+                ...FREQUENCIES.map((f) => ({
+                  value: f,
+                  label: tc(`frequency.${f}`),
+                })),
+              ]}
+            />
+          </Field>
+
+          {category?.isPurchase && lookups.hasStockable ? <RestockSection lines={restock} onChange={setRestock} onUseEstimate={setAmount} /> : null}
+
+          <ErrorText>{error}</ErrorText>
+        </div>
         <StickyFooter>
           <Button size="lg" className="w-full" disabled={!valid || busy} onClick={submit}>
             {busy ? tCommon("saving") : t("flow.create")}

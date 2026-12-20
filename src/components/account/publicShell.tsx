@@ -27,7 +27,7 @@ export async function LegalLinks({ className }: { className?: string }) {
  */
 export async function PublicShell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
+    <div className="flex min-h-dvh flex-col bg-card">
       <header className="bg-brand print:hidden">
         <div className={cn("mx-auto flex items-center justify-between gap-3 px-5 py-4", wide ? "max-w-3xl" : "max-w-md")}>
           <Link href="/" className="flex items-center gap-2.5">

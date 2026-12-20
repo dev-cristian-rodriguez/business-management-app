@@ -3,13 +3,21 @@
     "title": "Inventory",
     "newProduct": "New product",
     "editProduct": "Edit product",
-    "history": "Product history"
+    "history": "Product history",
+    "product": "Product"
   },
   "page": {
     "title": "Inventory",
     "export": "Export",
     "totalRefs": "Total products",
-    "totalCost": "Total cost"
+    "totalCost": "Total cost",
+    "newProduct": "New product",
+    "subtitle": "{count, plural, one {# product} other {# products}} in your catalog",
+    "saleValue": "Stock at sale price",
+    "lowCount": "Low stock",
+    "lowHint": "need restocking",
+    "costHint": "stock × unit cost",
+    "saleHint": "potential income"
   },
   "qtyUnit": "{qty} {unit}",
   "list": {
@@ -53,14 +61,29 @@
     "code": "Code",
     "availableQty": "Quantity in stock",
     "seeHistory": "View history",
-    "seeHistoryHint": "See every stock movement"
+    "seeHistoryHint": "See every stock movement",
+    "category": "Category",
+    "unit": "Sold by",
+    "lowAlert": "Low stock alert",
+    "stockValue": "Stock value",
+    "margin": "Margin",
+    "price": "Price",
+    "updated": "Updated {date}",
+    "recentMovements": "Recent movements"
   },
   "history": {
     "title": "History",
     "available": "In stock",
     "emptyTitle": "No movements yet",
     "emptyBody": "Sales, purchases and adjustments for this product will show up here.",
-    "remaining": "{qty} left"
+    "remaining": "{qty} left",
+    "date": "Date",
+    "movement": "Movement",
+    "by": "By",
+    "note": "Note",
+    "quantity": "Quantity",
+    "after": "Stock after",
+    "reference": "Reference"
   },
   "form": {
     "createTitle": "Create product",
@@ -107,6 +130,29 @@
       "19": "19%"
     },
     "favorite": "Favorite",
-    "favoriteHint": "Pinned at the top of the sale screen."
+    "favoriteHint": "Pinned at the top of the sale screen.",
+    "sectionDetails": "Details",
+    "sectionPricing": "Price and stock",
+    "sectionExtra": "More options"
+  },
+  "table": {
+    "product": "Product",
+    "sku": "Code",
+    "stock": "Stock",
+    "cost": "Cost",
+    "price": "Price",
+    "margin": "Margin",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit {name}",
+    "history": "History of {name}",
+    "open": "Open {name}",
+    "noCategory": "No category"
+  },
+  "status": {
+    "ok": "In stock",
+    "low": "Low stock",
+    "out": "Out of stock",
+    "service": "Service"
   }
 }

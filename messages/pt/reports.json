@@ -67,5 +67,14 @@
     "profit": "Lucro",
     "margin": "Margem %",
     "total": "Total"
+  },
+  "desktop": {
+    "vsPrevious": "vs. {from} – {to}",
+    "trendTitle": "Receitas vs. despesas",
+    "trendSubtitle": "Transações pagas no período",
+    "customerCol": "Cliente",
+    "revenueCol": "Compras",
+    "debtCol": "Deve",
+    "rankCol": "Posição"
   }
 }

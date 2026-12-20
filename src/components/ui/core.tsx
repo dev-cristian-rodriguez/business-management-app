@@ -10,7 +10,7 @@ export function cn(...c: (string | false | null | undefined)[]) {
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-line bg-white shadow-card", className)} {...p} />;
+  return <div className={cn("rounded-2xl border border-line bg-card shadow-card", className)} {...p} />;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -30,7 +30,7 @@ const BADGE: Record<Tone, string> = {
   brand: "bg-brand-soft text-ink ring-brand-strong/40",
   warn: "bg-warn-soft text-warn ring-warn/20",
   info: "bg-info-soft text-info ring-info/20",
-  dark: "bg-ink text-white ring-ink",
+  dark: "bg-inverse text-white ring-inverse",
 };
 export function Badge({ tone = "neutral", className, ...p }: ComponentProps<"span"> & { tone?: Tone }) {
   return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", BADGE[tone], className)} {...p} />;
@@ -50,11 +50,11 @@ export function CountBadge({ n, tone = "income" }: { n: number; tone?: "income" 
 
 type Variant = "primary" | "brand" | "income" | "expense" | "outline" | "ghost" | "danger" | "soft";
 const BTN: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-ink-soft disabled:bg-line disabled:text-subtle",
+  primary: "bg-inverse text-white hover:bg-inverse-soft disabled:bg-line disabled:text-subtle",
   brand: "bg-brand text-ink hover:bg-brand-strong disabled:bg-line disabled:text-subtle",
   income: "bg-income text-white hover:brightness-110 disabled:bg-line disabled:text-subtle",
   expense: "bg-expense text-white hover:brightness-110 disabled:bg-line disabled:text-subtle",
-  outline: "border border-ink/80 bg-white text-ink hover:bg-surface disabled:border-line disabled:text-subtle",
+  outline: "border border-ink/80 bg-card text-ink hover:bg-surface disabled:border-line disabled:text-subtle",
   ghost: "text-ink hover:bg-surface",
   danger: "border border-expense/30 bg-expense-soft text-expense hover:bg-expense/10",
   soft: "bg-surface text-ink hover:bg-line",
@@ -72,7 +72,7 @@ export function ButtonLink({ variant, size, className, ...p }: ComponentProps<ty
 }
 
 export const inputClass =
-  "h-12 w-full rounded-xl border border-line-strong/80 bg-white px-4 text-[15px] text-ink placeholder:text-subtle transition focus:border-ink focus:outline-none focus:ring-4 focus:ring-brand/30 disabled:bg-surface disabled:text-subtle";
+  "h-12 w-full rounded-xl border border-line-strong/80 bg-card px-4 text-[15px] text-ink placeholder:text-subtle transition focus:border-ink focus:outline-none focus:ring-4 focus:ring-brand/30 disabled:bg-surface disabled:text-subtle";
 
 export function Field({ label, required, hint, error, children, className }: { label: string; required?: boolean; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string }) {
   return (
@@ -101,7 +101,15 @@ export function ErrorText({ children }: { children?: ReactNode }) {
   return <p className="rounded-xl bg-expense-soft px-4 py-3 text-sm font-medium text-expense">{children}</p>;
 }
 
-const AVATAR = ["bg-amber-100 text-amber-900", "bg-emerald-100 text-emerald-900", "bg-sky-100 text-sky-900", "bg-rose-100 text-rose-900", "bg-violet-100 text-violet-900", "bg-orange-100 text-orange-900", "bg-teal-100 text-teal-900"];
+const AVATAR = [
+  "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300",
+  "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-300",
+  "bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-300",
+  "bg-rose-100 text-rose-900 dark:bg-rose-400/15 dark:text-rose-300",
+  "bg-violet-100 text-violet-900 dark:bg-violet-400/15 dark:text-violet-300",
+  "bg-orange-100 text-orange-900 dark:bg-orange-400/15 dark:text-orange-300",
+  "bg-teal-100 text-teal-900 dark:bg-teal-400/15 dark:text-teal-300",
+];
 export function Avatar({ name, size = "md", className }: { name: string; size?: "sm" | "md" | "lg"; className?: string }) {
   const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   return (
@@ -131,7 +139,7 @@ export function FlowHeader({ title, back, action }: { title: string; back: strin
   return (
     <header className="sticky top-0 z-30 bg-brand md:static md:bg-transparent print:hidden">
       <div className="flex h-16 items-center gap-2 px-2 md:h-auto md:px-0 md:pb-2 md:pt-7">
-        <Link href={back} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-black/5 md:h-9 md:w-9 md:border md:border-line md:bg-white" aria-label={t("back")}>
+        <Link href={back} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-black/5 md:h-9 md:w-9 md:rounded-xl md:border md:border-line md:bg-card md:shadow-card md:hover:bg-surface" aria-label={t("back")}>
           <ArrowLeft size={22} className="md:size-[18px]" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-lg font-bold md:text-2xl md:tracking-tight">{title}</h1>
@@ -162,7 +170,7 @@ export function SummaryButton({ count, label, amount, disabled, busy, onClick, t
       type={type}
       disabled={disabled || busy}
       onClick={onClick}
-      className="flex h-14 w-full items-center gap-3 rounded-xl bg-ink px-3 text-white shadow-float transition hover:bg-ink-soft active:scale-[0.995] disabled:bg-line disabled:text-subtle disabled:shadow-none"
+      className="flex h-14 w-full items-center gap-3 rounded-xl bg-inverse px-3 text-white shadow-float transition hover:bg-inverse-soft active:scale-[0.995] disabled:bg-line disabled:text-subtle disabled:shadow-none"
     >
       {count !== undefined ? <span className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-white/15 px-2 text-base font-bold tnum">{count}</span> : null}
       <span className="flex-1 text-left text-[17px] font-semibold">{busy ? t("saving") : label}</span>

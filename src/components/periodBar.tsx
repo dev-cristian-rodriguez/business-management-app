@@ -35,7 +35,10 @@ export function PeriodBar({ basePath, period, anchor, from, to, today, extra = {
   const [rangeFrom, setRangeFrom] = useState(from);
   const [rangeTo, setRangeTo] = useState(to);
   const active = useRef<HTMLAnchorElement>(null);
-  useEffect(() => active.current?.scrollIntoView({ inline: "center", block: "nearest" }), [anchor, period]);
+  // Braces matter: recent browsers return a Promise from scrollIntoView, and an effect must not return one.
+  useEffect(() => {
+    active.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [anchor, period]);
 
   const href = (p: Record<string, string>) => `${basePath}?${new URLSearchParams({ ...extra, ...p }).toString()}`;
   const strip = period === "range" ? null : periodAnchors(period, today);
@@ -50,7 +53,7 @@ export function PeriodBar({ basePath, period, anchor, from, to, today, extra = {
   }
 
   return (
-    <div className="flex items-center gap-2 bg-brand px-4 pb-3 md:mb-1 md:rounded-2xl md:border md:border-line md:bg-white md:p-2 md:shadow-card">
+    <div className="flex items-center gap-2 bg-brand px-4 pb-3 md:mb-1 md:rounded-2xl md:border md:border-line md:bg-card md:p-2 md:shadow-card">
       <div className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
         {strip ? (
           strip.map((a) => {
@@ -62,19 +65,19 @@ export function PeriodBar({ basePath, period, anchor, from, to, today, extra = {
                 href={href({ period: period, date: a })}
                 replace
                 scroll={false}
-                className={cn("shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[15px] transition", on ? "bg-white font-semibold text-ink shadow-sm md:bg-ink md:text-white" : "text-ink/80 hover:bg-black/5")}
+                className={cn("shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[15px] transition", on ? "bg-card font-semibold text-ink shadow-sm md:bg-inverse md:text-white" : "text-ink/80 hover:bg-black/5")}
               >
                 {label(period as Exclude<Period, "range">, a, today, t, fmt, tc("today"))}
               </Link>
             );
           })
         ) : (
-          <span className="rounded-lg bg-white px-3.5 py-1.5 text-[15px] font-semibold md:bg-ink md:text-white">
+          <span className="rounded-lg bg-card px-3.5 py-1.5 text-[15px] font-semibold md:bg-inverse md:text-white">
             {t("period.range", { from: fmt.date(from), to: fmt.date(to) })}
           </span>
         )}
       </div>
-      <span className="h-8 w-px bg-ink/30 md:bg-line" aria-hidden />
+      <span className="h-8 w-px bg-black/30 md:bg-line" aria-hidden />
       <button type="button" onClick={() => (setKind(period), setOpen(true))} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-black/5" aria-label={t("period.filter")}>
         <CalendarDays size={24} strokeWidth={2} />
       </button>

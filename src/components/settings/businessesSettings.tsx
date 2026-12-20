@@ -38,7 +38,18 @@ export function BusinessesSettings() {
                 <Check size={12} /> {t("active")}
               </Badge>
             ) : (
-              <Button size="sm" variant="soft" onClick={async () => (await run("POST", "/api/businesses/switch", { businessId: b.id }, t("switched", { name: b.name }))) && router.push("/")}>
+              <Button
+                size="sm"
+                variant="soft"
+                onClick={async () =>
+                  (await run(
+                    "POST",
+                    "/api/businesses/switch",
+                    { businessId: b.id },
+                    t("switched", { name: b.name }),
+                  )) && router.push("/")
+                }
+              >
                 {t("switch")}
               </Button>
             )}
@@ -52,22 +63,42 @@ export function BusinessesSettings() {
           className="space-y-4"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await run("POST", "/api/businesses", { name, category }, t("created"))) {
+            if (
+              await run(
+                "POST",
+                "/api/businesses",
+                { name, category },
+                t("created"),
+              )
+            ) {
               setName("");
               router.push("/");
             }
           }}
         >
-          <Field label={tCommon("name")} required>
-            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} placeholder={t("namePlaceholder")} />
-          </Field>
-          <Field label={t("type")}>
-            <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
-              {typeLabels.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </Field>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label={tCommon("name")} required>
+              <input
+                className={inputClass}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={120}
+                placeholder={t("namePlaceholder")}
+              />
+            </Field>
+            <Field label={t("type")}>
+              <select
+                className={inputClass}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {typeLabels.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
           <ErrorText>{error}</ErrorText>
           <Button type="submit" disabled={busy || !name.trim()}>
             <Plus size={18} /> {t("create")}

@@ -3,13 +3,21 @@
     "title": "Estoque",
     "newProduct": "Novo produto",
     "editProduct": "Editar produto",
-    "history": "Histórico do produto"
+    "history": "Histórico do produto",
+    "product": "Produto"
   },
   "page": {
     "title": "Estoque",
     "export": "Exportar",
     "totalRefs": "Total de produtos",
-    "totalCost": "Custo total"
+    "totalCost": "Custo total",
+    "newProduct": "Novo produto",
+    "subtitle": "{count, plural, one {# produto} other {# produtos}} no seu catálogo",
+    "saleValue": "Estoque a preço de venda",
+    "lowCount": "Estoque baixo",
+    "lowHint": "para repor",
+    "costHint": "estoque × custo unitário",
+    "saleHint": "receita potencial"
   },
   "qtyUnit": "{qty} {unit}",
   "list": {
@@ -53,14 +61,29 @@
     "code": "Código",
     "availableQty": "Quantidade disponível",
     "seeHistory": "Ver histórico",
-    "seeHistoryHint": "Confira todas as movimentações"
+    "seeHistoryHint": "Confira todas as movimentações",
+    "category": "Categoria",
+    "unit": "Vendido por",
+    "lowAlert": "Alerta de estoque baixo",
+    "stockValue": "Valor do estoque",
+    "margin": "Margem",
+    "price": "Preço",
+    "updated": "Atualizado {date}",
+    "recentMovements": "Movimentos recentes"
   },
   "history": {
     "title": "Histórico",
     "available": "Disponíveis",
     "emptyTitle": "Sem movimentações",
     "emptyBody": "As vendas, compras e ajustes deste produto aparecerão aqui.",
-    "remaining": "Restam {qty}"
+    "remaining": "Restam {qty}",
+    "date": "Data",
+    "movement": "Movimento",
+    "by": "Por",
+    "note": "Nota",
+    "quantity": "Quantidade",
+    "after": "Estoque depois",
+    "reference": "Referência"
   },
   "form": {
     "createTitle": "Criar produto",
@@ -107,6 +130,29 @@
       "19": "19%"
     },
     "favorite": "Favorito",
-    "favoriteHint": "Fica fixo no topo da tela de venda."
+    "favoriteHint": "Fica fixo no topo da tela de venda.",
+    "sectionDetails": "Detalhes",
+    "sectionPricing": "Preço e estoque",
+    "sectionExtra": "Mais opções"
+  },
+  "table": {
+    "product": "Produto",
+    "sku": "Código",
+    "stock": "Estoque",
+    "cost": "Custo",
+    "price": "Preço",
+    "margin": "Margem",
+    "status": "Status",
+    "actions": "Ações",
+    "edit": "Editar {name}",
+    "history": "Histórico de {name}",
+    "open": "Abrir {name}",
+    "noCategory": "Sem categoria"
+  },
+  "status": {
+    "ok": "Disponível",
+    "low": "Estoque baixo",
+    "out": "Esgotado",
+    "service": "Serviço"
   }
 }

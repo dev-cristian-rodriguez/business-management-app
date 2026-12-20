@@ -47,6 +47,45 @@
     "topProducts": "Produtos mais vendidos",
     "noProducts": "Ainda não há vendas de produtos neste período.",
     "productLine": "{qty} {unit} · lucro {profit}",
-    "footnote": "Balanço = entradas pagas − saídas pagas. Vendas e despesas a prazo entram quando seus pagamentos são registrados. O lucro nas vendas usa o custo de cada produto no momento da venda."
+    "footnote": "Balanço = entradas pagas − saídas pagas. Vendas e despesas a prazo entram quando seus pagamentos são registrados. O lucro nas vendas usa o custo de cada produto no momento da venda.",
+    "incomeTitle": "Receitas",
+    "incomeSubtitle": "Receitas pagas por tipo",
+    "expenseTitle": "Despesas",
+    "expenseSubtitle": "Despesas pagas por categoria",
+    "col": {
+      "type": "Tipo",
+      "method": "Forma de pagamento",
+      "category": "Categoria",
+      "amount": "Valor",
+      "share": "Participação",
+      "product": "Produto",
+      "qty": "Vendido",
+      "revenue": "Receita",
+      "profit": "Lucro",
+      "margin": "Margem"
+    },
+    "total": "Total"
+  },
+  "desktop": {
+    "vsPrevious": "vs. período anterior",
+    "export": "Exportar",
+    "summary": "Ver resumo",
+    "trendTitle": "Receitas vs. despesas",
+    "trendDaily": "Transações pagas por dia",
+    "trendMonthly": "Transações pagas por mês",
+    "methodTitle": "Receitas por forma de pagamento",
+    "methodSubtitle": "Receitas pagas no período",
+    "methodEmpty": "Nenhuma receita paga neste período.",
+    "methodCenter": "Receitas",
+    "paidTotal": "Pago no período",
+    "shownOf": "{shown} de {total}",
+    "incomeTab": "Receitas",
+    "expenseTab": "Despesas"
+  },
+  "origin": {
+    "SALE": "Vendas de produtos",
+    "FREE_SALE": "Vendas rápidas",
+    "EXPENSE": "Despesas",
+    "DEBT_PAYMENT": "Pagamentos de dívidas"
   }
 }

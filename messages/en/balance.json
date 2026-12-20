@@ -47,6 +47,45 @@
     "topProducts": "Best-selling products",
     "noProducts": "No product sales in this period yet.",
     "productLine": "{qty} {unit} · profit {profit}",
-    "footnote": "Balance = paid income − paid expenses. Sales and expenses on credit count as their payments are recorded. Sales profit uses each product's cost at the time of the sale."
+    "footnote": "Balance = paid income − paid expenses. Sales and expenses on credit count as their payments are recorded. Sales profit uses each product's cost at the time of the sale.",
+    "incomeTitle": "Income",
+    "incomeSubtitle": "Paid income by type",
+    "expenseTitle": "Expenses",
+    "expenseSubtitle": "Paid expenses by category",
+    "col": {
+      "type": "Type",
+      "method": "Payment method",
+      "category": "Category",
+      "amount": "Amount",
+      "share": "Share",
+      "product": "Product",
+      "qty": "Sold",
+      "revenue": "Revenue",
+      "profit": "Profit",
+      "margin": "Margin"
+    },
+    "total": "Total"
+  },
+  "desktop": {
+    "vsPrevious": "vs. previous period",
+    "export": "Export",
+    "summary": "View summary",
+    "trendTitle": "Income vs. expenses",
+    "trendDaily": "Paid transactions per day",
+    "trendMonthly": "Paid transactions per month",
+    "methodTitle": "Income by payment method",
+    "methodSubtitle": "Paid income in the period",
+    "methodEmpty": "No paid income in this period.",
+    "methodCenter": "Income",
+    "paidTotal": "Paid in the period",
+    "shownOf": "{shown} of {total}",
+    "incomeTab": "Income",
+    "expenseTab": "Expenses"
+  },
+  "origin": {
+    "SALE": "Product sales",
+    "FREE_SALE": "Quick sales",
+    "EXPENSE": "Expenses",
+    "DEBT_PAYMENT": "Debt payments"
   }
 }

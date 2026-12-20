@@ -4,6 +4,7 @@ import { getFmt } from "@/i18n/server";
 import type { ProductProfit, TopCustomer } from "@/server/queries/reports";
 import { Avatar, cn } from "../ui/core";
 import { EmptyState } from "../ui/emptyState";
+import { Table, Td, Th, THead, Tr } from "../ui/table";
 import { ReportCard } from "./reportCard";
 
 function Rank({ n }: { n: number }) {
@@ -59,7 +60,38 @@ export async function TopCustomers({ rows }: { rows: TopCustomer[] }) {
       {rows.length === 0 ? (
         <EmptyState compact title={t("customers.emptyTitle")} message={t("customers.emptyMessage")} />
       ) : (
-        <ol className="divide-y divide-line/70">
+        <>
+        <div className="thin-scrollbar hidden overflow-x-auto md:block">
+          <Table>
+            <THead>
+              <Th className="w-14">{t("desktop.rankCol")}</Th>
+              <Th>{t("desktop.customerCol")}</Th>
+              <Th align="right">{t("desktop.revenueCol")}</Th>
+              <Th align="right">{t("desktop.debtCol")}</Th>
+            </THead>
+            <tbody>
+              {rows.map((c, i) => (
+                <Tr key={c.id} href={`/clients/${c.id}`} label={c.name}>
+                  <Td>
+                    <Rank n={i + 1} />
+                  </Td>
+                  <Td>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Avatar name={c.name} size="sm" />
+                      <span className="min-w-0">
+                        <span className="block max-w-[200px] truncate font-semibold">{c.name}</span>
+                        <span className="block text-xs text-muted">{t("products.salesCount", { count: c.sales })}</span>
+                      </span>
+                    </span>
+                  </Td>
+                  <Td align="right" className="whitespace-nowrap font-semibold tnum">{fmt.cop(c.revenue)}</Td>
+                  <Td align="right" className={cn("whitespace-nowrap tnum", c.openDebt > 0 ? "font-semibold text-expense" : "text-subtle")}>{c.openDebt > 0 ? fmt.cop(c.openDebt) : "—"}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+        <ol className="divide-y divide-line/70 md:hidden">
           {rows.map((c, i) => (
             <li key={c.id}>
               <Link href={`/clients/${c.id}`} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface/60">
@@ -77,6 +109,7 @@ export async function TopCustomers({ rows }: { rows: TopCustomer[] }) {
             </li>
           ))}
         </ol>
+        </>
       )}
     </ReportCard>
   );

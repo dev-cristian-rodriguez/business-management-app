@@ -28,7 +28,10 @@
     "ofAmount": "de {amount}",
     "noDebts": "Nenhuma dívida registrada",
     "noPaymentsTitle": "Ainda não há pagamentos",
-    "noPaymentsMessage": "Os pagamentos que você registrar aparecerão aqui."
+    "noPaymentsMessage": "Os pagamentos que você registrar aparecerão aqui.",
+    "owesYou": "Deve a você",
+    "youOwe": "Você deve",
+    "addDebt": "Nova dívida"
   },
   "payment": {
     "title": "Registrar pagamento",
@@ -67,5 +70,27 @@
     "saved": "Vencimento salvo",
     "cleared": "Vencimento removido",
     "pastHint": "Essa data já passou, então a dívida aparecerá como vencida."
+  },
+  "subtitle": "O que seus clientes devem a você e o que você deve aos fornecedores",
+  "kpi": {
+    "toCollect": "A receber",
+    "toPay": "A pagar",
+    "net": "Saldo líquido",
+    "netHint": "A receber menos a pagar",
+    "overdue": "Vencidas",
+    "overdueHint": "{count, plural, =0 {Nada vencido} one {# dívida para acompanhar} other {# dívidas para acompanhar}}",
+    "openHint": "{count, plural, =0 {Sem dívidas em aberto} one {# dívida em aberto} other {# dívidas em aberto}}"
+  },
+  "table": {
+    "contact": "Contato",
+    "open": "Em aberto",
+    "lastMovement": "Último movimento",
+    "status": "Status",
+    "balance": "Saldo",
+    "actions": "Ações",
+    "total": "Total",
+    "age": "{days, plural, =0 {hoje} one {há # dia} other {há # dias}}",
+    "pending": "Pendente",
+    "stale": "Acompanhar"
   }
 }

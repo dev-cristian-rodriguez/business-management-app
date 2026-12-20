@@ -10,14 +10,14 @@ import { MoneyInput } from "../../ui/inputs";
 import type { CheckoutApi } from "./useCheckout";
 
 /** Number of payments (1–8) and their methods; with several, amounts must add up to the total. */
-export function PaymentSection({ co }: { co: CheckoutApi }) {
+export function PaymentSection({ co, compact }: { co: CheckoutApi; compact?: boolean }) {
   const t = useTranslations("sales");
   const tc = useTranslations("catalog");
   const fmt = useFmt();
   const { split, splitSum, total } = co;
   return (
     <div>
-      <p className="mb-3 text-[16px] font-semibold">
+      <p className={cn("mb-3 font-semibold", compact ? "text-sm" : "text-[16px]")}>
         {t("checkout.paymentsTitle")} <span className="text-expense">*</span>
       </p>
       <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -26,14 +26,14 @@ export function PaymentSection({ co }: { co: CheckoutApi }) {
             key={n}
             type="button"
             onClick={() => co.choosePayCount(n)}
-            className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-lg font-semibold tnum transition", co.payCount === n ? "border-brand bg-brand" : "border-line-strong bg-white hover:border-ink/40")}
+            className={cn("flex shrink-0 items-center justify-center rounded-xl border font-semibold tnum transition", compact ? "h-9 w-9 text-sm" : "h-12 w-12 text-lg", co.payCount === n ? "border-brand bg-brand" : "border-line-strong bg-card hover:border-ink/40")}
           >
             {n}
           </button>
         ))}
       </div>
       {co.payCount === 1 ? (
-        <MethodGrid value={co.method} onChange={co.setMethod} />
+        <MethodGrid value={co.method} onChange={co.setMethod} compact={compact} />
       ) : (
         <div className="space-y-2">
           {split.map((s, i) => (

@@ -11,3 +11,6 @@ export * from "./home";
 export * from "./quotes";
 export * from "./search";
 export * from "./settings";
+export * from "./dashboard";
+export * from "./trends";
+export { getInventorySaleValue } from "./inventoryTable";

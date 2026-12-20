@@ -88,5 +88,13 @@
     "paid": "Pago",
     "debt": "Dívida",
     "settled": "Quitada"
+  },
+  "table": {
+    "concept": "Descrição",
+    "contact": "Contato",
+    "method": "Método",
+    "date": "Data",
+    "status": "Status",
+    "amount": "Valor"
   }
 }

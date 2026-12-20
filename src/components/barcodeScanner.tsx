@@ -32,7 +32,7 @@ export function BarcodeScanButton({ onDetected, className, label }: { onDetected
         onClick={() => setOpen(true)}
         aria-label={label ?? t("scanBarcode")}
         title={label ?? t("scanBarcode")}
-        className={cn("grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink hover:bg-surface", className)}
+        className={cn("grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink hover:bg-surface", className)}
       >
         <ScanBarcode className="size-5" aria-hidden />
       </button>
