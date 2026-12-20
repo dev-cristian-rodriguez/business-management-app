@@ -19,7 +19,7 @@ fi
 
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 COMPOSE_SERVICE="${COMPOSE_SERVICE:-postgres}"
-PGUSER_IN="${POSTGRES_USER:-business}"
+PGUSER_IN="${POSTGRES_USER:-bm_admin}"
 PGDB_IN="${POSTGRES_DB:-business_management}"
 
 if [ -n "${DATABASE_URL:-}" ]; then

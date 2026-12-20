@@ -17,18 +17,18 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: business
-          POSTGRES_PASSWORD: business_dev
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: root
           POSTGRES_DB: business_management
-        ports: ["5432:5432"]
+        ports: ["5433:5432"]
         options: >-
           --health-cmd "pg_isready -U business"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://business:business_dev@localhost:5432/business_management?schema=public
-      TEST_DATABASE_URL: postgresql://business:business_dev@localhost:5432/business_management_test?schema=public
+      DATABASE_URL: postgresql://root:root@localhost:5433/business_management?schema=public
+      TEST_DATABASE_URL: postgresql://root:root@localhost:5433/business_management_test?schema=public
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -76,17 +76,17 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: business
-          POSTGRES_PASSWORD: business_dev
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: root
           POSTGRES_DB: business_management
-        ports: ["5432:5432"]
+        ports: ["5433:5432"]
         options: >-
           --health-cmd "pg_isready -U business"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://business:business_dev@localhost:5432/business_management?schema=public
+      DATABASE_URL: postgresql://root:root@localhost:5433/business_management?schema=public
       APP_URL: http://localhost:3100
       E2E_BASE_URL: http://localhost:3100
       E2E_START_SERVER: "1"

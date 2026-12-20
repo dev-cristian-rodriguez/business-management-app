@@ -4,16 +4,19 @@ services:
     container_name: business-management-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: business
-      POSTGRES_PASSWORD: business_dev
-      POSTGRES_DB: business_management
+      # Local development credentials (override in .env). Applied when the volume is first created.
+      # Never reuse them in production: docker-compose.prod.yml requires a real password.
+      POSTGRES_USER: ${POSTGRES_USER:-root}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+      POSTGRES_DB: ${POSTGRES_DB:-business_management}
       TZ: America/Bogota
     ports:
-      - "${DB_PORT:-5432}:5432"
+      # Host port 5433 (5432 is often taken by a system Postgres). Override with DB_PORT in .env.
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U business -d business_management"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10

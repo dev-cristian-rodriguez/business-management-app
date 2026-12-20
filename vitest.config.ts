@@ -1,8 +1,21 @@
 import path from "node:path";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-/** Integration tests use their own database so they never touch your dev data. */
-export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgresql://business:business_dev@localhost:5432/business_management_test?schema=public";
+/**
+ * Integration tests use their own database so they never touch your dev data:
+ * TEST_DATABASE_URL, or the DATABASE_URL server with the database name + "_test".
+ * Both are read from the environment or from .env (no credentials in source).
+ */
+const env = { ...loadEnv("test", process.cwd(), ""), ...process.env };
+function testDatabaseUrl() {
+  if (env.TEST_DATABASE_URL) return env.TEST_DATABASE_URL;
+  if (!env.DATABASE_URL) throw new Error("Set DATABASE_URL (or TEST_DATABASE_URL) in .env to run the integration tests");
+  const url = new URL(env.DATABASE_URL);
+  url.pathname = `${url.pathname.replace(/\/$/, "")}_test`;
+  return url.toString();
+}
+export const TEST_DATABASE_URL = testDatabaseUrl();
 
 export default defineConfig({
   resolve: {

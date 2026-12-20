@@ -46,7 +46,7 @@ app.example.com {
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | yes | (none) | Postgres connection string. In `docker-compose.prod.yml` it is built from `POSTGRES_*`. |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | compose | `business` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | compose | `bm_admin` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
 | `APP_URL` | yes | `http://localhost:3000` | Public base URL, used for links in emails (password reset, email verification). |
 | `APP_PORT` | no | `3000` | Host port that compose publishes. |
 | `TRUST_PROXY` | behind a proxy | off | `1` = trust `X-Forwarded-For` for rate limiting. Enable it **only** behind a proxy you control, or clients can spoof their IP. |
