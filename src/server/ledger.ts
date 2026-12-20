@@ -591,12 +591,21 @@ export async function updateRecurring(actor: Actor, id: string, input: Partial<R
  * Books the due occurrence as a normal PAID expense and advances `nextDate`. The guarded update
  * (`where nextDate = seen`) makes a double tap / two devices book it only once.
  */
-export async function bookRecurring(actor: Actor, id: string, opts: { skip?: boolean } = {}) {
+/**
+ * Books (or skips) one occurrence of a recurring expense. The occurrence is pinned to `opts.date`
+ * (the due date the user saw) or, if absent, to the due date read before the transaction, so a
+ * concurrent double tap, or runTx retrying after a serialization conflict, can never move on and
+ * book the following period: the loser gets 409.
+ */
+export async function bookRecurring(actor: Actor, id: string, opts: { skip?: boolean; date?: string } = {}) {
+  const due = opts.date ?? (await prisma.recurringExpense.findFirst({ where: { id, businessId: actor.businessId }, select: { nextDate: true } }))?.nextDate;
+  if (!due) throw new AppError("notFound.recurring", 404);
   return runTx(async (tx) => {
     const r = await tx.recurringExpense.findFirst({ where: { id, businessId: actor.businessId, active: true } });
     if (!r) throw new AppError("notFound.recurring", 404);
+    if (r.nextDate !== due) throw new AppError("recurring.alreadyBooked", 409);
     const next = nextOccurrence(r.nextDate, r.frequency, r.anchorDay ?? undefined);
-    const moved = await tx.recurringExpense.updateMany({ where: { id, nextDate: r.nextDate }, data: { nextDate: next } });
+    const moved = await tx.recurringExpense.updateMany({ where: { id, nextDate: due }, data: { nextDate: next } });
     if (moved.count === 0) throw new AppError("recurring.alreadyBooked", 409);
     if (opts.skip) return { transaction: null, nextDate: next };
     const transaction = await createExpenseTx(tx, actor, {

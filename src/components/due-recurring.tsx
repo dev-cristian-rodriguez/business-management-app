@@ -23,7 +23,7 @@ export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSki
 
   async function act(r: RecurringRow, skip: boolean) {
     setBusy(r.id);
-    const res = await send<{ number: number | null }>("POST", `/api/recurring/${r.id}/book`, { skip });
+    const res = await send<{ number: number | null }>("POST", `/api/recurring/${r.id}/book`, { skip, date: r.nextDate });
     setBusy(null);
     if (res.error) return toast(res.error, "error");
     toast(skip ? t("dueRecurring.skipped") : t("dueRecurring.booked", { number: String(res.data?.number ?? "") }));

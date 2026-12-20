@@ -18,11 +18,13 @@ describe("recurring expenses", () => {
     const { actor, other } = await newBusiness();
     const r = await createRecurring(actor, { description: "Arriendo", amount: 1_200_000, method: "TRANSFER", categoryId: other.id, supplierId: null, frequency: "MONTHLY", nextDate: "2027-01-31" });
     expect(r.anchorDay).toBe(31);
-    const [a, b] = await Promise.allSettled([bookRecurring(actor, r.id), bookRecurring(actor, r.id)]);
-    expect([a.status, b.status].sort()).toEqual(["fulfilled", "rejected"]); // double tap books once
-    const rejected = [a, b].find((x) => x.status === "rejected") as PromiseRejectedResult;
-    expect(rejected.reason).toBeInstanceOf(AppError);
-    expect((rejected.reason as AppError).message).toBe("recurring.alreadyBooked");
+    // Five simultaneous taps on the occurrence shown on screen: exactly one books it.
+    const results = await Promise.allSettled(Array.from({ length: 5 }, () => bookRecurring(actor, r.id, { date: "2027-01-31" })));
+    expect(results.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    for (const x of results.filter((x): x is PromiseRejectedResult => x.status === "rejected")) {
+      expect(x.reason).toBeInstanceOf(AppError);
+      expect((x.reason as AppError).message).toBe("recurring.alreadyBooked");
+    }
     const after = await prisma.recurringExpense.findUniqueOrThrow({ where: { id: r.id } });
     expect(after.nextDate).toBe("2027-02-28");
     const tx = await prisma.transaction.findMany({ where: { businessId: actor.businessId } });
