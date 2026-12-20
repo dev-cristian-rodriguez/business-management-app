@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { AppError } from "@/lib/http";
 import { adjustStock, createExpense, createQuote, createSale, deleteTransaction, recordDebtPayment } from "@/server/ledger";
-import { abono, client, expense, newBusiness, openBalance, prisma, product, sale, stockOf, supplier } from "./helpers";
+import { payment, client, expense, newBusiness, openBalance, prisma, product, sale, stockOf, supplier } from "./helpers";
 
 afterAll(() => prisma.$disconnect());
 
@@ -75,7 +75,7 @@ describe("sales", () => {
   });
 });
 
-describe("debts and abonos", () => {
+describe("debts and payments", () => {
   async function twoCreditSales() {
     const ctx = await newBusiness();
     const c = await client(ctx.actor);
@@ -85,10 +85,10 @@ describe("debts and abonos", () => {
     return { ...ctx, c, d1, d2 };
   }
 
-  it("applies an abono FIFO and restores it on delete", async () => {
+  it("applies an payment FIFO and restores it on delete", async () => {
     const { actor, c, d1, d2 } = await twoCreditSales();
     expect(await openBalance(c.id)).toBe(80_000);
-    const { transaction, remaining } = await recordDebtPayment(actor, abono({ partyId: c.id, amount: 40_000 }));
+    const { transaction, remaining } = await recordDebtPayment(actor, payment({ partyId: c.id, amount: 40_000 }));
     expect(remaining).toBe(40_000);
     const debt1 = await prisma.debt.findUniqueOrThrow({ where: { transactionId: d1.id } });
     const debt2 = await prisma.debt.findUniqueOrThrow({ where: { transactionId: d2.id } });
@@ -102,22 +102,22 @@ describe("debts and abonos", () => {
   it("can target one specific debt, settle, and refuses over-payment", async () => {
     const { actor, c, d2 } = await twoCreditSales();
     const debt2 = await prisma.debt.findUniqueOrThrow({ where: { transactionId: d2.id } });
-    await recordDebtPayment(actor, abono({ partyId: c.id, debtId: debt2.id, amount: 10_000 }));
+    await recordDebtPayment(actor, payment({ partyId: c.id, debtId: debt2.id, amount: 10_000 }));
     expect((await prisma.debt.findUniqueOrThrow({ where: { id: debt2.id } })).balance).toBe(40_000);
-    await rejectsWith(recordDebtPayment(actor, abono({ partyId: c.id, amount: 999_999 })), 409, "debt.paymentExceeds");
-    await recordDebtPayment(actor, abono({ partyId: c.id, amount: 1, settle: true }));
+    await rejectsWith(recordDebtPayment(actor, payment({ partyId: c.id, amount: 999_999 })), 409, "debt.paymentExceeds");
+    await recordDebtPayment(actor, payment({ partyId: c.id, amount: 1, settle: true }));
     expect(await openBalance(c.id)).toBe(0);
   });
 
-  it("won't delete a credit sale that already has abonos", async () => {
+  it("won't delete a credit sale that already has payments", async () => {
     const { actor, c, d1 } = await twoCreditSales();
-    await recordDebtPayment(actor, abono({ partyId: c.id, amount: 5_000 }));
+    await recordDebtPayment(actor, payment({ partyId: c.id, amount: 5_000 }));
     await rejectsWith(deleteTransaction(actor, d1.id), 409, "debt.hasPayments");
   });
 
-  it("concurrent abonos never over-pay (serializable + automatic retry)", async () => {
+  it("concurrent payments never over-pay (serializable + automatic retry)", async () => {
     const { actor, c } = await twoCreditSales(); // 80.000 outstanding
-    const results = await Promise.allSettled([1, 2, 3].map(() => recordDebtPayment(actor, abono({ partyId: c.id, amount: 30_000 }))));
+    const results = await Promise.allSettled([1, 2, 3].map(() => recordDebtPayment(actor, payment({ partyId: c.id, amount: 30_000 }))));
     const ok = results.filter((r) => r.status === "fulfilled").length;
     expect(ok).toBe(2); // 60.000 fits, a third 30.000 doesn't
     for (const r of results) if (r.status === "rejected") expect(r.reason).toBeInstanceOf(AppError);
@@ -166,7 +166,7 @@ describe("tenancy", () => {
     const foreignClient = await client(b.actor);
     await rejectsWith(createSale(a.actor, sale({ items: [{ productId: foreignProduct.id, quantity: 1, unitPrice: 1 }] })), 404);
     await rejectsWith(createSale(a.actor, sale({ status: "CREDIT", clientId: foreignClient.id, items: [{ productId: (await product(a.actor)).id, quantity: 1, unitPrice: 1 }] })), 404);
-    await rejectsWith(recordDebtPayment(a.actor, abono({ partyId: foreignClient.id, amount: 1 })), 404);
+    await rejectsWith(recordDebtPayment(a.actor, payment({ partyId: foreignClient.id, amount: 1 })), 404);
     const bt = await createSale(b.actor, sale({ items: [{ productId: foreignProduct.id, quantity: 1, unitPrice: 1_000 }] }));
     await rejectsWith(deleteTransaction(a.actor, bt.id), 404);
   });

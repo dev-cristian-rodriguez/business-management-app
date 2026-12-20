@@ -15,11 +15,11 @@
   },
   "period": {
     "options": {
-      "dia": "Daily",
-      "semana": "Weekly",
-      "mes": "Monthly",
-      "anio": "Yearly",
-      "rango": "Custom range"
+      "day": "Daily",
+      "week": "Weekly",
+      "month": "Monthly",
+      "year": "Yearly",
+      "range": "Custom range"
     },
     "filter": "Filter by date",
     "apply": "Apply",
@@ -32,11 +32,11 @@
   "summary": {
     "metaTitle": "Balance summary",
     "title": {
-      "dia": "Daily balance",
-      "semana": "Weekly balance",
-      "mes": "Monthly balance",
-      "anio": "Yearly balance",
-      "rango": "Balance for the period"
+      "day": "Daily balance",
+      "week": "Weekly balance",
+      "month": "Monthly balance",
+      "year": "Yearly balance",
+      "range": "Balance for the period"
     },
     "salesProfit": "Sales profit",
     "margin": "{margin}% margin",

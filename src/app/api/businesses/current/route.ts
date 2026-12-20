@@ -2,7 +2,7 @@ import { can } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { ok, readJson, route, sentOnly } from "@/lib/http";
 import { businessSchema } from "@/lib/validators";
-import { diffFields } from "@/server/audit-diff";
+import { diffFields } from "@/server/auditDiff";
 import { requireApi } from "@/server/auth";
 import { audit } from "@/server/ledger";
 

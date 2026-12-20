@@ -1,5 +1,5 @@
 import "server-only";
-import { MockS3Storage } from "./mock-s3";
+import { MockS3Storage } from "./mockS3";
 import { S3Storage } from "./s3";
 import type { ObjectStorage } from "./types";
 

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { getFmt } from "@/i18n/server";
 import type { ProductProfit, TopCustomer } from "@/server/queries/reports";
 import { Avatar, cn } from "../ui/core";
-import { EmptyState } from "../ui/empty-state";
-import { ReportCard } from "./report-card";
+import { EmptyState } from "../ui/emptyState";
+import { ReportCard } from "./reportCard";
 
 function Rank({ n }: { n: number }) {
   return <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tnum", n === 1 ? "bg-brand text-ink" : "bg-surface text-muted")}>{n}</span>;
@@ -62,7 +62,7 @@ export async function TopCustomers({ rows }: { rows: TopCustomer[] }) {
         <ol className="divide-y divide-line/70">
           {rows.map((c, i) => (
             <li key={c.id}>
-              <Link href={`/clientes/${c.id}`} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface/60">
+              <Link href={`/clients/${c.id}`} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface/60">
                 <Rank n={i + 1} />
                 <Avatar name={c.name} size="sm" />
                 <div className="min-w-0 flex-1">

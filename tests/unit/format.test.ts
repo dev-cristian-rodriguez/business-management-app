@@ -47,8 +47,8 @@ describe("business-day dates (America/Bogota, UTC-5)", () => {
     expect(addMonths("2026-01-31", -1)).toBe("2025-12-01");
   });
   it("computes Monday-based weeks and whole months", () => {
-    expect(periodRange("semana", "2026-12-19")).toEqual({ from: "2026-12-14", to: "2026-12-20" });
-    expect(periodRange("mes", "2026-02-10")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(periodRange("week", "2026-12-19")).toEqual({ from: "2026-12-14", to: "2026-12-20" });
+    expect(periodRange("month", "2026-02-10")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
   });
 });
 

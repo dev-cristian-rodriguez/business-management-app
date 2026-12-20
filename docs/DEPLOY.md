@@ -78,18 +78,18 @@ While the feature flags are off, the UI shows "Coming soon" and the API answers 
 
 ## 4. Backups
 
-`scripts/backup-db.sh` writes a compressed `pg_dump` (custom format) named `<db>-YYYYmmdd-HHMMSS.dump`, keeps the newest `BACKUP_KEEP` dumps (default 14) and deletes older ones. The dumps are created owner-only (`umask 077`), because they contain all business data.
+`scripts/backupDb.sh` writes a compressed `pg_dump` (custom format) named `<db>-YYYYmmdd-HHMMSS.dump`, keeps the newest `BACKUP_KEEP` dumps (default 14) and deletes older ones. The dumps are created owner-only (`umask 077`), because they contain all business data.
 
 ```bash
-scripts/backup-db.sh                                        # the compose `postgres` service
-BACKUP_DIR=/srv/backups BACKUP_KEEP=30 scripts/backup-db.sh
-DATABASE_URL=postgresql://user:pass@db-host:5432/business_management scripts/backup-db.sh   # needs pg_dump 16+ locally
+scripts/backupDb.sh                                        # the compose `postgres` service
+BACKUP_DIR=/srv/backups BACKUP_KEEP=30 scripts/backupDb.sh
+DATABASE_URL=postgresql://user:pass@db-host:5432/business_management scripts/backupDb.sh   # needs pg_dump 16+ locally
 ```
 
 Nightly cron (03:15, Bogotá time on the host), with a log:
 
 ```cron
-15 3 * * * cd /srv/business-management && BACKUP_DIR=/srv/backups scripts/backup-db.sh >> /var/log/bm-backup.log 2>&1
+15 3 * * * cd /srv/business-management && BACKUP_DIR=/srv/backups scripts/backupDb.sh >> /var/log/bm-backup.log 2>&1
 ```
 
 Copy the backup folder off the machine too, for example `aws s3 sync /srv/backups s3://my-backups/bm/` or `rclone`. A backup kept on the same disk doesn't survive losing that disk.
@@ -98,11 +98,11 @@ Copy the backup folder off the machine too, for example `aws s3 sync /srv/backup
 
 ```bash
 docker compose -f docker-compose.prod.yml stop app
-scripts/restore-db.sh /srv/backups/business_management-20261219-031500.dump   # asks you to type the DB name
+scripts/restoreDb.sh /srv/backups/business_management-20261219-031500.dump   # asks you to type the DB name
 docker compose -f docker-compose.prod.yml start app
 ```
 
-`restore-db.sh` drops and recreates every object in the target database, in a single transaction that stops at the first error. Set `CONFIRM=<db name>` to skip the prompt in automation.
+`restoreDb.sh` drops and recreates every object in the target database, in a single transaction that stops at the first error. Set `CONFIRM=<db name>` to skip the prompt in automation.
 
 ### Restore drill (do it monthly)
 
@@ -110,7 +110,7 @@ A backup you have never restored is a hope, not a backup. Restore the latest dum
 
 ```bash
 docker compose -f docker-compose.prod.yml exec postgres createdb -U business bm_restore_drill
-POSTGRES_DB=bm_restore_drill CONFIRM=bm_restore_drill scripts/restore-db.sh "$(ls -1t /srv/backups/*.dump | head -1)"
+POSTGRES_DB=bm_restore_drill CONFIRM=bm_restore_drill scripts/restoreDb.sh "$(ls -1t /srv/backups/*.dump | head -1)"
 docker compose -f docker-compose.prod.yml exec postgres psql -U business -d bm_restore_drill \
   -c 'select count(*) as transactions, max("createdAt") as latest from "Transaction";'
 docker compose -f docker-compose.prod.yml exec postgres dropdb -U business bm_restore_drill
@@ -153,7 +153,7 @@ If you add a third-party service (analytics, Sentry, an S3 or CDN domain for ima
 ## 8. Upgrade checklist
 
 1. Read the changes since your deployed version. Look especially for new migrations in `prisma/migrations` and new environment variables in `.env.example`.
-2. Back up: `scripts/backup-db.sh`. Confirm that the new file exists and isn't tiny.
+2. Back up: `scripts/backupDb.sh`. Confirm that the new file exists and isn't tiny.
 3. Add any new environment variables to `.env.production`. If a `NEXT_PUBLIC_*` flag changed, it requires a rebuild.
 4. Build: `docker compose -f docker-compose.prod.yml --env-file .env.production build`. Set `APP_VERSION` to tag the images.
 5. Deploy: `docker compose -f docker-compose.prod.yml --env-file .env.production up -d`. This migrates first, then restarts the app.

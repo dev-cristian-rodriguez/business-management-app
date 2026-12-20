@@ -118,7 +118,7 @@ export async function getPeriodTotals(businessId: string, from: string, to: stri
  * or the same number of days immediately before for a custom range.
  */
 export function previousRange(period: Period, from: string, to: string): { from: string; to: string } {
-  if (period !== "rango") return periodRange(period, addDays(from, -1));
+  if (period !== "range") return periodRange(period, addDays(from, -1));
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
   return { from: addDays(from, -days), to: addDays(from, -1) };
 }
@@ -148,7 +148,7 @@ export async function getTopCustomers(businessId: string, from: string, to: stri
      LIMIT ${limit}`;
 }
 
-/** Everything the /reportes page shows, in parallel. */
+/** Everything the /reports page shows, in parallel. */
 export async function getReports(businessId: string, period: Period, from: string, to: string, sort: ProductSort) {
   const prev = previousRange(period, from, to);
   const [products, weekdays, hours, current, previous, customers] = await Promise.all([

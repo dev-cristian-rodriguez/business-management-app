@@ -5,7 +5,7 @@ import { dayEnd, dayStart } from "@/lib/dates";
 import type { CashClosingInput } from "@/lib/validators";
 import { Actor, audit, runTx, Tx } from "./core";
 
-/** Cash movements of one business day: everything PAID with method CASH (sales, expenses, abonos). */
+/** Cash movements of one business day: everything PAID with method CASH (sales, expenses, payments). */
 export async function cashSummary(businessId: string, date: string, db: Tx | typeof prisma = prisma) {
   const rows = await db.transactionPayment.groupBy({
     by: ["method"],

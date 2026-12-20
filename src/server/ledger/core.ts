@@ -15,7 +15,7 @@ export type Actor = { businessId: string; userId: string; locale?: Locale };
 /** Default text written into records (descriptions, stock notes), per language. */
 export const RECORD_TEXT: Record<Locale, { freeSale: string; paymentFrom: (pct: number, name: string) => string; paymentTo: (pct: number, name: string) => string; txDeleted: (n: number) => string }> = {
   en: { freeSale: "Quick sale", paymentFrom: (pct, name) => `(${pct}%) Payment from ${name}`, paymentTo: (pct, name) => `(${pct}%) Payment to ${name}`, txDeleted: (n) => `Transaction #${n} deleted` },
-  es: { freeSale: "Venta libre", paymentFrom: (pct, name) => `(${pct}%) Abono de ${name}`, paymentTo: (pct, name) => `(${pct}%) Abono a ${name}`, txDeleted: (n) => `Transacción #${n} eliminada` },
+  es: { freeSale: "Venta libre", paymentFrom: (pct, name) => `(${pct}%) Payment de ${name}`, paymentTo: (pct, name) => `(${pct}%) Payment a ${name}`, txDeleted: (n) => `Transacción #${n} eliminada` },
   pt: { freeSale: "Venda avulsa", paymentFrom: (pct, name) => `(${pct}%) Pagamento de ${name}`, paymentTo: (pct, name) => `(${pct}%) Pagamento para ${name}`, txDeleted: (n) => `Transação #${n} excluída` },
 };
 export const localeOf = (actor: Actor): Locale => actor.locale ?? DEFAULT_LOCALE;

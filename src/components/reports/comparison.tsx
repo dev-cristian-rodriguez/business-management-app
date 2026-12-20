@@ -3,7 +3,7 @@ import { getFmt } from "@/i18n/server";
 import type { PeriodTotals } from "@/server/queries/reports";
 import { pctChange } from "@/server/queries/reports";
 import { cn } from "../ui/core";
-import { ReportCard } from "./report-card";
+import { ReportCard } from "./reportCard";
 
 type Metric = { key: keyof PeriodTotals; money: boolean; /** true when going up is bad news (expenses). */ inverse?: boolean };
 const METRICS: Metric[] = [

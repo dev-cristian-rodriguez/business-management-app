@@ -6,7 +6,7 @@ test("employee sees no edit/delete actions and the API refuses the delete", asyn
   // Employees can record sales; they just can't change or delete them afterwards.
   const sale = await createFreeSale(page.request, 9_000);
 
-  await page.goto(`/transacciones/${sale.id}`);
+  await page.goto(`/transactions/${sale.id}`);
   await expect(page.getByRole("link", { name: "Receipt" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);

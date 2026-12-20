@@ -1,5 +1,5 @@
-import { VerifyEmailBanner } from "@/components/account/verify-email-banner";
-import { AppProvider } from "@/components/shell/app-provider";
+import { VerifyEmailBanner } from "@/components/account/verifyEmailBanner";
+import { AppProvider } from "@/components/shell/appProvider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { todayKey } from "@/lib/dates";
 import { getUserOnly, requirePage } from "@/server/auth";

@@ -30,7 +30,7 @@ export default defineConfig({
   },
   projects: [
     // API-only specs don't depend on the viewport: run them once, on desktop.
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /api-permissions\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /apiPermissions\.spec\.ts/ },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 900 } } },
   ],
   webServer:

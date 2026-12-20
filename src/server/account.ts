@@ -19,7 +19,7 @@ export async function requestPasswordReset(email: string): Promise<boolean> {
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, name: true, email: true, locale: true } });
   if (!user) return false;
   const token = await issueToken(user.id, "PASSWORD_RESET");
-  const url = appUrl(`/restablecer?token=${token}`);
+  const url = appUrl(`/resetPassword?token=${token}`);
   await getMailer().send({ to: user.email, ...passwordResetEmail(user, url) });
   return true;
 }
@@ -44,7 +44,7 @@ export async function resetPasswordWithToken(token: string, password: string): P
 
 export async function sendVerificationEmail(user: MailUser) {
   const token = await issueToken(user.id, "EMAIL_VERIFY");
-  await getMailer().send({ to: user.email, ...verifyEmailEmail(user, appUrl(`/verificar?token=${token}`)) });
+  await getMailer().send({ to: user.email, ...verifyEmailEmail(user, appUrl(`/verifyEmail?token=${token}`)) });
 }
 
 /** Marks the email verified. Returns false for unknown, expired or already used links. */
@@ -58,7 +58,7 @@ export async function verifyEmailToken(token: string): Promise<boolean> {
 /** "Your password was changed" notice, with a link to reset it if it wasn't them. Best-effort. */
 export async function sendPasswordChangedNotice(user: MailUser) {
   try {
-    await getMailer().send({ to: user.email, ...passwordChangedEmail(user, appUrl("/olvide-contrasena")) });
+    await getMailer().send({ to: user.email, ...passwordChangedEmail(user, appUrl("/forgotPassword")) });
   } catch (e) {
     console.error("[mail] password-changed notice failed", e);
   }

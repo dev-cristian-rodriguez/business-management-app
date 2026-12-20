@@ -40,7 +40,7 @@ export function sale(o: Partial<SaleInput> & Pick<SaleInput, "items">): SaleInpu
 export function expense(o: Partial<ExpenseInput> & Pick<ExpenseInput, "categoryId" | "amount">): ExpenseInput {
   return { date: today, time: null, status: "PAID", method: "CASH", supplierId: null, description: null, notes: null, restock: [], ...o } as ExpenseInput;
 }
-export function abono(o: Partial<DebtPaymentInput> & Pick<DebtPaymentInput, "partyId" | "amount">): DebtPaymentInput {
+export function payment(o: Partial<DebtPaymentInput> & Pick<DebtPaymentInput, "partyId" | "amount">): DebtPaymentInput {
   return { kind: "RECEIVABLE", debtId: null, method: "CASH", date: today, note: null, settle: false, ...o } as DebtPaymentInput;
 }
 

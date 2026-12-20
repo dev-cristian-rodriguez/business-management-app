@@ -7,7 +7,7 @@ import { getDebtSummary } from "@/server/queries";
 
 export const GET = route(async (req) => {
   const ctx = await requireApi();
-  const kind = new URL(req.url).searchParams.get("kind") === "pagar" ? "PAYABLE" : "RECEIVABLE";
+  const kind = new URL(req.url).searchParams.get("kind") === "payable" ? "PAYABLE" : "RECEIVABLE";
   const t = await getTranslations("exports");
   const { rows, total } = await getDebtSummary(ctx.business.id, kind);
   return csvResponse(

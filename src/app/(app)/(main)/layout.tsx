@@ -1,4 +1,4 @@
-import { BottomNav } from "@/components/shell/bottom-nav";
+import { BottomNav } from "@/components/shell/bottomNav";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (

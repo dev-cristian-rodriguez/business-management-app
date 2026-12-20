@@ -2,7 +2,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "next-intl/server";
-import { ServiceWorkerRegister } from "@/components/sw-register";
+import { ServiceWorkerRegister } from "@/components/swRegister";
 import { LOCALE_TAG } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/provider";
 import { getUiLocale } from "@/i18n/server";

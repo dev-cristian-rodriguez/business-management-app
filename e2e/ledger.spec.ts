@@ -13,7 +13,7 @@ async function nameSale(page: Page, description: string) {
 
 test("free sale shows up in Balance", async ({ page }) => {
   const description = `E2E free sale ${uid()}`;
-  await page.goto("/ventas/nueva?tipo=libre");
+  await page.goto("/sales/new?type=free");
   await page.getByRole("textbox", { name: /^Amount/ }).fill("23500");
   await nameSale(page, description);
   await page.getByRole("button", { name: /Create sale/ }).click();
@@ -28,7 +28,7 @@ test("product sale shows up in Balance", async ({ page }) => {
   await createProduct(page.request, name, 12_000);
   const description = `E2E product sale ${uid()}`;
 
-  await page.goto("/ventas/nueva");
+  await page.goto("/sales/new");
   await page.getByPlaceholder("Search by name or code").fill(name);
   const card = page.getByRole("listitem").filter({ hasText: name });
   await card.getByRole("button", { name: "Increase" }).click();
@@ -47,7 +47,7 @@ test("product sale shows up in Balance", async ({ page }) => {
 
 test("record an expense", async ({ page }) => {
   const description = `E2E expense ${uid()}`;
-  await page.goto("/gastos/nuevo");
+  await page.goto("/expenses/new");
 
   await page.getByRole("button", { name: /^Expense category/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^Transport/ }).click();
@@ -55,13 +55,13 @@ test("record an expense", async ({ page }) => {
   await page.getByRole("textbox", { name: /^Description/ }).fill(description);
   await page.getByRole("button", { name: "Create expense" }).click();
 
-  await expect(page).toHaveURL(/\/balance.*tab=egresos/);
+  await expect(page).toHaveURL(/\/balance.*tab=expenses/);
   await expect(page.getByText(description)).toBeVisible();
 });
 
 test("credit sale creates a debt and a partial payment reduces it", async ({ page }) => {
   const client = `E2E Client ${uid()}`;
-  await page.goto("/ventas/nueva?tipo=libre");
+  await page.goto("/sales/new?type=free");
   await page.getByRole("radio", { name: "Debt" }).click();
   await page.getByRole("textbox", { name: /^Amount/ }).fill("50000");
 
@@ -76,7 +76,7 @@ test("credit sale creates a debt and a partial payment reduces it", async ({ pag
   await page.getByRole("button", { name: /Create sale/ }).click();
 
   // Credit sales land on the customer's debt page.
-  await expect(page).toHaveURL(/\/deudas\/cobrar\//);
+  await expect(page).toHaveURL(/\/debts\/receivable\//);
   await expect(page.getByRole("heading", { name: client })).toBeVisible();
   await expect(page.getByText(copEn(50_000)).first()).toBeVisible();
 

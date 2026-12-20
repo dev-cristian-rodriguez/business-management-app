@@ -1,8 +1,8 @@
 {
   "title": "Debts",
   "tabs": {
-    "cobrar": "To collect",
-    "pagar": "To pay"
+    "receivable": "To collect",
+    "payable": "To pay"
   },
   "clients": "{count, plural, one {# customer} other {# customers}}",
   "suppliers": "{count, plural, one {# supplier} other {# suppliers}}",
@@ -18,8 +18,8 @@
   "upToDate": "Paid up",
   "detail": {
     "tabs": {
-      "deudas": "Debts",
-      "abonos": "Payments"
+      "debts": "Debts",
+      "payments": "Payments"
     },
     "reminderReceivable": "Hi {name}, this is {business}. Just a friendly reminder that you have an outstanding balance of {amount}. Thank you!",
     "reminderPayable": "Hi {name}, this is {business}. We'd like to arrange payment of the outstanding balance of {amount}.",

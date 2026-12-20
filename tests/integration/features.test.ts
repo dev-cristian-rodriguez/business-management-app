@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { AppError } from "@/lib/http";
 import { bookRecurring, closeCashRegister, createExpense, createRecurring, createSale, recordDebtPayment, updateTransaction } from "@/server/ledger";
-import { abono, client, expense, newBusiness, openBalance, prisma, product, sale, supplier, today } from "./helpers";
+import { payment, client, expense, newBusiness, openBalance, prisma, product, sale, supplier, today } from "./helpers";
 
 afterAll(() => prisma.$disconnect());
 
@@ -70,7 +70,7 @@ describe("editing transactions", () => {
     const { actor } = await newBusiness();
     const c = await client(actor);
     const t = await createSale(actor, sale({ mode: "free", items: [], amount: 50_000, status: "CREDIT", clientId: c.id }));
-    await recordDebtPayment(actor, abono({ partyId: c.id, amount: 20_000 }));
+    await recordDebtPayment(actor, payment({ partyId: c.id, amount: 20_000 }));
     await fails(updateTransaction(actor, t.id, { amount: 15_000 }), 409, "transaction.alreadyPaidMin");
     await updateTransaction(actor, t.id, { amount: 60_000 });
     expect(await openBalance(c.id)).toBe(40_000);
@@ -96,7 +96,7 @@ describe("default text stored in records", () => {
     await createSale(actor, sale({ mode: "free", items: [], amount: 10_000, status: "CREDIT", clientId: c.id }));
     const free = await createSale({ ...actor, locale: "es" }, sale({ mode: "free", items: [], amount: 5_000 }));
     expect(free.description).toBe("Venta libre");
-    const { transaction } = await recordDebtPayment({ ...actor, locale: "pt" }, abono({ partyId: c.id, amount: 5_000 }));
+    const { transaction } = await recordDebtPayment({ ...actor, locale: "pt" }, payment({ partyId: c.id, amount: 5_000 }));
     expect(transaction.description).toBe("(50%) Pagamento de Ana");
     const en = await createSale(actor, sale({ mode: "free", items: [], amount: 1_000 }));
     expect(en.description).toBe("Quick sale");

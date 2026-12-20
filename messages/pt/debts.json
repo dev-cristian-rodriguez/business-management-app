@@ -1,8 +1,8 @@
 {
   "title": "Dívidas",
   "tabs": {
-    "cobrar": "A receber",
-    "pagar": "A pagar"
+    "receivable": "A receber",
+    "payable": "A pagar"
   },
   "clients": "{count, plural, one {# cliente} other {# clientes}}",
   "suppliers": "{count, plural, one {# fornecedor} other {# fornecedores}}",
@@ -18,8 +18,8 @@
   "upToDate": "Em dia",
   "detail": {
     "tabs": {
-      "deudas": "Dívidas",
-      "abonos": "Pagamentos"
+      "debts": "Dívidas",
+      "payments": "Pagamentos"
     },
     "reminderReceivable": "Olá {name}, aqui é {business}. Lembramos que você tem um saldo pendente de {amount}. Muito obrigado!",
     "reminderPayable": "Olá {name}, aqui é {business}. Gostaríamos de combinar o pagamento do saldo pendente de {amount}.",

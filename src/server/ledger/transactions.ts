@@ -11,8 +11,8 @@ import { assertCategory } from "./recurring";
  * - description / notes / date (also mirrored on its debt)
  * - amount: free sales and expenses without restocked items; a credit's debt keeps what was
  *   already paid (refused if the new amount is lower than that); split payments are refused
- * - payment method (single-payment transactions and abonos)
- * - client / supplier (refused when its debt already has abonos) and expense category
+ * - payment method (single-payment transactions and payments)
+ * - client / supplier (refused when its debt already has payments) and expense category
  * Product sales derive their value from their items: to change them, delete and re-create.
  */
 export async function updateTransaction(actor: Actor, id: string, data: TransactionUpdateInput) {
@@ -79,8 +79,8 @@ export async function updateTransaction(actor: Actor, id: string, data: Transact
 
 /**
  * Deletes a transaction and reverses every side effect:
- * sale → stock returned; purchase → stock removed; abono → debt balances restored;
- * credit sale/expense → its debt removed (refused while it still has abonos).
+ * sale → stock returned; purchase → stock removed; payment → debt balances restored;
+ * credit sale/expense → its debt removed (refused while it still has payments).
  */
 export async function deleteTransaction(actor: Actor, id: string) {
   return runTx(async (tx) => {

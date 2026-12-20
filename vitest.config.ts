@@ -22,7 +22,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
       // `server-only` throws outside a React Server Components bundle; tests run in plain Node.
-      "server-only": path.resolve(import.meta.dirname, "tests/server-only.ts"),
+      "server-only": path.resolve(import.meta.dirname, "tests/serverOnly.ts"),
     },
   },
   test: {

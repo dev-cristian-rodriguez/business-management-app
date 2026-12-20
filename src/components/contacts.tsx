@@ -6,16 +6,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useFmt } from "@/i18n/client";
-import { send } from "@/lib/client-api";
-import { ContactForm, type ContactData } from "./forms/contact-form";
-import { useApp } from "./shell/app-provider";
+import { send } from "@/lib/clientApi";
+import { ContactForm, type ContactData } from "./forms/contactForm";
+import { useApp } from "./shell/appProvider";
 import { Avatar, Badge, Button, Card, cn, inputClass } from "./ui/core";
-import { EmptyState } from "./ui/empty-state";
+import { EmptyState } from "./ui/emptyState";
 import { Sheet } from "./ui/sheet";
 
 type Row = { id: string; name: string; phone: string | null; note: string | null; balance: number };
 
-/** Contact list, searched and paged on the server (`?q=`, `?limite=` grows with "See more"). */
+/** Contact list, searched and paged on the server (`?q=`, `?limit=` grows with "See more"). */
 export function ContactList({ kind, rows, total, matching, hasMore, limit, q, canSetCredit }: { kind: "client" | "supplier"; rows: Row[]; total: number; matching: number; hasMore: boolean; limit: number; q: string; canSetCredit: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -24,7 +24,7 @@ export function ContactList({ kind, rows, total, matching, hasMore, limit, q, ca
   const t = useTranslations("contacts");
   const tc = useTranslations("common");
   const fmt = useFmt();
-  const base = kind === "client" ? "/clientes" : "/proveedores";
+  const base = kind === "client" ? "/clients" : "/suppliers";
   useEffect(() => {
     if (query === q) return;
     const timer = setTimeout(() => router.replace(query ? `${pathname}?q=${encodeURIComponent(query)}` : pathname, { scroll: false }), 250);
@@ -71,7 +71,7 @@ export function ContactList({ kind, rows, total, matching, hasMore, limit, q, ca
       </Card>
       {hasMore ? (
         <div className="mt-3 flex flex-col items-center gap-1">
-          <Link href={`${pathname}?${new URLSearchParams({ ...(q ? { q } : {}), limite: String(limit + 50) })}`} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+          <Link href={`${pathname}?${new URLSearchParams({ ...(q ? { q } : {}), limit: String(limit + 50) })}`} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
             {t("list.seeMore")}
           </Link>
           <span className="text-xs text-subtle">{t("list.showing", { shown: fmt.group(rows.length), total: fmt.group(matching) })}</span>
@@ -104,7 +104,7 @@ export function ContactHeaderCard({ kind, contact, canDelete, canSetCredit }: { 
     setBusy(false);
     if (error) return toast(error, "error");
     toast(t("header.deleted"));
-    router.push(kind === "client" ? "/clientes" : "/proveedores");
+    router.push(kind === "client" ? "/clients" : "/suppliers");
     router.refresh();
   }
   return (

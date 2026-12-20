@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LoginForm } from "./login-form";
+import { LoginForm } from "./loginForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.login");
@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <LoginForm next={next?.startsWith("/") && !next.startsWith("//") ? next : "/"} />
       <p className="mt-8 text-center text-sm text-muted">
         {t("noAccount")}{" "}
-        <Link href="/registro" className="font-semibold text-ink underline underline-offset-2">
+        <Link href="/register" className="font-semibold text-ink underline underline-offset-2">
           {t("createFree")}
         </Link>
       </p>

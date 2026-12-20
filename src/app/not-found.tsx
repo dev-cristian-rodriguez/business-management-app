@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/ui/emptyState";
 import { ButtonLink } from "@/components/ui/core";
 
 export default async function NotFound() {

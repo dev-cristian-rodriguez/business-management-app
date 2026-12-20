@@ -15,11 +15,11 @@
   },
   "period": {
     "options": {
-      "dia": "Diario",
-      "semana": "Semanal",
-      "mes": "Mensual",
-      "anio": "Anual",
-      "rango": "Rango personalizado"
+      "day": "Diario",
+      "week": "Semanal",
+      "month": "Mensual",
+      "year": "Anual",
+      "range": "Rango personalizado"
     },
     "filter": "Filtrar por fechas",
     "apply": "Aplicar",
@@ -32,11 +32,11 @@
   "summary": {
     "metaTitle": "Resumen del balance",
     "title": {
-      "dia": "Balance del día",
-      "semana": "Balance de la semana",
-      "mes": "Balance del mes",
-      "anio": "Balance del año",
-      "rango": "Balance del periodo"
+      "day": "Balance del día",
+      "week": "Balance de la semana",
+      "month": "Balance del mes",
+      "year": "Balance del año",
+      "range": "Balance del periodo"
     },
     "salesProfit": "Ganancia en ventas",
     "margin": "{margin}% margen",

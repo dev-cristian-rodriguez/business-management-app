@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { dayEnd, dayStart } from "@/lib/dates";
 
-/** Filter groups of the activity feed (URL `?grupo=`); labels: messages `audit.group.<key>`. */
+/** Filter groups of the activity feed (URL `?group=`); labels: messages `audit.group.<key>`. */
 export const AUDIT_GROUPS = {
   money: ["sale.create", "expense.create", "payment.create", "transaction.update", "transaction.delete", "quote.create", "recurring.create", "recurring.update", "recurring.book", "recurring.skip", "cash.close"],
   deletions: ["transaction.delete", "product.delete", "member.remove", "client.delete", "supplier.delete"],

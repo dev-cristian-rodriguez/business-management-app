@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { MockS3Storage } from "@/server/storage/mock-s3";
+import { MockS3Storage } from "@/server/storage/mockS3";
 import { newBusiness, prisma, product } from "./helpers";
 
 // 1×1 PNG

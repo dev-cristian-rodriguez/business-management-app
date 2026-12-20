@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Loca
  * Optimistic auth gate (cookie presence only). Real session validation happens
  * server-side in requirePage()/requireApi() on every request.
  */
-const PUBLIC = ["/login", "/registro", "/olvide-contrasena", "/restablecer", "/verificar", "/terminos", "/privacidad"];
+const PUBLIC = ["/login", "/register", "/forgotPassword", "/resetPassword", "/verifyEmail", "/terms", "/privacy"];
 /** API endpoints reachable without a session (they do their own checks). */
 const PUBLIC_API = ["/api/auth/", "/api/locale", "/api/health"];
 

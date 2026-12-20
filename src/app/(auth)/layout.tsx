@@ -1,8 +1,8 @@
 import { BarChart3, HandCoins, Package, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { LegalLinks } from "@/components/account/public-shell";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { LegalLinks } from "@/components/account/publicShell";
+import { LanguageSwitcher } from "@/components/languageSwitcher";
 import { Logo } from "@/components/ui/logo";
 import { APP_NAME } from "@/lib/brand";
 import { getUserOnly } from "@/server/auth";

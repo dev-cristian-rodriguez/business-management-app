@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { route } from "@/lib/http";
 import { requireApi, rateLimit } from "@/server/auth";
 import { audit } from "@/server/ledger";
-import { exportBusinessData } from "@/server/queries/account-export";
+import { exportBusinessData } from "@/server/queries/accountExport";
 
 /** Downloads every record of the active business as JSON. Owners only; audited. */
 export const GET = route(async () => {

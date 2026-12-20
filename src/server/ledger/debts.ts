@@ -6,7 +6,7 @@ import type { DebtPaymentInput } from "@/lib/validators";
 import { Actor, assertClient, assertSupplier, audit, isNotFound, localeOf, nextNumber, RECORD_TEXT, runTx, SERIALIZABLE } from "./core";
 
 /**
- * Applies an abono FIFO over the party's open debts (or to one debt when debtId is given).
+ * Applies a payment FIFO over the party's open debts (or to one debt when debtId is given).
  * Writes one PAID transaction so the money shows in Balance. Serializable isolation +
  * guarded decrements prevent over-payment under concurrency.
  */

@@ -64,39 +64,39 @@ export function addMonths(key: string, n: number): string {
   return toKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));
 }
 
-export type Period = "dia" | "semana" | "mes" | "anio" | "rango";
+export type Period = "day" | "week" | "month" | "year" | "range";
 /** Labels: messages `balance.period.options.<value>`. */
-export const PERIODS: Exclude<Period, "rango">[] = ["dia", "semana", "mes", "anio"];
+export const PERIODS: Exclude<Period, "range">[] = ["day", "week", "month", "year"];
 
 /** Inclusive key range for a period anchored at `key`. */
-export function periodRange(period: Exclude<Period, "rango">, key: string): { from: string; to: string } {
+export function periodRange(period: Exclude<Period, "range">, key: string): { from: string; to: string } {
   const d = utc(key);
   switch (period) {
-    case "dia":
+    case "day":
       return { from: key, to: key };
-    case "semana": {
+    case "week": {
       const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
       const from = addDays(key, -dow);
       return { from, to: addDays(from, 6) };
     }
-    case "mes": {
+    case "month": {
       const from = toKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)));
       const to = toKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)));
       return { from, to };
     }
-    case "anio":
+    case "year":
       return { from: `${d.getUTCFullYear()}-01-01`, to: `${d.getUTCFullYear()}-12-31` };
   }
 }
 
 /** Anchors for the period strip, oldest → newest, ending at the period containing today. */
-export function periodAnchors(period: Exclude<Period, "rango">, today: string): string[] {
-  const count = { dia: 14, semana: 8, mes: 12, anio: 5 }[period];
+export function periodAnchors(period: Exclude<Period, "range">, today: string): string[] {
+  const count = { day: 14, week: 8, month: 12, year: 5 }[period];
   const out: string[] = [];
   for (let i = count - 1; i >= 0; i--) {
-    if (period === "dia") out.push(addDays(today, -i));
-    else if (period === "semana") out.push(periodRange("semana", addDays(today, -7 * i)).from);
-    else if (period === "mes") out.push(addMonths(today, -i));
+    if (period === "day") out.push(addDays(today, -i));
+    else if (period === "week") out.push(periodRange("week", addDays(today, -7 * i)).from);
+    else if (period === "month") out.push(addMonths(today, -i));
     else out.push(`${Number(today.slice(0, 4)) - i}-01-01`);
   }
   return out;

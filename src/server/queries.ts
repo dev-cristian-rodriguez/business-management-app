@@ -267,7 +267,7 @@ export type TransactionDetail = NonNullable<Awaited<ReturnType<typeof getTransac
 export type DebtRow = { partyId: string; name: string; phone: string | null; balance: number; openCount: number; lastMovement: string | null };
 
 /**
- * Deudas list: one row per contact, aggregated in SQL (contacts with open debts first,
+ * Debts list: one row per contact, aggregated in SQL (contacts with open debts first,
  * then recently settled ones). Bounded so years of history don't slow the page.
  */
 export async function getDebtSummary(businessId: string, kind: DebtKind, limit = 300) {
@@ -304,7 +304,7 @@ export async function getPartyDebts(businessId: string, kind: DebtKind, partyId:
       : await prisma.supplier.findFirst({ where: { id: partyId, businessId } });
   if (!party) return null;
   const partyWhere = kind === "RECEIVABLE" ? { clientId: partyId } : { supplierId: partyId };
-  const [debts, abonos] = await Promise.all([
+  const [debts, payments] = await Promise.all([
     prisma.debt.findMany({
       where: { businessId, kind, ...partyWhere },
       include: { transaction: { select: { id: true, number: true } } },
@@ -313,7 +313,7 @@ export async function getPartyDebts(businessId: string, kind: DebtKind, partyId:
     prisma.transaction.findMany({ where: { businessId, origin: "DEBT_PAYMENT", ...partyWhere }, include: listInclude, orderBy: { occurredAt: "desc" } }),
   ]);
   const open = debts.filter((d) => d.status === "OPEN");
-  return { party, debts, abonos: abonos.map(toListTx), balance: open.reduce((s, d) => s + d.balance, 0), openCount: open.length };
+  return { party, debts, payments: payments.map(toListTx), balance: open.reduce((s, d) => s + d.balance, 0), openCount: open.length };
 }
 
 // ───────────── Inventory ─────────────

@@ -6,7 +6,7 @@ import { deleteAccount, requestPasswordReset, resetPasswordWithToken, sendVerifi
 import { setMailer, type Mailer, type MailMessage } from "@/server/mail";
 import { passwordResetEmail } from "@/server/mail/templates";
 import { hashPassword, verifyPassword } from "@/server/password";
-import { exportBusinessData } from "@/server/queries/account-export";
+import { exportBusinessData } from "@/server/queries/accountExport";
 import { consumeToken, issueToken, TOKEN_TTL_MS } from "@/server/tokens";
 import { createBusiness, createSale } from "@/server/ledger";
 import { client, newBusiness, prisma, product, sale } from "./helpers";
@@ -90,7 +90,7 @@ describe("password reset and email verification", () => {
     expect(mail.sent).toHaveLength(1);
     expect(mail.sent[0].to).toBe(user.email);
     expect(mail.sent[0].subject).toContain("Restablece"); // recipient's language
-    expect(mail.sent[0].html).toContain("/restablecer?token=");
+    expect(mail.sent[0].html).toContain("/resetPassword?token=");
 
     await fails(resetPasswordWithToken("x".repeat(43), "newpassword1"), 400, "account.invalidResetLink");
     const token = tokenIn(mail.sent[0]);
@@ -108,7 +108,7 @@ describe("password reset and email verification", () => {
     await sendVerificationEmail({ ...user, locale: "pt" });
     expect(mail.sent).toHaveLength(1);
     expect(mail.sent[0].subject).toContain("Confirme");
-    expect(mail.sent[0].text).toContain("/verificar?token=");
+    expect(mail.sent[0].text).toContain("/verifyEmail?token=");
     const token = tokenIn(mail.sent[0]);
     expect(await verifyEmailToken(token)).toBe(true);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).emailVerifiedAt).not.toBeNull();
@@ -116,9 +116,9 @@ describe("password reset and email verification", () => {
   });
 
   it("templates escape user input in HTML", () => {
-    const m = passwordResetEmail({ name: "<script>x</script>", email: "a@b.co", locale: "en" }, "https://app.test/restablecer?token=abc");
+    const m = passwordResetEmail({ name: "<script>x</script>", email: "a@b.co", locale: "en" }, "https://app.test/resetPassword?token=abc");
     expect(m.html).not.toContain("<script>");
-    expect(m.text).toContain("https://app.test/restablecer?token=abc");
+    expect(m.text).toContain("https://app.test/resetPassword?token=abc");
     expect(m.subject).toBe("Reset your Business Management password");
   });
 

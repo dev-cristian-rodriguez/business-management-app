@@ -80,9 +80,9 @@ describe("reports", () => {
       [ana.id, 12_000, 2, 5_000],
     ]);
 
-    expect(previousRange("mes", "2026-12-01", "2026-12-31")).toEqual({ from: "2026-11-01", to: "2026-11-30" });
-    expect(previousRange("semana", MON, "2026-12-20")).toEqual({ from: "2026-12-07", to: "2026-12-13" });
-    expect(previousRange("rango", "2026-12-10", MON)).toEqual({ from: "2026-12-05", to: "2026-12-09" });
+    expect(previousRange("month", "2026-12-01", "2026-12-31")).toEqual({ from: "2026-11-01", to: "2026-11-30" });
+    expect(previousRange("week", MON, "2026-12-20")).toEqual({ from: "2026-12-07", to: "2026-12-13" });
+    expect(previousRange("range", "2026-12-10", MON)).toEqual({ from: "2026-12-05", to: "2026-12-09" });
     expect([pctChange(150, 100), pctChange(50, 100), pctChange(5, 0), pctChange(0, 0)]).toEqual([50, -50, null, 0]);
   });
 });

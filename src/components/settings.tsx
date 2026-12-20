@@ -3,14 +3,14 @@
 import type { Role } from "@prisma/client";
 import { Archive, ArchiveRestore, Building2, Check, Download, FileText, ImageIcon, Plus, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { ComingSoon } from "./ui/coming-soon";
+import { ComingSoon } from "./ui/comingSoon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BUSINESS_TYPES, CATEGORY_ICONS } from "@/lib/catalog";
-import { send } from "@/lib/client-api";
-import { LanguageSwitcher } from "./language-switcher";
-import { useApp } from "./shell/app-provider";
+import { send } from "@/lib/clientApi";
+import { LanguageSwitcher } from "./languageSwitcher";
+import { useApp } from "./shell/appProvider";
 import { Avatar, Badge, Button, buttonClass, Card, cn, ErrorText, Field, inputClass } from "./ui/core";
 import { CategoryIcon } from "./ui/icons";
 import { Toggle } from "./ui/inputs";
@@ -355,10 +355,10 @@ function LegalCard() {
       <p className="font-semibold">{t("legalTitle")}</p>
       <p className="mb-3 text-sm text-muted">{t("legalBody")}</p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/terminos" target="_blank" className={buttonClass("soft", "sm")}>
+        <Link href="/terms" target="_blank" className={buttonClass("soft", "sm")}>
           <FileText size={16} /> {tl("terms")}
         </Link>
-        <Link href="/privacidad" target="_blank" className={buttonClass("soft", "sm")}>
+        <Link href="/privacy" target="_blank" className={buttonClass("soft", "sm")}>
           <ShieldCheck size={16} /> {tl("privacy")}
         </Link>
       </div>

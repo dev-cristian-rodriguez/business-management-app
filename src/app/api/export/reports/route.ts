@@ -6,7 +6,7 @@ import { AppError, route } from "@/lib/http";
 import { requireApi } from "@/server/auth";
 import { getProductProfit, isProductSort } from "@/server/queries/reports";
 
-/** CSV of the profit-per-product table (/reportes). Employees get it without cost/profit/margin. */
+/** CSV of the profit-per-product table (/reports). Employees get it without cost/profit/margin. */
 export const GET = route(async (req) => {
   const ctx = await requireApi();
   const showCost = can.manageCatalog(ctx.role);
@@ -15,7 +15,7 @@ export const GET = route(async (req) => {
   const from = sp.get("from") ?? today;
   const to = sp.get("to") ?? today;
   if (!isDateKey(from) || !isDateKey(to) || from > to) throw new AppError("reports.invalidRange");
-  const raw = sp.get("orden");
+  const raw = sp.get("sort");
   const sort = isProductSort(raw) && (showCost || raw !== "profit") ? raw : showCost ? "profit" : "revenue";
 
   const [t, tc] = await Promise.all([getTranslations("reports"), getTranslations("catalog")]);

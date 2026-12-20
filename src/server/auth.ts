@@ -101,8 +101,8 @@ export async function getUserOnly() {
 export async function requirePage(): Promise<AppContext> {
   const ctx = await getContext();
   if (ctx === null) redirect("/login");
-  if ((await getSessionUser())?.mustChangePassword) redirect("/cambiar-contrasena");
-  if (ctx === "no-business") redirect("/crear-negocio");
+  if ((await getSessionUser())?.mustChangePassword) redirect("/changePassword");
+  if (ctx === "no-business") redirect("/createBusiness");
   return ctx;
 }
 

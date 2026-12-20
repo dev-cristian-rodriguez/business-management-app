@@ -1,17 +1,17 @@
 import { AlertCircle, ArrowDownLeft, ArrowUpRight, ChevronRight, FileText, HandCoins, PackagePlus, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { OpenSaleButton } from "@/components/open-sale-button";
-import { ProductThumb } from "@/components/product-thumb";
-import { MainHeader } from "@/components/shell/main-header";
-import { QuickActions } from "@/components/shell/quick-actions";
-import { TransactionList } from "@/components/transaction-list";
+import { OpenSaleButton } from "@/components/openSaleButton";
+import { ProductThumb } from "@/components/productThumb";
+import { MainHeader } from "@/components/shell/mainHeader";
+import { QuickActions } from "@/components/shell/quickActions";
+import { TransactionList } from "@/components/transactionList";
 import { Card, cn, SectionTitle } from "@/components/ui/core";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/ui/emptyState";
 import { todayKey } from "@/lib/dates";
 import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
-import { DueRecurring } from "@/components/due-recurring";
+import { DueRecurring } from "@/components/dueRecurring";
 import { can } from "@/lib/catalog";
 import { getDueRecurring, getHome } from "@/server/queries";
 
@@ -32,10 +32,10 @@ export default async function HomePage() {
 
   const shortcuts = [
     { label: t("shortcuts.newSale"), icon: ArrowUpRight, tone: "bg-income-soft text-income", sale: true },
-    { label: t("shortcuts.newExpense"), icon: ArrowDownLeft, tone: "bg-expense-soft text-expense", href: "/gastos/nuevo" },
-    { label: t("shortcuts.product"), icon: PackagePlus, tone: "bg-brand-soft text-amber-800", href: "/inventario/nuevo" },
-    { label: t("shortcuts.client"), icon: UserPlus, tone: "bg-info-soft text-info", href: "/clientes" },
-    { label: t("shortcuts.quote"), icon: FileText, tone: "bg-violet-50 text-violet-700", href: "/cotizaciones/nueva" },
+    { label: t("shortcuts.newExpense"), icon: ArrowDownLeft, tone: "bg-expense-soft text-expense", href: "/expenses/new" },
+    { label: t("shortcuts.product"), icon: PackagePlus, tone: "bg-brand-soft text-amber-800", href: "/inventory/new" },
+    { label: t("shortcuts.client"), icon: UserPlus, tone: "bg-info-soft text-info", href: "/clients" },
+    { label: t("shortcuts.quote"), icon: FileText, tone: "bg-violet-50 text-violet-700", href: "/quotes/new" },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default async function HomePage() {
           <div className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-white/70">{t("today.title", { date: fmt.dayMonthLong(today) })}</p>
-              <Link href="/balance?periodo=dia" className="flex items-center gap-0.5 text-sm font-medium text-brand">
+              <Link href="/balance?period=day" className="flex items-center gap-0.5 text-sm font-medium text-brand">
                 {t("today.see")} <ChevronRight size={16} />
               </Link>
             </div>
@@ -97,7 +97,7 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Link href="/deudas?tab=cobrar">
+          <Link href="/debts?tab=receivable">
             <Card className="h-full p-4 transition hover:border-ink/25">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
                 <HandCoins size={15} /> {t("receivable")}
@@ -106,7 +106,7 @@ export default async function HomePage() {
               <p className="text-xs text-subtle">{t("pendingDebts", { count: h.receivable.count })}</p>
             </Card>
           </Link>
-          <Link href="/deudas?tab=pagar">
+          <Link href="/debts?tab=payable">
             <Card className="h-full p-4 transition hover:border-ink/25">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
                 <HandCoins size={15} /> {t("payable")}
@@ -132,7 +132,7 @@ export default async function HomePage() {
           <>
             <SectionTitle
               action={
-                <Link href="/inventario?filtro=bajas" className="text-sm font-medium text-info">
+                <Link href="/inventory?filter=low" className="text-sm font-medium text-info">
                   {t("lowStock.seeAll")}
                 </Link>
               }
@@ -143,7 +143,7 @@ export default async function HomePage() {
             </SectionTitle>
             <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
               {h.lowStock.map((p) => (
-                <Link key={p.id} href="/inventario?filtro=bajas" className="flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card">
+                <Link key={p.id} href="/inventory?filter=low" className="flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card">
                   <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.name}</p>

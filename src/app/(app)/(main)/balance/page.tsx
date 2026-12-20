@@ -2,12 +2,12 @@ import { ArrowDownLeft, ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { PeriodBar } from "@/components/period-bar";
-import { MainHeader } from "@/components/shell/main-header";
-import { QuickActions } from "@/components/shell/quick-actions";
-import { TransactionList } from "@/components/transaction-list";
+import { PeriodBar } from "@/components/periodBar";
+import { MainHeader } from "@/components/shell/mainHeader";
+import { QuickActions } from "@/components/shell/quickActions";
+import { TransactionList } from "@/components/transactionList";
 import { Card, cn } from "@/components/ui/core";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/ui/emptyState";
 import { one } from "@/lib/dates";
 import { getFmt } from "@/i18n/server";
 import { resolvePeriod } from "@/lib/period";
@@ -24,11 +24,11 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
   const { business } = await requirePage();
   const [t, fmt] = await Promise.all([getTranslations("balance"), getFmt()]);
   const { period, anchor, from, to, today } = resolvePeriod(sp);
-  const tab = one(sp.tab) === "egresos" ? "egresos" : "ingresos";
-  const limit = Math.min(2000, Math.max(BALANCE_PAGE, Number(one(sp.limite)) || BALANCE_PAGE));
-  const [data, page] = await Promise.all([getBalanceTotals(business.id, from, to), getBalanceList(business.id, from, to, tab === "ingresos" ? "INCOME" : "EXPENSE", limit)]);
+  const tab = one(sp.tab) === "expenses" ? "expenses" : "income";
+  const limit = Math.min(2000, Math.max(BALANCE_PAGE, Number(one(sp.limit)) || BALANCE_PAGE));
+  const [data, page] = await Promise.all([getBalanceTotals(business.id, from, to), getBalanceList(business.id, from, to, tab === "income" ? "INCOME" : "EXPENSE", limit)]);
   const list = page.items;
-  const keep: Record<string, string> = period === "rango" ? { periodo: "rango", desde: from, hasta: to } : { periodo: period, fecha: anchor };
+  const keep: Record<string, string> = period === "range" ? { period: "range", from: from, to: to } : { period: period, date: anchor };
   const qs = (p: Record<string, string>) => new URLSearchParams({ ...keep, tab, ...p }).toString();
 
   return (
@@ -61,14 +61,14 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
             <a href={`/api/export/balance?from=${from}&to=${to}`} download className="font-medium underline underline-offset-4 hover:text-ink-soft">
               {t("downloadReports")}
             </a>
-            <Link href={`/balance/resumen?${qs({})}`} className="flex items-center gap-1 font-medium text-info underline underline-offset-4">
+            <Link href={`/balance/summary?${qs({})}`} className="flex items-center gap-1 font-medium text-info underline underline-offset-4">
               {t("seeBalance")} <ChevronRight size={18} />
             </Link>
           </div>
         </Card>
 
         <div role="tablist" className="-mx-4 mt-4 grid grid-cols-2 border-b border-line md:mx-0">
-          {(["ingresos", "egresos"] as const).map((k) => (
+          {(["income", "expenses"] as const).map((k) => (
             <Link
               key={k}
               role="tab"
@@ -78,7 +78,7 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
               scroll={false}
               className={cn("relative py-3.5 text-center text-[17px] font-semibold transition", tab === k ? "text-ink" : "text-subtle hover:text-muted")}
             >
-              {t(k === "ingresos" ? "income" : "expense")}
+              {t(k === "income" ? "income" : "expense")}
               {tab === k ? <span className="absolute inset-x-4 -bottom-px h-[3px] rounded-full bg-ink" /> : null}
             </Link>
           ))}
@@ -90,7 +90,7 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
               <TransactionList items={list} />
               {page.hasMore ? (
                 <div className="flex flex-col items-center gap-1 border-t border-line bg-white py-4">
-                  <Link href={`/balance?${qs({ limite: String(limit + 100) })}`} scroll={false} replace className="rounded-xl border border-line-strong px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+                  <Link href={`/balance?${qs({ limit: String(limit + 100) })}`} scroll={false} replace className="rounded-xl border border-line-strong px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
                     {t("loadMore")}
                   </Link>
                   <span className="text-xs text-subtle">
@@ -101,13 +101,13 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <EmptyState
-              title={tab === "ingresos" ? t("empty.incomeTitle") : t("empty.expenseTitle")}
-              message={tab === "ingresos" ? t("empty.incomeMessage") : t("empty.expenseMessage")}
+              title={tab === "income" ? t("empty.incomeTitle") : t("empty.expenseTitle")}
+              message={tab === "income" ? t("empty.incomeMessage") : t("empty.expenseMessage")}
             />
           )}
         </div>
 
-        <QuickActions date={period === "dia" ? anchor : undefined} />
+        <QuickActions date={period === "day" ? anchor : undefined} />
       </div>
     </>
   );

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { APP_NAME } from "@/lib/brand";
-import { useApp } from "./app-provider";
-import { BusinessSwitcher, logout } from "./business-switcher";
+import { useApp } from "./appProvider";
+import { BusinessSwitcher, logout } from "./businessSwitcher";
 import { isActive, MAIN_NAV, moreNavFor, type NavItem } from "./nav";
 import { Avatar, cn } from "../ui/core";
 import { Logo } from "../ui/logo";
@@ -41,7 +41,7 @@ export function Sidebar() {
         <button onClick={() => openSaleChooser()} className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-income text-sm font-semibold text-white transition hover:brightness-110">
           <PlusCircle size={16} /> {t("sale")}
         </button>
-        <Link href="/gastos/nuevo" className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-expense text-sm font-semibold text-white transition hover:brightness-110">
+        <Link href="/expenses/new" className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-expense text-sm font-semibold text-white transition hover:brightness-110">
           <MinusCircle size={16} /> {t("expense")}
         </Link>
       </div>

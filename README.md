@@ -20,7 +20,7 @@ Demo accounts (password `demo1234`):
 | `demo@negocio.co` | Owner of **Gallinas** (eggs, sold by unit) and **Carnes El Corral** (meat, sold by kg) |
 | `santiago@negocio.co` | Employee in **Gallinas** |
 
-You can also create a new account at `/registro`. Signing up creates your first business.
+You can also create a new account at `/register`. Signing up creates your first business.
 
 Other scripts:
 
@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests 
 ## Testing
 
 - `npm test` runs the unit tests and the ledger integration tests against Postgres. `npm run test:coverage` runs the same tests and adds a v8 coverage report: a summary in the terminal, and HTML in `coverage/index.html`.
-- `tests/unit/no-hardcoded-text.test.ts` fails if any `.tsx` file contains user-facing text that isn't in `messages/`. It prints `file:line` for each hit.
+- `tests/unit/noHardcodedText.test.ts` fails if any `.tsx` file contains user-facing text that isn't in `messages/`. It prints `file:line` for each hit.
 - End-to-end tests (Playwright, Chromium, with a mobile and a desktop viewport) live in `e2e/`. They drive the real app with the demo data:
 
   ```bash
@@ -95,7 +95,7 @@ Docker image (Next.js standalone, non-root), `docker-compose.prod.yml` (app + Po
   - Numbers and dates follow the language: `$1,234,567` / `$1.234.567`, `Dec 07, 2026` / `07 dic 2026`. Money is always COP.
   - API errors are message keys, translated per request.
   - To add a language, add it to `src/i18n/config.ts`, copy `messages/en`, and add a row to the formatting table in `src/lib/format.ts`.
-  - URLs stay in Spanish (`/ventas/nueva`).
+  - URLs stay in Spanish (`/sales/new`).
 - **Ledger** (`src/server/ledger/`): one module per area (sales, expenses, debts, transactions, inventory, quotes, recurring, cash). Every write runs in a database transaction and appends an `AuditLog` entry in that same transaction.
 - **Security**: CSP, HSTS (production), frame and permissions headers (`next.config.ts`). Login, sign-up and reset are rate-limited in Postgres, so the limits are shared by every instance. Partial updates only touch the fields that were sent (`sentOnly`).
 - **Observability**: one structured JSON log line per server error (`src/instrumentation.ts`, `src/server/log.ts`). `GET /api/health` checks the database.
@@ -108,7 +108,7 @@ Docker image (Next.js standalone, non-root), `docker-compose.prod.yml` (app + Po
 ### Users, tenancy and security
 
 - `User` → `Membership` (role `OWNER` / `ADMIN` / `EMPLOYEE`) → `Business`. **Every record** (clients, suppliers, products, transactions, debts, quotes, categories, images) belongs to a business, and every query is scoped to the user's active business.
-- Accounts created by a team owner must choose a new password on first login (`/cambiar-contrasena`). Until they do, the API answers `403 PASSWORD_CHANGE_REQUIRED`.
+- Accounts created by a team owner must choose a new password on first login (`/changePassword`). Until they do, the API answers `403 PASSWORD_CHANGE_REQUIRED`.
 - Passwords are hashed with scrypt (`node:crypto`). Sessions use a random token in an httpOnly, SameSite=Lax cookie, and only its SHA-256 is stored. Changing your password signs out your other devices, and expired sessions are cleaned up. Mutation endpoints accept JSON only (CSRF defense).
 - Login is rate-limited per client and per account. `X-Forwarded-For` is trusted only when `TRUST_PROXY=1`. The limiter lives in memory, so if you run several instances you'll need a shared store such as Redis.
 - Permissions:
