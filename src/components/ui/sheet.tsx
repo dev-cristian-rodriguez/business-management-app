@@ -8,9 +8,31 @@ import { createPortal } from "react-dom";
 export function Sheet({ open, onClose, title, subtitle, children, footer }: { open: boolean; onClose: () => void; title?: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // Keep the latest onClose without re-running the effect: callers pass inline arrows,
+  // and re-running would re-focus the panel on every parent render (stealing input focus).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const restore = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      if (e.key !== "Tab" || !panel.current) return;
+      // Focus trap: keep Tab cycling inside the dialog.
+      const f = panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -18,8 +40,9 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }: { op
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      restore?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center md:items-center md:p-6">
