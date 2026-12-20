@@ -8,12 +8,14 @@
 // Quantities: Decimal(14,3) so a product can be sold by unit, kg, lb, litre, etc.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider   = "postgresql"
+  extensions = [pg_trgm]
+  url        = env("DATABASE_URL")
 }
 
 // ───────────────────────────── Accounts ─────────────────────────────
@@ -108,6 +110,7 @@ model Client {
   quotes       Quote[]
 
   @@index([businessId, name])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Client_name_trgm_idx") // fast ILIKE search
 }
 
 model Supplier {
@@ -126,6 +129,7 @@ model Supplier {
   debts        Debt[]
 
   @@index([businessId, name])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Supplier_name_trgm_idx") // fast ILIKE search
 }
 
 // ───────────────────────────── Inventory ─────────────────────────────
@@ -167,6 +171,7 @@ model Product {
   quoteItems QuoteItem[]
 
   @@index([businessId, name])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_name_trgm_idx") // fast ILIKE search
 }
 
 /// Images live in Postgres so the app stays 100% local and self-contained.
@@ -293,6 +298,7 @@ model Transaction {
 
   @@unique([businessId, number])
   @@index([businessId, occurredAt])
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Transaction_description_trgm_idx")
   @@index([clientId])
   @@index([supplierId])
 }

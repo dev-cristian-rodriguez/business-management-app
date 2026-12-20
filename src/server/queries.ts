@@ -1,7 +1,7 @@
 import "server-only";
-import type { DebtKind, PaymentMethod, Prisma } from "@prisma/client";
+import { Prisma, type DebtKind, type PaymentMethod, type TransactionType } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { addDays, dayEnd, dayStart, keyOf } from "@/lib/dates";
+import { addDays, dayEnd, dayStart } from "@/lib/dates";
 
 const n = (d: Prisma.Decimal | number | null | undefined) => (d == null ? 0 : typeof d === "number" ? d : d.toNumber());
 
@@ -31,16 +31,40 @@ export function toProduct(p: RawProduct) {
 export type ProductDTO = ReturnType<typeof toProduct>;
 export const isLow = (p: { trackStock: boolean; stockQty: number; lowStockThreshold: number }) => p.trackStock && p.stockQty <= p.lowStockThreshold;
 
-export async function getLookups(businessId: string) {
-  const [clients, suppliers, categories, products] = await Promise.all([
-    prisma.client.findMany({ where: { businessId }, select: { id: true, name: true, phone: true }, orderBy: { name: "asc" } }),
-    prisma.supplier.findMany({ where: { businessId }, select: { id: true, name: true, phone: true }, orderBy: { name: "asc" } }),
-    prisma.expenseCategory.findMany({ where: { businessId, archived: false }, select: { id: true, name: true, icon: true, isPurchase: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
-    prisma.product.findMany({ where: { businessId }, select: productSelect, orderBy: { name: "asc" } }),
-  ]);
-  return { clients, suppliers, categories, products: products.map(toProduct) };
+/** Catalog for the sale / quote flows (only those pages load it — not every page). */
+export async function getSaleCatalog(businessId: string) {
+  const products = await prisma.product.findMany({ where: { businessId }, select: productSelect, orderBy: { name: "asc" } });
+  return products.map(toProduct);
 }
-export type Lookups = Awaited<ReturnType<typeof getLookups>>;
+
+/** Categories + stock-tracked products for the expense flow. */
+export async function getExpenseLookups(businessId: string) {
+  const [categories, products] = await Promise.all([
+    prisma.expenseCategory.findMany({ where: { businessId, archived: false }, select: { id: true, name: true, icon: true, isPurchase: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    prisma.product.findMany({ where: { businessId, trackStock: true }, select: productSelect, orderBy: { name: "asc" } }),
+  ]);
+  return { categories, products: products.map(toProduct) };
+}
+export type ExpenseLookups = Awaited<ReturnType<typeof getExpenseLookups>>;
+
+export type PartyBrief = { id: string; name: string; phone: string | null };
+const partySelect = { id: true, name: true, phone: true } as const;
+
+/** One client/supplier (for pre-selecting a picker), scoped to the business. */
+export async function getPartyBrief(businessId: string, kind: "client" | "supplier", id: string | undefined | null): Promise<PartyBrief | null> {
+  if (!id) return null;
+  const where = { id, businessId };
+  return kind === "client" ? prisma.client.findFirst({ where, select: partySelect }) : prisma.supplier.findFirst({ where, select: partySelect });
+}
+
+/** Server-side picker search (bounded), so pickers scale to thousands of contacts. */
+export async function searchParties(businessId: string, kind: "client" | "supplier", q: string, take = 30): Promise<PartyBrief[]> {
+  const where = { businessId, ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }] } : {}) };
+  const orderBy = q ? { name: "asc" as const } : { updatedAt: "desc" as const };
+  return kind === "client"
+    ? prisma.client.findMany({ where, select: partySelect, orderBy, take })
+    : prisma.supplier.findMany({ where, select: partySelect, orderBy, take });
+}
 
 // ───────────── Transactions ─────────────
 const listInclude = {
@@ -70,22 +94,43 @@ function toListTx(t: RawListTx) {
 }
 export type ListTx = ReturnType<typeof toListTx>;
 
-async function txInRange(businessId: string, from: string, to: string, extra: Prisma.TransactionWhereInput = {}) {
+async function txInRange(businessId: string, from: string, to: string, extra: Prisma.TransactionWhereInput = {}, take?: number) {
   const rows = await prisma.transaction.findMany({
     where: { businessId, occurredAt: { gte: dayStart(from), lt: dayEnd(to) }, ...extra },
     include: listInclude,
     orderBy: [{ occurredAt: "desc" }, { number: "desc" }],
+    take,
   });
   return rows.map(toListTx);
 }
 
+/** Period totals computed in the database (cash basis: PAID only). */
+export async function getBalanceTotals(businessId: string, from: string, to: string) {
+  const g = await prisma.transaction.groupBy({
+    by: ["type"],
+    where: { businessId, status: "PAID", occurredAt: { gte: dayStart(from), lt: dayEnd(to) } },
+    _sum: { amount: true },
+  });
+  const totalIncome = g.find((x) => x.type === "INCOME")?._sum.amount ?? 0;
+  const totalExpense = g.find((x) => x.type === "EXPENSE")?._sum.amount ?? 0;
+  return { totalIncome, totalExpense, balance: totalIncome - totalExpense };
+}
+
+export const BALANCE_PAGE = 50;
+
+/** One tab of the Balance list, newest first, bounded by `limit` (the page asks for more). */
+export async function getBalanceList(businessId: string, from: string, to: string, type: TransactionType, limit = BALANCE_PAGE) {
+  const [rows, count] = await Promise.all([
+    txInRange(businessId, from, to, { type }, limit),
+    prisma.transaction.count({ where: { businessId, type, occurredAt: { gte: dayStart(from), lt: dayEnd(to) } } }),
+  ]);
+  return { items: rows, count, hasMore: count > rows.length };
+}
+
+/** Full period (both types) — used by the CSV export only. */
 export async function getBalance(businessId: string, from: string, to: string) {
-  const all = await txInRange(businessId, from, to);
-  const income = all.filter((t) => t.type === "INCOME");
-  const expense = all.filter((t) => t.type === "EXPENSE");
-  const totalIncome = income.filter(countsInBalance).reduce((s, t) => s + t.amount, 0);
-  const totalExpense = expense.filter(countsInBalance).reduce((s, t) => s + t.amount, 0);
-  return { income, expense, totalIncome, totalExpense, balance: totalIncome - totalExpense };
+  const [all, totals] = await Promise.all([txInRange(businessId, from, to), getBalanceTotals(businessId, from, to)]);
+  return { income: all.filter((t) => t.type === "INCOME"), expense: all.filter((t) => t.type === "EXPENSE"), ...totals };
 }
 
 /** "Ver Balance": breakdowns for the period. */
@@ -156,36 +201,35 @@ export type TransactionDetail = NonNullable<Awaited<ReturnType<typeof getTransac
 // ───────────── Debts ─────────────
 export type DebtRow = { partyId: string; name: string; phone: string | null; balance: number; openCount: number; lastMovement: string | null };
 
-export async function getDebtSummary(businessId: string, kind: DebtKind) {
-  const debts = await prisma.debt.findMany({
-    where: { businessId, kind },
-    select: {
-      balance: true,
-      status: true,
-      occurredAt: true,
-      client: { select: { id: true, name: true, phone: true } },
-      supplier: { select: { id: true, name: true, phone: true } },
-      payments: { select: { occurredAt: true } },
-    },
-  });
-  const rows = new Map<string, DebtRow>();
-  for (const d of debts) {
-    const party = kind === "RECEIVABLE" ? d.client : d.supplier;
-    if (!party) continue;
-    const r = rows.get(party.id) ?? { partyId: party.id, name: party.name, phone: party.phone, balance: 0, openCount: 0, lastMovement: null };
-    if (d.status === "OPEN") {
-      r.balance += d.balance;
-      r.openCount++;
-    }
-    for (const dt of [d.occurredAt, ...d.payments.map((p) => p.occurredAt)]) {
-      const iso = dt.toISOString();
-      if (!r.lastMovement || iso > r.lastMovement) r.lastMovement = iso;
-    }
-    rows.set(party.id, r);
-  }
-  const list = [...rows.values()].sort((a, b) => Number(b.balance > 0) - Number(a.balance > 0) || b.balance - a.balance);
-  const active = list.filter((r) => r.balance > 0);
-  return { rows: list, total: active.reduce((s, r) => s + r.balance, 0), activeParties: active.length, openDebts: active.reduce((s, r) => s + r.openCount, 0) };
+/**
+ * Deudas list: one row per contact, aggregated in SQL (contacts with open debts first,
+ * then recently settled ones). Bounded so years of history don't slow the page.
+ */
+export async function getDebtSummary(businessId: string, kind: DebtKind, limit = 300) {
+  const party = kind === "RECEIVABLE" ? Prisma.sql`"Client"` : Prisma.sql`"Supplier"`;
+  const fk = kind === "RECEIVABLE" ? Prisma.sql`d."clientId"` : Prisma.sql`d."supplierId"`;
+  const [rows, totals] = await Promise.all([
+    prisma.$queryRaw<{ partyId: string; name: string; phone: string | null; balance: number; openCount: number; lastMovement: Date | null }[]>`
+      SELECT p.id AS "partyId", p.name, p.phone,
+             COALESCE(SUM(d.balance) FILTER (WHERE d.status = 'OPEN'), 0)::int AS balance,
+             (COUNT(*) FILTER (WHERE d.status = 'OPEN'))::int AS "openCount",
+             GREATEST(MAX(d."occurredAt"), MAX(dp.last)) AS "lastMovement"
+        FROM "Debt" d
+        JOIN ${party} p ON p.id = ${fk}
+        LEFT JOIN (SELECT "debtId", MAX("occurredAt") AS last FROM "DebtPayment" GROUP BY "debtId") dp ON dp."debtId" = d.id
+       WHERE d."businessId" = ${businessId} AND d.kind = ${kind}::"DebtKind"
+       GROUP BY p.id, p.name, p.phone
+       ORDER BY (COALESCE(SUM(d.balance) FILTER (WHERE d.status = 'OPEN'), 0) > 0) DESC,
+                balance DESC, "lastMovement" DESC NULLS LAST
+       LIMIT ${limit}`,
+    prisma.$queryRaw<{ total: number; openDebts: number; activeParties: number }[]>`
+      SELECT COALESCE(SUM(balance), 0)::int AS total, COUNT(*)::int AS "openDebts",
+             COUNT(DISTINCT COALESCE("clientId", "supplierId"))::int AS "activeParties"
+        FROM "Debt"
+       WHERE "businessId" = ${businessId} AND kind = ${kind}::"DebtKind" AND status = 'OPEN'`,
+  ]);
+  const list: DebtRow[] = rows.map((r) => ({ ...r, lastMovement: r.lastMovement ? new Date(r.lastMovement).toISOString() : null }));
+  return { rows: list, ...totals[0] };
 }
 
 export async function getPartyDebts(businessId: string, kind: DebtKind, partyId: string) {
@@ -273,26 +317,34 @@ export async function getContactDetail(businessId: string, kind: "client" | "sup
 // ───────────── Home ─────────────
 export async function getHome(businessId: string, today: string) {
   const from = addDays(today, -6);
-  const [week, receivable, payable, products, monthAgg] = await Promise.all([
-    txInRange(businessId, from, today),
+  const [daily, recent, receivable, payable, lowIds, productCount, monthAgg] = await Promise.all([
+    // Daily PAID sums for the last 7 business days (America/Bogota), in SQL.
+    prisma.$queryRaw<{ day: string; type: TransactionType; total: number }[]>`
+      SELECT to_char(("occurredAt" AT TIME ZONE 'UTC') AT TIME ZONE 'America/Bogota', 'YYYY-MM-DD') AS day,
+             type, SUM(amount)::int AS total
+        FROM "Transaction"
+       WHERE "businessId" = ${businessId} AND status = 'PAID'
+         AND "occurredAt" >= ${dayStart(from)} AND "occurredAt" < ${dayEnd(today)}
+       GROUP BY 1, 2`,
+    txInRange(businessId, from, today, {}, 6),
     prisma.debt.aggregate({ where: { businessId, kind: "RECEIVABLE", status: "OPEN" }, _sum: { balance: true }, _count: true }),
     prisma.debt.aggregate({ where: { businessId, kind: "PAYABLE", status: "OPEN" }, _sum: { balance: true }, _count: true }),
-    prisma.product.findMany({ where: { businessId }, select: productSelect }),
+    prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "Product"
+       WHERE "businessId" = ${businessId} AND "trackStock" AND "stockQty" <= "lowStockThreshold"
+       ORDER BY ("stockQty" - "lowStockThreshold") ASC, name ASC
+       LIMIT 8`,
+    prisma.product.count({ where: { businessId } }),
     prisma.transaction.groupBy({
       by: ["type"],
       where: { businessId, status: "PAID", occurredAt: { gte: dayStart(`${today.slice(0, 7)}-01`), lt: dayEnd(today) } },
       _sum: { amount: true },
     }),
   ]);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((key) => {
-    const ofDay = week.filter((t) => keyOf(new Date(t.occurredAt)) === key && countsInBalance(t));
-    return {
-      key,
-      income: ofDay.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0),
-      expense: ofDay.filter((t) => t.type === "EXPENSE").reduce((s, t) => s + t.amount, 0),
-    };
-  });
-  const prods = products.map(toProduct);
+  const sum = (key: string, type: TransactionType) => daily.find((d) => d.day === key && d.type === type)?.total ?? 0;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((key) => ({ key, income: sum(key, "INCOME"), expense: sum(key, "EXPENSE") }));
+  const low = lowIds.length ? await prisma.product.findMany({ where: { id: { in: lowIds.map((r) => r.id) } }, select: productSelect }) : [];
+  const order = new Map(lowIds.map((r, i) => [r.id, i]));
   return {
     days,
     today: days[6],
@@ -300,11 +352,11 @@ export async function getHome(businessId: string, today: string) {
       income: monthAgg.find((m) => m.type === "INCOME")?._sum.amount ?? 0,
       expense: monthAgg.find((m) => m.type === "EXPENSE")?._sum.amount ?? 0,
     },
-    recent: week.slice(0, 6),
+    recent,
     receivable: { total: receivable._sum.balance ?? 0, count: receivable._count },
     payable: { total: payable._sum.balance ?? 0, count: payable._count },
-    lowStock: prods.filter(isLow).slice(0, 8),
-    productCount: prods.length,
+    lowStock: low.map(toProduct).sort((a, b) => order.get(a.id)! - order.get(b.id)!),
+    productCount,
   };
 }
 

@@ -22,7 +22,19 @@ Demo accounts (password `demo1234`):
 
 You can also create a new account at `/registro`. Signing up creates your first business.
 
-Other scripts: `npm run build`, `npm run typecheck`, `npm run db:studio`, `npm run db:down`, and `npm run db:reset` (**drops all data**, then re-seeds).
+Other scripts:
+
+| Script | What it does |
+| --- | --- |
+| `npm test` | Unit tests plus ledger integration tests against Postgres. They use a separate `business_management_test` database, created automatically. |
+| `npm run test:unit` | Unit tests only (no database needed). |
+| `npm run lint` / `npm run typecheck` | ESLint (zero warnings allowed) / TypeScript. |
+| `npm run check` | Type check, lint and tests, all in one command. |
+| `npm run build` | Production build. |
+| `npm run db:studio` / `npm run db:down` | Prisma Studio / stop Postgres. |
+| `npm run db:reset` | **Drops all data**, then re-seeds. |
+
+CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests (with a Postgres service), build and a seed smoke test on every push and pull request.
 
 ## Features
 
@@ -41,14 +53,15 @@ Other scripts: `npm run build`, `npm run typecheck`, `npm run db:studio`, `npm r
 
 - **Next.js 16 App Router** + React 19 + TypeScript + Tailwind CSS 4, with the Geist font (bundled locally).
 - **PostgreSQL 16** (docker-compose) + **Prisma 6**. The schema is in `prisma/schema.prisma`.
-- `src/server/ledger.ts`: every write is a Prisma transaction. Stock and debt decrements are guarded, abonos run with Serializable isolation, and each business gets its own sequential transaction numbers.
-- `src/server/queries.ts`: read models for the pages. `src/app/api/*` holds the JSON endpoints, validated with Zod (`src/lib/validators.ts`).
+- `src/server/ledger.ts`: every write is a Prisma transaction. Stock and debt decrements are guarded, abonos run with Serializable isolation, and each business gets its own sequential transaction numbers. When Postgres aborts a transaction because of a concurrent write, it is retried automatically (`runTx`). Purchases that restock inventory split their total across the products and update each product's cost as a weighted average.
+- `src/server/queries.ts`: read models for the pages. Totals and the Deudas and Inicio summaries are aggregated in SQL. Balance lists are paged. Client and supplier pickers search the server (`GET /api/clients?q=`), and only the sale, quote and expense pages load the product catalog. Name and description search uses `pg_trgm` GIN indexes. `src/app/api/*` holds the JSON endpoints, validated with Zod (`src/lib/validators.ts`).
 - Money is stored as integer COP. Quantities are `Decimal(14,3)`. Dates use the America/Bogota time zone.
 
 ### Users, tenancy and security
 
 - `User` → `Membership` (role `OWNER` / `ADMIN` / `EMPLOYEE`) → `Business`. **Every record** (clients, suppliers, products, transactions, debts, quotes, categories, images) belongs to a business, and every query is scoped to the user's active business.
-- Passwords are hashed with scrypt (`node:crypto`). Sessions use a random token in an httpOnly, SameSite=Lax cookie, and only its SHA-256 is stored. Login is rate-limited. JSON-only mutation endpoints (CSRF defense).
+- Passwords are hashed with scrypt (`node:crypto`). Sessions use a random token in an httpOnly, SameSite=Lax cookie, and only its SHA-256 is stored. Changing your password signs out your other devices, and expired sessions are cleaned up. Mutation endpoints accept JSON only (CSRF defense).
+- Login is rate-limited per client and per account. `X-Forwarded-For` is trusted only when `TRUST_PROXY=1`. The limiter lives in memory, so if you run several instances you'll need a shared store such as Redis.
 - Permissions:
   - Employees can record sales, expenses and abonos.
   - Admins can also manage the catalog, the business and deletions.

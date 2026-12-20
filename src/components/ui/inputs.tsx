@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { groupThousands, parseCOP } from "@/lib/format";
 import { cn, inputClass } from "./core";
 
@@ -36,7 +36,12 @@ const show = (n: number) => String(Math.round(n * 1000) / 1000).replace(".", ","
 /** (−) qty (+) control. Typing is allowed; decimals only when the unit supports it. */
 export function Stepper({ value, onChange, min = 0, max, decimals, size = "md", label = "Cantidad" }: { value: number; onChange: (n: number) => void; min?: number; max?: number; decimals?: boolean; size?: "sm" | "md"; label?: string }) {
   const [draft, setDraft] = useState(show(value));
-  useEffect(() => setDraft(show(value)), [value]);
+  // Re-sync the text when the value changes from outside (derived state, no effect).
+  const [synced, setSynced] = useState(value);
+  if (synced !== value) {
+    setSynced(value);
+    setDraft(show(value));
+  }
   const clamp = (n: number) => Math.max(min, max !== undefined ? Math.min(max, n) : n);
   const commit = (s: string) => {
     const n = parseQty(s, !!decimals);

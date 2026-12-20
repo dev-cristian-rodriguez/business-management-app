@@ -58,6 +58,7 @@ export function addDays(key: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return toKey(d);
 }
+/** First day of the month `n` months away from `key` (used for month anchors). */
 export function addMonths(key: string, n: number): string {
   const d = utc(key);
   return toKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));

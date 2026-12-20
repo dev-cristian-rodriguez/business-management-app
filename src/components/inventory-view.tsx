@@ -43,7 +43,10 @@ export function InventoryView({ products, lowOnly, sort, q, canEdit }: { product
 
   const push = (patch: Record<string, string | null>) => {
     const p = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) (v ? p.set(k, v) : p.delete(k));
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) p.set(k, v);
+      else p.delete(k);
+    }
     router.replace(`${pathname}${p.size ? `?${p}` : ""}`, { scroll: false });
   };
   useEffect(() => {

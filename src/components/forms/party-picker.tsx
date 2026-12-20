@@ -1,50 +1,74 @@
 "use client";
 
 import { Check, ChevronDown, Plus, Search, UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { send } from "@/lib/client-api";
+import { useEffect, useState } from "react";
+import { get, send } from "@/lib/client-api";
 import { Avatar, Button, cn, Field, inputClass } from "../ui/core";
 import { Sheet } from "../ui/sheet";
 
 type Party = { id: string; name: string; phone?: string | null };
 
-/** Searchable client/supplier picker with inline creation. */
-export function PartyPicker({ kind, parties, value, onChange, placeholder }: { kind: "client" | "supplier"; parties: Party[]; value: string; onChange: (id: string) => void; placeholder?: string }) {
-  const router = useRouter();
+/**
+ * Client/supplier picker with server-side search (bounded results, so it scales to thousands
+ * of contacts) and inline creation. `initial` pre-selects a party without loading the list.
+ */
+export function PartyPicker({ kind, initial, value, onChange, placeholder }: { kind: "client" | "supplier"; initial?: Party | null; value: string; onChange: (id: string) => void; placeholder?: string }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [extra, setExtra] = useState<Party[]>([]);
+  const [results, setResults] = useState<Party[] | null>(null);
+  const [selected, setSelected] = useState<Party | null>(initial && initial.id === value ? initial : null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const noun = kind === "client" ? "cliente" : "proveedor";
-  const all = useMemo(() => [...parties, ...extra.filter((e) => !parties.some((p) => p.id === e.id))], [parties, extra]);
-  const selected = all.find((p) => p.id === value);
-  const filtered = all.filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.phone?.includes(q));
+  const endpoint = kind === "client" ? "/api/clients" : "/api/suppliers";
+  const shown = selected && selected.id === value ? selected : null;
+  const filtered = results ?? [];
+
+  useEffect(() => {
+    if (!open || creating) return;
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      const { data, error } = await get<Party[]>(`${endpoint}?q=${encodeURIComponent(q.trim())}`, ctl.signal);
+      if (ctl.signal.aborted) return;
+      if (error) setError(error);
+      else if (data) {
+        setResults(data);
+        setError(null);
+      }
+    }, q ? 200 : 0);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [open, creating, q, endpoint]);
+
+  function pick(p: Party | null) {
+    setSelected(p);
+    onChange(p?.id ?? "");
+    setOpen(false);
+  }
 
   async function create() {
     setBusy(true);
     setError(null);
-    const { data, error } = await send<Party>("POST", kind === "client" ? "/api/clients" : "/api/suppliers", { name, phone: phone || null });
+    const { data, error } = await send<Party>("POST", endpoint, { name, phone: phone || null });
     setBusy(false);
     if (error || !data) return setError(error ?? "Error");
-    setExtra((x) => [...x, data]);
-    onChange(data.id);
+    pick(data);
     setCreating(false);
-    setOpen(false);
     setName("");
     setPhone("");
-    router.refresh();
+    setResults(null);
   }
 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cn(inputClass, "flex items-center gap-3 text-left")}>
-        {selected ? <Avatar name={selected.name} size="sm" className="-ml-1" /> : <UserRound size={18} className="text-subtle" />}
-        <span className={cn("flex-1 truncate", !selected && "text-subtle")}>{selected?.name ?? placeholder ?? `Selecciona un ${noun}`}</span>
+        {shown ? <Avatar name={shown.name} size="sm" className="-ml-1" /> : <UserRound size={18} className="text-subtle" />}
+        <span className={cn("flex-1 truncate", !shown && "text-subtle")}>{shown?.name ?? placeholder ?? `Selecciona un ${noun}`}</span>
         <ChevronDown size={20} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={creating ? `Nuevo ${noun}` : kind === "client" ? "Selecciona un cliente" : "Escoge tu proveedor"}>
@@ -81,14 +105,14 @@ export function PartyPicker({ kind, parties, value, onChange, placeholder }: { k
             <ul className="mt-2 max-h-[45dvh] overflow-y-auto">
               {value ? (
                 <li>
-                  <button type="button" onClick={() => (onChange(""), setOpen(false))} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-muted hover:bg-surface">
+                  <button type="button" onClick={() => pick(null)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-muted hover:bg-surface">
                     Sin {noun}
                   </button>
                 </li>
               ) : null}
               {filtered.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onClick={() => (onChange(p.id), setOpen(false))} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-surface">
+                  <button type="button" onClick={() => pick(p)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-surface">
                     <Avatar name={p.name} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{p.name}</span>
@@ -98,7 +122,9 @@ export function PartyPicker({ kind, parties, value, onChange, placeholder }: { k
                   </button>
                 </li>
               ))}
-              {filtered.length === 0 ? <li className="p-4 text-center text-sm text-muted">Sin resultados</li> : null}
+              {results === null && !error ? <li className="p-4 text-center text-sm text-muted">Cargando...</li> : null}
+              {results !== null && filtered.length === 0 ? <li className="p-4 text-center text-sm text-muted">{q ? "Sin resultados" : `Aún no tienes ${noun}s`}</li> : null}
+              {error && !creating ? <li className="p-4 text-center text-sm text-expense">{error}</li> : null}
             </ul>
           </div>
         )}

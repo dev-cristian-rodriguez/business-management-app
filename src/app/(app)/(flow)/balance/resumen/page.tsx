@@ -5,7 +5,7 @@ import { PAYMENT_METHOD_LABEL, UNIT_LABEL } from "@/lib/catalog";
 import { formatCOP, formatDate, formatQty } from "@/lib/format";
 import { periodTitle, resolvePeriod } from "@/lib/period";
 import { requirePage } from "@/server/auth";
-import { getBalance, getBalanceReport } from "@/server/queries";
+import { getBalanceReport, getBalanceTotals } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Resumen del balance" };
 
@@ -21,7 +21,7 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
   const sp = await searchParams;
   const { business } = await requirePage();
   const { period, from, to } = resolvePeriod(sp);
-  const [b, r] = await Promise.all([getBalance(business.id, from, to), getBalanceReport(business.id, from, to)]);
+  const [b, r] = await Promise.all([getBalanceTotals(business.id, from, to), getBalanceReport(business.id, from, to)]);
   const back = `/balance?${new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : []))).toString()}`;
   const maxM = Math.max(0, ...r.byMethod.map((m) => m.amount));
   const maxC = Math.max(0, ...r.byCategory.map((m) => m.amount));

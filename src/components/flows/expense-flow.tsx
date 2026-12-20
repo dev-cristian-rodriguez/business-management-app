@@ -8,6 +8,7 @@ import { UNIT_LABEL } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { formatCOP, formatDayMonthLong } from "@/lib/format";
 import { MethodGrid } from "../forms/method-grid";
+import type { ExpenseLookups, PartyBrief } from "@/server/queries";
 import { PartyPicker } from "../forms/party-picker";
 import { useApp } from "../shell/app-provider";
 import { Button, cn, ErrorText, Field, FlowHeader, InfoBanner, inputClass, StickyFooter } from "../ui/core";
@@ -15,23 +16,23 @@ import { CategoryIcon } from "../ui/icons";
 import { MoneyInput, PillToggle, Stepper } from "../ui/inputs";
 import { Sheet } from "../ui/sheet";
 
-export function ExpenseFlow({ initialSupplierId, initialDebt, defaultDate }: { initialSupplierId?: string; initialDebt?: boolean; defaultDate?: string }) {
+export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate }: { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string }) {
   const router = useRouter();
-  const { lookups, today, toast } = useApp();
+  const { today, toast } = useApp();
   const [status, setStatus] = useState<"PAID" | "CREDIT">(initialDebt ? "CREDIT" : "PAID");
   const [date, setDate] = useState(defaultDate ?? today);
   const [categoryId, setCategoryId] = useState("");
   const [catOpen, setCatOpen] = useState(false);
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
-  const [supplierId, setSupplierId] = useState(initialSupplierId ?? "");
+  const [supplierId, setSupplierId] = useState(initialSupplier?.id ?? "");
   const [description, setDescription] = useState("");
   const [restock, setRestock] = useState<{ productId: string; quantity: number }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const category = lookups.categories.find((c) => c.id === categoryId);
-  const stockable = lookups.products.filter((p) => p.trackStock);
+  const stockable = lookups.products;
   const estimated = restock.reduce((s, r) => s + Math.round((lookups.products.find((p) => p.id === r.productId)?.costPrice ?? 0) * r.quantity), 0);
   const valid = !!categoryId && !!amount && (status === "PAID" || !!supplierId);
 
@@ -110,7 +111,7 @@ export function ExpenseFlow({ initialSupplierId, initialDebt, defaultDate }: { i
         ) : null}
 
         <Field label="Proveedor" required={status === "CREDIT"}>
-          <PartyPicker kind="supplier" parties={lookups.suppliers} value={supplierId} onChange={setSupplierId} placeholder="Escoge tu proveedor" />
+          <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder="Escoge tu proveedor" />
         </Field>
 
         <Field label="Concepto">
@@ -122,7 +123,7 @@ export function ExpenseFlow({ initialSupplierId, initialDebt, defaultDate }: { i
             <p className="flex items-center gap-2 text-[15px] font-semibold">
               <PackagePlus size={19} /> Sumar unidades a tu inventario
             </p>
-            <p className="mt-0.5 text-sm text-muted">Opcional. Las unidades se agregan al crear el gasto.</p>
+            <p className="mt-0.5 text-sm text-muted">Opcional. Las unidades se agregan al crear el gasto y el costo de cada producto se actualiza con el valor de esta compra (costo promedio).</p>
             <div className="mt-3 space-y-3">
               {restock.map((r, i) => {
                 const p = lookups.products.find((x) => x.id === r.productId);

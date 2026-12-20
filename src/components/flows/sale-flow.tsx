@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { PAYMENT_METHOD_SHORT, PAYMENT_METHODS, UNIT_LABEL } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { formatCOP, formatDayMonthLong, formatQty } from "@/lib/format";
-import type { ProductDTO } from "@/server/queries";
+import type { PartyBrief, ProductDTO } from "@/server/queries";
 import { PartyPicker } from "../forms/party-picker";
 import { MethodGrid } from "../forms/method-grid";
 import { ProductThumb } from "../product-thumb";
@@ -45,6 +45,8 @@ function Header({ title, onBack, backHref }: { title: string; onBack?: () => voi
 }
 
 export function SaleFlow({
+  products,
+  initialClient,
   mode,
   initialCart = [],
   initialClientId,
@@ -52,6 +54,8 @@ export function SaleFlow({
   quoteId,
   defaultDate,
 }: {
+  products: ProductDTO[];
+  initialClient?: PartyBrief | null;
   mode: Mode;
   initialCart?: CartLine[];
   initialClientId?: string;
@@ -60,8 +64,7 @@ export function SaleFlow({
   defaultDate?: string;
 }) {
   const router = useRouter();
-  const { lookups, today, toast } = useApp();
-  const products = lookups.products;
+  const { today, toast } = useApp();
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
   const [step, setStep] = useState<Step>(mode === "free" ? "checkout" : initialCart.length ? "confirm" : "select");
@@ -382,7 +385,7 @@ export function SaleFlow({
         </Field>
 
         <Field label={status === "CREDIT" && !quote ? "Cliente" : "Cliente"} required={status === "CREDIT" && !quote}>
-          <PartyPicker kind="client" parties={lookups.clients} value={clientId} onChange={setClientId} />
+          <PartyPicker kind="client" initial={initialClient} value={clientId} onChange={setClientId} />
         </Field>
 
         {quote ? (

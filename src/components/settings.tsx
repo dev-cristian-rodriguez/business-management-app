@@ -273,7 +273,7 @@ export function AccountSettings({ user }: { user: { name: string; email: string 
           className="space-y-4"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await b.run("PATCH", "/api/account", { currentPassword: cur, newPassword: next }, "Contraseña actualizada")) {
+            if (await b.run("PATCH", "/api/account", { currentPassword: cur, newPassword: next }, "Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.")) {
               setCur("");
               setNext("");
             }

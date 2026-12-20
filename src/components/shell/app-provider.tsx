@@ -3,13 +3,11 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AppContext } from "@/server/auth";
-import type { Lookups } from "@/server/queries";
 import { SaleChooser } from "./sale-chooser";
 import { cn } from "../ui/core";
 
 type Ctx = {
   session: AppContext;
-  lookups: Lookups;
   today: string;
   toast: (message: string, tone?: "success" | "error") => void;
   openSaleChooser: (opts?: { clientId?: string; debt?: boolean }) => void;
@@ -22,7 +20,7 @@ export function useApp() {
   return v;
 }
 
-export function AppProvider({ session, lookups, today, children }: { session: AppContext; lookups: Lookups; today: string; children: ReactNode }) {
+export function AppProvider({ session, today, children }: { session: AppContext; today: string; children: ReactNode }) {
   const [toastState, setToast] = useState<{ message: string; tone: "success" | "error"; key: number } | null>(null);
   const [chooser, setChooser] = useState<{ clientId?: string; debt?: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -33,7 +31,7 @@ export function AppProvider({ session, lookups, today, children }: { session: Ap
     timer.current = setTimeout(() => setToast(null), 3500);
   }, []);
 
-  const value = useMemo<Ctx>(() => ({ session, lookups, today, toast, openSaleChooser: (o = {}) => setChooser(o) }), [session, lookups, today, toast]);
+  const value = useMemo<Ctx>(() => ({ session, today, toast, openSaleChooser: (o = {}) => setChooser(o) }), [session, today, toast]);
 
   return (
     <C.Provider value={value}>

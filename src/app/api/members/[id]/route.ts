@@ -23,6 +23,10 @@ export const PATCH = route(async (req, { params }: Ctx) => {
 export const DELETE = route(async (_req, { params }: Ctx) => {
   const ctx = await requireApi(can.manageTeam);
   const m = await load((await params).id, ctx.business.id);
-  await prisma.membership.delete({ where: { id: m.id } });
+  await prisma.$transaction([
+    prisma.membership.delete({ where: { id: m.id } }),
+    // Don't leave the removed member pointing at a business they can no longer open.
+    prisma.user.updateMany({ where: { id: m.userId, activeBusinessId: ctx.business.id }, data: { activeBusinessId: null } }),
+  ]);
   return new Response(null, { status: 204 });
 });

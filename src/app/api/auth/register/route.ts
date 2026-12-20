@@ -5,7 +5,7 @@ import { createSession, hashPassword, rateLimit } from "@/server/auth";
 import { createBusiness } from "@/server/ledger";
 
 export const POST = route(async (req) => {
-  await rateLimit("register", 20);
+  await rateLimit("register", { max: 20 });
   const input = registerSchema.parse(await readJson(req));
   if (await prisma.user.findUnique({ where: { email: input.email } })) throw new AppError("Ya existe una cuenta con ese correo", 409);
   const passwordHash = await hashPassword(input.password);

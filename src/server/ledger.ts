@@ -15,9 +15,49 @@ const TX = { maxWait: 5_000, timeout: 20_000 } as const;
 const SERIALIZABLE = { ...TX, isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
 
 const isNotFound = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025";
+/** Serialization failure / deadlock / write conflict: safe to re-run the whole transaction. */
+const isRetryable = (e: unknown) =>
+  e instanceof Prisma.PrismaClientKnownRequestError && (e.code === "P2034" || (e.code === "P2010" && /40001|40P01/.test(String(e.meta?.code ?? e.message))));
+
+/**
+ * Runs an interactive transaction, transparently retrying (with jittered backoff) when
+ * Postgres aborts it because of a concurrent write. Business errors (AppError) never retry.
+ */
+export async function runTx<T>(fn: (tx: Tx) => Promise<T>, opts: typeof TX | typeof SERIALIZABLE = TX, attempts = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await prisma.$transaction(fn, opts);
+    } catch (e) {
+      if (i >= attempts || !isRetryable(e)) throw e;
+      await new Promise((r) => setTimeout(r, 15 * 2 ** i + Math.random() * 40));
+    }
+  }
+}
 const num = (d: Prisma.Decimal | number) => (typeof d === "number" ? d : d.toNumber());
 /** Exact integer money for a decimal quantity: qty (≤3 decimals) × price. */
 const lineTotal = (qty: number, price: number) => Math.round((Math.round(qty * 1000) * price) / 1000);
+
+/**
+ * Splits a purchase total across its restocked lines, proportionally to each line's value at
+ * the current cost (or to quantity when no costs are known). Integer COP; sums exactly to total.
+ */
+export function allocatePurchase(total: number, lines: { quantity: number; costPrice: number }[]) {
+  if (!lines.length) return [];
+  const weights = lines.map((l) => l.quantity * l.costPrice);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const w = sum > 0 ? weights : lines.map((l) => l.quantity);
+  const W = w.reduce((a, b) => a + b, 0);
+  const out = w.map((x) => Math.floor((total * x) / W));
+  out[out.length - 1] += total - out.reduce((a, b) => a + b, 0);
+  return out;
+}
+
+/** Weighted-average unit cost after receiving `qty` units at `unitCost`. */
+export function weightedCost(stock: number, cost: number, qty: number, unitCost: number) {
+  const before = Math.max(0, stock);
+  if (before + qty <= 0) return unitCost;
+  return Math.round((before * cost + qty * unitCost) / (before + qty));
+}
 
 async function nextNumber(tx: Tx, businessId: string, field: "txCounter" | "quoteCounter") {
   const b = await tx.business.update({ where: { id: businessId }, data: { [field]: { increment: 1 } }, select: { txCounter: true, quoteCounter: true } });
@@ -83,7 +123,7 @@ export async function createBusiness(userId: string, data: { name: string; categ
     await t.user.update({ where: { id: userId }, data: { activeBusinessId: business.id } });
     return business;
   };
-  return tx ? run(tx) : prisma.$transaction(run, TX);
+  return tx ? run(tx) : runTx(run);
 }
 
 // ─────────────────────────── Sales ───────────────────────────
@@ -93,7 +133,7 @@ export async function createBusiness(userId: string, data: { name: string; categ
  * (guarded, logged) and a receivable Debt when status = CREDIT. One DB transaction.
  */
 export async function createSale(actor: Actor, input: SaleInput) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const { businessId } = actor;
     const client = await assertClient(tx, businessId, input.clientId);
 
@@ -174,7 +214,7 @@ export async function createSale(actor: Actor, input: SaleInput) {
 // ─────────────────────────── Expenses ───────────────────────────
 
 export async function createExpense(actor: Actor, input: ExpenseInput) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const { businessId } = actor;
     const category = await tx.expenseCategory.findFirst({ where: { id: input.categoryId, businessId } });
     if (!category) throw new AppError("La categoría no existe", 404);
@@ -182,15 +222,24 @@ export async function createExpense(actor: Actor, input: ExpenseInput) {
 
     const items: Prisma.TransactionItemCreateManyTransactionInput[] = [];
     const restockOps: { p: { id: string; name: string }; qty: number }[] = [];
+    const costUpdates: { id: string; costPrice: number }[] = [];
     if (input.restock.length) {
       const products = await tx.product.findMany({ where: { businessId, id: { in: input.restock.map((r) => r.productId) } } });
       const byId = new Map(products.map((p) => [p.id, p]));
-      for (const r of input.restock) {
+      const lines = input.restock.map((r) => {
         const p = byId.get(r.productId);
         if (!p) throw new AppError("Uno de los productos ya no existe", 404);
-        items.push({ productId: p.id, name: p.name, unit: p.unit, quantity: r.quantity, unitPrice: p.costPrice, unitCost: p.costPrice, subtotal: lineTotal(r.quantity, p.costPrice) });
-        if (p.trackStock) restockOps.push({ p, qty: r.quantity });
-      }
+        return { p, qty: r.quantity };
+      });
+      const allocated = allocatePurchase(input.amount, lines.map((l) => ({ quantity: l.qty, costPrice: l.p.costPrice })));
+      lines.forEach(({ p, qty }, i) => {
+        const unitCost = Math.round(allocated[i] / qty);
+        items.push({ productId: p.id, name: p.name, unit: p.unit, quantity: qty, unitPrice: unitCost, unitCost, subtotal: allocated[i] });
+        if (p.trackStock) {
+          restockOps.push({ p, qty });
+          costUpdates.push({ id: p.id, costPrice: weightedCost(num(p.stockQty), p.costPrice, qty, unitCost) });
+        }
+      });
     }
 
     const description = input.description ?? (items.length ? summarize(items.map((i) => ({ name: i.name, quantity: Number(i.quantity) }))) : category.name);
@@ -216,6 +265,7 @@ export async function createExpense(actor: Actor, input: ExpenseInput) {
       },
     });
     for (const op of restockOps) await moveStock(tx, actor, op.p, op.qty, "PURCHASE", transaction.id);
+    for (const c of costUpdates) await tx.product.update({ where: { id: c.id, businessId }, data: { costPrice: c.costPrice } });
 
     if (input.status === "CREDIT") {
       await tx.debt.create({
@@ -234,7 +284,7 @@ export async function createExpense(actor: Actor, input: ExpenseInput) {
  * guarded decrements prevent over-payment under concurrency.
  */
 export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const { businessId } = actor;
     const kind: DebtKind = input.kind;
     const party = kind === "RECEIVABLE" ? await assertClient(tx, businessId, input.partyId) : await assertSupplier(tx, businessId, input.partyId);
@@ -302,7 +352,7 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
 // ─────────────────────────── Edit / delete ───────────────────────────
 
 export async function updateTransaction(actor: Actor, id: string, data: { description?: string; notes?: string | null; date?: string; time?: string | null }) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const t = await tx.transaction.findFirst({ where: { id, businessId: actor.businessId }, include: { debt: true } });
     if (!t) throw new AppError("La transacción no existe", 404);
     const occurredAt = data.date ? resolveOccurredAt(data.date, data.time) : undefined;
@@ -321,7 +371,7 @@ export async function updateTransaction(actor: Actor, id: string, data: { descri
  * credit sale/expense → its debt removed (refused while it still has abonos).
  */
 export async function deleteTransaction(actor: Actor, id: string) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const t = await tx.transaction.findFirst({
       where: { id, businessId: actor.businessId },
       include: { items: { include: { product: { select: { id: true, name: true, trackStock: true } } } }, debt: { include: { payments: true } }, debtPayments: true },
@@ -349,7 +399,7 @@ export async function deleteTransaction(actor: Actor, id: string) {
 // ─────────────────────────── Inventory ───────────────────────────
 
 export async function createProduct(actor: Actor, data: Prisma.ProductUncheckedCreateInput & { stockQty?: number }) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     if (data.imageId) {
       const img = await tx.productImage.findFirst({ where: { id: data.imageId, businessId: actor.businessId } });
       if (!img) throw new AppError("Imagen inválida");
@@ -365,7 +415,7 @@ export async function createProduct(actor: Actor, data: Prisma.ProductUncheckedC
 
 /** "Actualizar unidades": set absolute stock, with optimistic check against what the user saw. */
 export async function adjustStock(actor: Actor, productId: string, input: { quantity: number; expected: number; note: string | null }) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const p = await tx.product.findFirst({ where: { id: productId, businessId: actor.businessId } });
     if (!p) throw new AppError("El producto no existe", 404);
     if (!p.trackStock) throw new AppError("Este producto no maneja inventario");
@@ -383,7 +433,7 @@ export async function adjustStock(actor: Actor, productId: string, input: { quan
 // ─────────────────────────── Quotes ───────────────────────────
 
 export async function createQuote(actor: Actor, input: QuoteInput) {
-  return prisma.$transaction(async (tx) => {
+  return runTx(async (tx) => {
     const { businessId } = actor;
     const client = await assertClient(tx, businessId, input.clientId);
     const products = await tx.product.findMany({ where: { businessId, id: { in: input.items.map((i) => i.productId) } } });
