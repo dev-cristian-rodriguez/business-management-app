@@ -13,9 +13,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-bm_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
-      POSTGRES_DB: ${POSTGRES_DB:-business_management}
+      POSTGRES_USER: ${DB_USER:-bm_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in the env file}
+      POSTGRES_DB: ${DB_DATABASE:-business_management}
       TZ: America/Bogota
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -34,7 +34,7 @@ services:
     image: business-management-migrate:${APP_VERSION:-latest}
     env_file: ${ENV_FILE:-.env.production}
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-bm_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-business_management}?schema=public
+      DATABASE_URL: postgresql://${DB_USER:-bm_admin}:${DB_PASSWORD}@postgres:5432/${DB_DATABASE:-business_management}?schema=public
     depends_on:
       postgres:
         condition: service_healthy
@@ -52,7 +52,7 @@ services:
     restart: unless-stopped
     env_file: ${ENV_FILE:-.env.production}
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-bm_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-business_management}?schema=public
+      DATABASE_URL: postgresql://${DB_USER:-bm_admin}:${DB_PASSWORD}@postgres:5432/${DB_DATABASE:-business_management}?schema=public
       NODE_ENV: production
     ports:
       - "${APP_PORT:-3000}:3000"

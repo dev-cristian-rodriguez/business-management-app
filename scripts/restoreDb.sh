@@ -7,7 +7,7 @@
 # Asks for confirmation (type the database name). Set CONFIRM=<database name> to run unattended,
 # e.g. for a restore drill into a scratch database.
 #
-# Environment: DATABASE_URL, COMPOSE_FILE, COMPOSE_SERVICE, POSTGRES_USER, POSTGRES_DB (same as backupDb.sh).
+# Environment: DATABASE_URL, COMPOSE_FILE, COMPOSE_SERVICE, DB_USER, DB_DATABASE (same as backupDb.sh).
 # Stop the app first (docker compose -f docker-compose.prod.yml stop app) so nobody writes meanwhile.
 set -euo pipefail
 
@@ -19,8 +19,8 @@ fi
 
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 COMPOSE_SERVICE="${COMPOSE_SERVICE:-postgres}"
-PGUSER_IN="${POSTGRES_USER:-bm_admin}"
-PGDB_IN="${POSTGRES_DB:-business_management}"
+PGUSER_IN="${DB_USER:-bm_admin}"
+PGDB_IN="${DB_DATABASE:-business_management}"
 
 if [ -n "${DATABASE_URL:-}" ]; then
   url="${DATABASE_URL%%\?*}"

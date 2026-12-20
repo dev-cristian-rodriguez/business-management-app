@@ -6,7 +6,7 @@ The app ships as one Docker image (Next.js standalone server) plus a one-off `mi
 
 ```bash
 cp .env.example .env.production        # then edit it: see the table below
-# required in .env.production: POSTGRES_PASSWORD, APP_URL
+# required in .env.production: DB_PASSWORD, APP_URL
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 docker compose -f docker-compose.prod.yml ps        # app should become "healthy"
 ```
@@ -47,7 +47,7 @@ app.example.com {
 | --- | --- | --- | --- |
 | `DATABASE_URL` | yes | (none) | Postgres connection string. In `docker-compose.prod.yml` it is built from `POSTGRES_*`. |
 | `DB_PORT` | no (local dev) | `5433` | Host port of the development Postgres in `docker-compose.yml`. Not used by `docker-compose.prod.yml`, where Postgres isn't published. |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | compose | `bm_admin` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
+| `DB_USER` / `DB_PASSWORD` / `DB_DATABASE` | compose | `bm_admin` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
 | `APP_URL` | yes | `http://localhost:3000` | Public base URL, used for links in emails (password reset, email verification). |
 | `APP_PORT` | no | `3000` | Host port that compose publishes. |
 | `AUDIT_RETENTION_DAYS` | no | `730` | Days of activity log to keep. `0` keeps everything. |
@@ -112,9 +112,9 @@ docker compose -f docker-compose.prod.yml start app
 A backup you have never restored is a hope, not a backup. Restore the latest dump into a scratch database and check it:
 
 ```bash
-# bm_admin is the default POSTGRES_USER; use yours if you changed it.
+# bm_admin is the default DB_USER; use yours if you changed it.
 docker compose -f docker-compose.prod.yml exec postgres createdb -U bm_admin bm_restore_drill
-POSTGRES_DB=bm_restore_drill CONFIRM=bm_restore_drill scripts/restoreDb.sh "$(ls -1t /srv/backups/*.dump | head -1)"
+DB_DATABASE=bm_restore_drill CONFIRM=bm_restore_drill scripts/restoreDb.sh "$(ls -1t /srv/backups/*.dump | head -1)"
 docker compose -f docker-compose.prod.yml exec postgres psql -U bm_admin -d bm_restore_drill \
   -c 'select count(*) as transactions, max("createdAt") as latest from "Transaction";'
 docker compose -f docker-compose.prod.yml exec postgres dropdb -U bm_admin bm_restore_drill

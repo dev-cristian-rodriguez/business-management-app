@@ -97,10 +97,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Migrate and seed the demo data
-        run: |
-          npx prisma migrate deploy
-          npm run db:seed
       - name: Build
         run: npm run build
       - name: Install Playwright (Chromium)

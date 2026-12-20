@@ -6,9 +6,9 @@ services:
     environment:
       # Local development credentials (override in .env). Applied when the volume is first created.
       # Never reuse them in production: docker-compose.prod.yml requires a real password.
-      POSTGRES_USER: ${POSTGRES_USER:-root}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
-      POSTGRES_DB: ${POSTGRES_DB:-business_management}
+      POSTGRES_USER: ${DB_USER:-root}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-root}
+      POSTGRES_DB: ${DB_DATABASE:-business_management}
       TZ: America/Bogota
     ports:
       # Host port 5433 (5432 is often taken by a system Postgres). Override with DB_PORT in .env.

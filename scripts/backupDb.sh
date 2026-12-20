@@ -10,7 +10,7 @@
 #   DATABASE_URL     if set, dump this URL with the local pg_dump instead of the compose service
 #   COMPOSE_FILE     compose file of the stack          (default: docker-compose.prod.yml)
 #   COMPOSE_SERVICE  Postgres service name              (default: postgres)
-#   POSTGRES_USER / POSTGRES_DB   credentials inside the compose service (defaults: bm_admin / business_management)
+#   DB_USER / DB_DATABASE         credentials inside the compose service (defaults: bm_admin / business_management)
 #
 # Output: $BACKUP_DIR/<db>-YYYYmmdd-HHMMSS.dump  (restore with scripts/restoreDb.sh)
 set -euo pipefail
@@ -19,8 +19,8 @@ BACKUP_DIR="${BACKUP_DIR:-./backups}"
 BACKUP_KEEP="${BACKUP_KEEP:-14}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 COMPOSE_SERVICE="${COMPOSE_SERVICE:-postgres}"
-PGUSER_IN="${POSTGRES_USER:-bm_admin}"
-PGDB_IN="${POSTGRES_DB:-business_management}"
+PGUSER_IN="${DB_USER:-bm_admin}"
+PGDB_IN="${DB_DATABASE:-business_management}"
 
 if ! [[ "$BACKUP_KEEP" =~ ^[0-9]+$ ]] || [ "$BACKUP_KEEP" -lt 1 ]; then
   echo "BACKUP_KEEP must be a positive integer" >&2
