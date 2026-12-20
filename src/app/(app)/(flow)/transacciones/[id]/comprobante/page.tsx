@@ -1,6 +1,7 @@
 import { MessageCircle, Printer } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PdfButton } from "@/components/pdf-button";
 import { PrintButton } from "@/components/print-button";
 import { buttonClass, FlowHeader } from "@/components/ui/core";
 import { PAYMENT_METHOD_SHORT, UNIT_LABEL } from "@/lib/catalog";
@@ -105,7 +106,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <div className="my-4 border-t border-dashed border-line-strong" />
           <p className="text-center">¡Gracias por tu compra!</p>
         </article>
-        <div className="mx-auto mt-5 grid max-w-sm grid-cols-2 gap-2 print:hidden">
+        <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-2 print:hidden">
+          <PdfButton href={`/api/transactions/${t.id}/pdf`} />
           <PrintButton className={buttonClass("outline", "lg")}>
             <Printer size={18} /> Imprimir
           </PrintButton>

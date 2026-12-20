@@ -7,6 +7,8 @@ export class AppError extends Error {
   constructor(
     message: string,
     public status = 400,
+    /** Stable machine-readable code for clients (e.g. "FEATURE_UNAVAILABLE"). */
+    public code?: string,
   ) {
     super(message);
   }
@@ -31,7 +33,7 @@ export function toErrorResponse(err: unknown) {
     const issue = err.issues[0];
     return NextResponse.json({ error: issue?.message ?? "Datos inválidos", issues: err.issues }, { status: 400 });
   }
-  if (err instanceof AppError) return NextResponse.json({ error: err.message }, { status: err.status });
+  if (err instanceof AppError) return NextResponse.json({ error: err.message, ...(err.code ? { code: err.code } : {}) }, { status: err.status });
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2025") return NextResponse.json({ error: "El registro no existe o cambió. Recarga e intenta de nuevo." }, { status: 409 });
     if (err.code === "P2002") return NextResponse.json({ error: "Ya existe un registro con esos datos" }, { status: 409 });

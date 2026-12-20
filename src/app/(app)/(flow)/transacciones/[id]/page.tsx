@@ -8,7 +8,7 @@ import { Badge, Card, FlowHeader } from "@/components/ui/core";
 import { can, PAYMENT_METHOD_SHORT, UNIT_LABEL } from "@/lib/catalog";
 import { formatCOP, formatLongDateTime, formatQty } from "@/lib/format";
 import { requirePage } from "@/server/auth";
-import { getTransaction } from "@/server/queries";
+import { getExpenseCategories, getTransaction } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Detalle de la transacción" };
 
@@ -181,6 +181,19 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
           canManage={can.deleteTransactions(role)}
           backHref={back}
           abono={null}
+          edit={{
+            type: t.type,
+            status: t.status,
+            amount: t.amount,
+            canEditAmount: t.items.length === 0 && t.origin !== "DEBT_PAYMENT" && t.payments.length <= 1,
+            method: t.payments.length === 1 ? t.payments[0].method : null,
+            canEditMethod: t.status === "PAID" && t.payments.length === 1,
+            party: (t.type === "INCOME" ? t.client : t.supplier) ?? null,
+            canEditParty: t.origin !== "DEBT_PAYMENT" && !(t.debt && t.debt.payments.length),
+            partyRequired: !!t.debt,
+            categoryId: t.categoryId,
+            categories: t.type === "EXPENSE" && t.origin !== "DEBT_PAYMENT" && can.deleteTransactions(role) ? await getExpenseCategories(business.id) : [],
+          }}
         />
       </div>
     </>

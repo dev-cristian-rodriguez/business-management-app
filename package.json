@@ -13,13 +13,15 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:reset": "prisma db push --force-reset && prisma db seed",
+    "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev"
   },
   "prisma": {
     "seed": "tsx --conditions=react-server --tsconfig tsconfig.json prisma/seed.ts"

@@ -1,5 +1,6 @@
 "use client";
 
+import { PdfButton } from "./pdf-button";
 import { MessageCircle, Printer, ShoppingCart, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,7 +28,8 @@ export function QuoteActions({ id, number, open, whatsapp }: { id: string; numbe
           <ShoppingCart size={18} /> Convertir en venta
         </Link>
       ) : null}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <PdfButton href={`/api/quotes/${id}/pdf`} size="md" />
         <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
           <MessageCircle size={17} /> Enviar
         </a>

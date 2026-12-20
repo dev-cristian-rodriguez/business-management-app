@@ -4,7 +4,7 @@ import type { PaymentMethod } from "@prisma/client";
 import { CalendarDays, Check, ChevronDown, PackagePlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { UNIT_LABEL } from "@/lib/catalog";
+import { FREQUENCY_LABEL, UNIT_LABEL } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { formatCOP, formatDayMonthLong } from "@/lib/format";
 import { MethodGrid } from "../forms/method-grid";
@@ -13,7 +13,7 @@ import { PartyPicker } from "../forms/party-picker";
 import { useApp } from "../shell/app-provider";
 import { Button, cn, ErrorText, Field, FlowHeader, InfoBanner, inputClass, StickyFooter } from "../ui/core";
 import { CategoryIcon } from "../ui/icons";
-import { MoneyInput, PillToggle, Stepper } from "../ui/inputs";
+import { Chips, MoneyInput, PillToggle, Stepper } from "../ui/inputs";
 import { Sheet } from "../ui/sheet";
 
 export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate }: { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string }) {
@@ -28,6 +28,7 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
   const [supplierId, setSupplierId] = useState(initialSupplier?.id ?? "");
   const [description, setDescription] = useState("");
   const [restock, setRestock] = useState<{ productId: string; quantity: number }[]>([]);
+  const [repeat, setRepeat] = useState<"NONE" | "WEEKLY" | "BIWEEKLY" | "MONTHLY">("NONE");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -51,10 +52,11 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
       supplierId: supplierId || null,
       description: description || null,
       restock: category?.isPurchase ? restock.filter((r) => r.productId && r.quantity > 0) : [],
+      repeat: repeat === "NONE" ? null : repeat,
     });
     setBusy(false);
     if (error || !data) return setError(error ?? "Error");
-    toast(`Gasto #${data.number} por ${formatCOP(amount)} creado`);
+    toast(`Gasto #${data.number} por ${formatCOP(amount)} creado${repeat !== "NONE" ? " · se repetirá" : ""}`);
     router.push(status === "CREDIT" ? `/deudas/pagar/${supplierId}` : `/balance?periodo=dia&fecha=${date}&tab=egresos`);
     router.refresh();
   }
@@ -116,6 +118,19 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
 
         <Field label="Concepto">
           <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Dale un nombre a este gasto" />
+        </Field>
+
+        <Field label="Repetir este gasto" hint={repeat === "NONE" ? undefined : "Te lo recordaremos en Inicio en la próxima fecha para que lo confirmes."}>
+          <Chips
+            value={repeat}
+            onChange={setRepeat}
+            options={[
+              { value: "NONE", label: "No repetir" },
+              { value: "WEEKLY", label: FREQUENCY_LABEL.WEEKLY },
+              { value: "BIWEEKLY", label: FREQUENCY_LABEL.BIWEEKLY },
+              { value: "MONTHLY", label: FREQUENCY_LABEL.MONTHLY },
+            ]}
+          />
         </Field>
 
         {category?.isPurchase && stockable.length > 0 ? (

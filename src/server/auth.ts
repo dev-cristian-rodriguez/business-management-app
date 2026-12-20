@@ -61,7 +61,7 @@ const getSessionUser = cache(async () => {
   if (!token) return null;
   const session = await prisma.session.findUnique({
     where: { id: sha256(token) },
-    include: { user: { select: { id: true, name: true, email: true, activeBusinessId: true } } },
+    include: { user: { select: { id: true, name: true, email: true, activeBusinessId: true, mustChangePassword: true, locale: true } } },
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;
@@ -101,6 +101,7 @@ export async function getUserOnly() {
 export async function requirePage(): Promise<AppContext> {
   const ctx = await getContext();
   if (ctx === null) redirect("/login");
+  if ((await getSessionUser())?.mustChangePassword) redirect("/cambiar-contrasena");
   if (ctx === "no-business") redirect("/crear-negocio");
   return ctx;
 }
@@ -109,6 +110,7 @@ export async function requirePage(): Promise<AppContext> {
 export async function requireApi(check?: (role: Role) => boolean): Promise<AppContext> {
   const ctx = await getContext();
   if (ctx === null) throw new AppError("Inicia sesión para continuar", 401);
+  if ((await getSessionUser())?.mustChangePassword) throw new AppError("Debes cambiar tu contraseña antes de continuar", 403, "PASSWORD_CHANGE_REQUIRED");
   if (ctx === "no-business") throw new AppError("Crea o únete a un negocio primero", 403);
   if (check && !check(ctx.role)) throw new AppError("Tu rol no tiene permiso para esta acción", 403);
   return ctx;

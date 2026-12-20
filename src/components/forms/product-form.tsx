@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { UNIT_LABEL, UNITS } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
+import { FEATURES } from "@/lib/features";
+import { ComingSoon } from "../ui/coming-soon";
 import { formatCOP } from "@/lib/format";
 import type { ProductDTO } from "@/server/queries";
 import { useApp } from "../shell/app-provider";
@@ -55,7 +57,7 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
       const blob = await resize(f);
       const fd = new FormData();
       fd.append("file", new File([blob], "producto.webp", { type: "image/webp" }));
-      const res = await fetch("/api/images", { method: "POST", body: fd });
+      const res = await fetch("/api/files", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Error al subir la imagen");
       setImageId(json.id);
@@ -104,11 +106,32 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
 
   return (
     <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:px-0">
+      {!FEATURES.fileUploads ? (
+        <Card className="flex items-center gap-4 p-4">
+          <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-subtle">
+            {imageId ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <ImagePlus size={28} />
+            )}
+          </span>
+          <div className="flex-1">
+            <p className="flex flex-wrap items-center gap-2 font-semibold">
+              Foto del producto <ComingSoon />
+            </p>
+            <p className="text-sm text-muted">Podrás agregar fotos cuando se active el almacenamiento de archivos.</p>
+            <Button size="sm" variant="soft" className="mt-2 cursor-not-allowed opacity-50" disabled title="Próximamente">
+              <Camera size={16} /> Subir foto
+            </Button>
+          </div>
+        </Card>
+      ) : (
       <Card className="flex items-center gap-4 p-4">
         <button type="button" onClick={() => file.current?.click()} className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line-strong bg-surface text-muted transition hover:border-ink/40">
           {imageId ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/images/${imageId}`} alt="" className="h-full w-full object-cover" />
+            <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
           ) : (
             <ImagePlus size={28} />
           )}
@@ -130,6 +153,7 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
         </div>
         <input ref={file} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
       </Card>
+      )}
 
       <Field label="Nombre del producto" required>
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Ej: Carne molida, Cubeta de huevos, Corte de cabello" />

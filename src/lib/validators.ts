@@ -134,6 +134,8 @@ export const expenseSchema = z
     description: text(200),
     notes: text(500),
     restock: z.array(z.object({ productId: id, quantity: qty })).max(100).default([]),
+    /** Also save it as a recurring expense (next occurrence computed from `date`). */
+    repeat: z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]).nullable().optional(),
   })
   .superRefine((v, ctx) => {
     if (v.status === "CREDIT" && !v.supplierId) ctx.addIssue({ code: "custom", message: "Para registrar una deuda selecciona el proveedor", path: ["supplierId"] });
@@ -155,12 +157,20 @@ export const debtPaymentSchema = z.object({
 });
 export type DebtPaymentInput = z.infer<typeof debtPaymentSchema>;
 
+/** undefined = leave unchanged, null = clear. */
+const partyRef = z.string().trim().max(64).nullable().optional();
 export const transactionUpdateSchema = z.object({
   description: z.string().trim().min(1).max(200).optional(),
   notes: text(500),
   date: dateKey.optional(),
   time,
+  amount: cop.optional(),
+  method: method.optional(),
+  clientId: partyRef,
+  supplierId: partyRef,
+  categoryId: id.optional(),
 });
+export type TransactionUpdateInput = z.input<typeof transactionUpdateSchema>;
 
 export const quoteSchema = z.object({
   clientId: optId,
@@ -170,3 +180,25 @@ export const quoteSchema = z.object({
   validUntil: dateKey.optional().nullable(),
 });
 export type QuoteInput = z.infer<typeof quoteSchema>;
+
+// ── Recurring expenses / cash closing ──────────────────
+export const frequency = z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]);
+export const recurringSchema = z.object({
+  description: z.string().trim().min(1, "Describe el gasto").max(200),
+  amount: cop,
+  method: method.default("CASH"),
+  categoryId: id,
+  supplierId: optId,
+  frequency: frequency.default("MONTHLY"),
+  nextDate: dateKey,
+});
+export const recurringUpdateSchema = recurringSchema.partial().extend({ active: z.boolean().optional() });
+export type RecurringInput = z.infer<typeof recurringSchema>;
+
+export const cashClosingSchema = z.object({
+  date: dateKey,
+  openingCash: cop0.default(0),
+  countedCash: cop0,
+  note: text(300),
+});
+export type CashClosingInput = z.infer<typeof cashClosingSchema>;

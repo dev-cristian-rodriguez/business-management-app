@@ -109,3 +109,13 @@ export function periodAnchors(period: Exclude<Period, "rango">, today: string): 
 export function one(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
+
+/** Next occurrence of a recurring item. Monthly keeps the day of month, clamped to short months (31 → 30/28). */
+export function nextOccurrence(key: string, frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY", anchorDay?: number): string {
+  if (frequency === "WEEKLY") return addDays(key, 7);
+  if (frequency === "BIWEEKLY") return addDays(key, 14);
+  const [y, m, d] = key.split("-").map(Number);
+  const day = anchorDay ?? d;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); // days in the next month
+  return toKey(new Date(Date.UTC(y, m, Math.min(day, last))));
+}

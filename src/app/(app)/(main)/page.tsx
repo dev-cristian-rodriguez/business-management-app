@@ -10,7 +10,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { todayKey } from "@/lib/dates";
 import { formatCOP, formatDayMonthLong, formatQty, formatWeekday, plural } from "@/lib/format";
 import { requirePage } from "@/server/auth";
-import { getHome } from "@/server/queries";
+import { DueRecurring } from "@/components/due-recurring";
+import { can } from "@/lib/catalog";
+import { getDueRecurring, getHome } from "@/server/queries";
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Bogota", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
@@ -18,9 +20,9 @@ function greeting() {
 }
 
 export default async function HomePage() {
-  const { business, user } = await requirePage();
+  const { business, user, role } = await requirePage();
   const today = todayKey();
-  const h = await getHome(business.id, today);
+  const [h, due] = await Promise.all([getHome(business.id, today), getDueRecurring(business.id, today)]);
   const max = Math.max(1, ...h.days.flatMap((d) => [d.income, d.expense]));
   const todayBalance = h.today.income - h.today.expense;
   const monthBalance = h.month.income - h.month.expense;
@@ -120,6 +122,8 @@ export default async function HomePage() {
             </Card>
           </Link>
         </div>
+
+        <DueRecurring items={due} canSkip={can.manageCatalog(role)} />
 
         {h.lowStock.length ? (
           <>

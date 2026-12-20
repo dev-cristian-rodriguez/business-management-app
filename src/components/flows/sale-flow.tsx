@@ -4,7 +4,7 @@ import type { PaymentMethod } from "@prisma/client";
 import { AlertCircle, ArrowLeft, ChevronDown, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PAYMENT_METHOD_SHORT, PAYMENT_METHODS, UNIT_LABEL } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { formatCOP, formatDayMonthLong, formatQty } from "@/lib/format";
@@ -69,6 +69,14 @@ export function SaleFlow({
 
   const [step, setStep] = useState<Step>(mode === "free" ? "checkout" : initialCart.length ? "confirm" : "select");
   const [cart, setCart] = useState<Record<string, CartLine>>(() => Object.fromEntries(initialCart.map((l) => [l.productId, l])));
+  // Warn before closing/reloading the tab with an unsaved cart.
+  const hasCart = Object.keys(cart).length > 0;
+  useEffect(() => {
+    if (!hasCart) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasCart]);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "low">("all");
 

@@ -1,7 +1,8 @@
 "use client";
 
 import type { Role } from "@prisma/client";
-import { Archive, ArchiveRestore, Building2, Check, Plus, Trash2, UserPlus } from "lucide-react";
+import { Archive, ArchiveRestore, Building2, Check, ImageIcon, Plus, Trash2, UserPlus } from "lucide-react";
+import { ComingSoon } from "./ui/coming-soon";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BUSINESS_CATEGORIES, CATEGORY_ICONS, ROLE_LABEL } from "@/lib/catalog";
@@ -12,7 +13,7 @@ import { CategoryIcon } from "./ui/icons";
 import { Toggle } from "./ui/inputs";
 import { Sheet } from "./ui/sheet";
 
-function useSubmit() {
+export function useSubmit() {
   const router = useRouter();
   const { toast } = useApp();
   const [busy, setBusy] = useState(false);
@@ -46,6 +47,17 @@ export function BusinessSettings({ business, canEdit }: { business: { name: stri
         }}
         className="space-y-4"
       >
+        <div className="flex items-center gap-4 rounded-2xl border border-dashed border-line-strong p-4">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-subtle">
+            <ImageIcon size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2 font-semibold">
+              Logo del negocio <ComingSoon />
+            </p>
+            <p className="text-sm text-muted">Aparecerá en comprobantes y cotizaciones cuando se active el almacenamiento de archivos.</p>
+          </div>
+        </div>
         <fieldset disabled={!canEdit} className="space-y-4">
           <Field label="Nombre del negocio" required>
             <input className={inputClass} value={f.name} onChange={set("name")} maxLength={120} required />
@@ -142,7 +154,7 @@ export function TeamSettings({ members, meId, canManage }: { members: Member[]; 
           <Field label="Nombre" hint="Solo si es una cuenta nueva.">
             <input className={inputClass} value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value }))} />
           </Field>
-          <Field label="Contraseña inicial" hint="Solo si es una cuenta nueva. Mínimo 8 caracteres; compártela de forma segura.">
+          <Field label="Contraseña inicial" hint="Solo si es una cuenta nueva. Mínimo 8 caracteres. La persona deberá cambiarla al iniciar sesión por primera vez.">
             <input className={inputClass} type="text" autoComplete="off" value={f.password} onChange={(e) => setF((s) => ({ ...s, password: e.target.value }))} />
           </Field>
           <Field label="Rol">

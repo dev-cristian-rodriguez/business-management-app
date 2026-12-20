@@ -11,7 +11,7 @@ export const POST = route(async (req) => {
   let user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user) {
     if (!input.name || !input.password) throw new AppError("Para un correo nuevo indica nombre y contraseña inicial");
-    user = await prisma.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password), activeBusinessId: ctx.business.id } });
+    user = await prisma.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password), mustChangePassword: true, activeBusinessId: ctx.business.id } });
   }
   const exists = await prisma.membership.findUnique({ where: { userId_businessId: { userId: user.id, businessId: ctx.business.id } } });
   if (exists) throw new AppError("Esa persona ya hace parte del equipo", 409);

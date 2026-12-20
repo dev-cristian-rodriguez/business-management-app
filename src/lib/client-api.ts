@@ -12,6 +12,10 @@ export async function send<T = unknown>(method: "POST" | "PATCH" | "DELETE", url
       window.location.href = "/login";
       return { error: "Tu sesión expiró" };
     }
+    if (res.status === 403 && json?.code === "PASSWORD_CHANGE_REQUIRED") {
+      window.location.href = "/cambiar-contrasena";
+      return { error: json.error };
+    }
     if (!res.ok) return { error: (json && typeof json.error === "string" && json.error) || `Error ${res.status}` };
     return { data: json as T };
   } catch {
@@ -27,6 +31,10 @@ export async function get<T = unknown>(url: string, signal?: AbortSignal): Promi
     if (res.status === 401) {
       window.location.href = "/login";
       return { error: "Tu sesión expiró" };
+    }
+    if (res.status === 403 && json?.code === "PASSWORD_CHANGE_REQUIRED") {
+      window.location.href = "/cambiar-contrasena";
+      return { error: json.error };
     }
     if (!res.ok) return { error: (json && typeof json.error === "string" && json.error) || `Error ${res.status}` };
     return { data: json as T };

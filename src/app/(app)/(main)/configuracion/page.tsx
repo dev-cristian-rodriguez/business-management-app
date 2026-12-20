@@ -5,7 +5,8 @@ import { MainHeader } from "@/components/shell/main-header";
 import { cn } from "@/components/ui/core";
 import { can } from "@/lib/catalog";
 import { requirePage } from "@/server/auth";
-import { getSettings } from "@/server/queries";
+import { RecurringSettings } from "@/components/recurring-settings";
+import { getRecurring, getSettings } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -13,6 +14,7 @@ const TABS = [
   { id: "negocio", label: "Negocio" },
   { id: "equipo", label: "Equipo" },
   { id: "categorias", label: "Categorías de gasto" },
+  { id: "recurrentes", label: "Gastos recurrentes" },
   { id: "cuenta", label: "Mi cuenta" },
   { id: "negocios", label: "Mis negocios" },
 ] as const;
@@ -21,7 +23,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const { tab: raw } = await searchParams;
   const tab = TABS.find((t) => t.id === raw)?.id ?? "negocio";
   const { business, user, role } = await requirePage();
-  const s = await getSettings(business.id);
+  const [s, recurring] = await Promise.all([getSettings(business.id), tab === "recurrentes" ? getRecurring(business.id) : Promise.resolve([])]);
   return (
     <>
       <MainHeader title="Configuración" />
@@ -36,6 +38,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {tab === "negocio" ? <BusinessSettings business={business} canEdit={can.manageBusiness(role)} /> : null}
         {tab === "equipo" ? <TeamSettings members={s.members} meId={user.id} canManage={can.manageTeam(role)} /> : null}
         {tab === "categorias" ? <CategorySettings categories={s.categories} canEdit={can.manageCatalog(role)} /> : null}
+        {tab === "recurrentes" ? <RecurringSettings items={recurring} categories={s.categories} canEdit={can.manageCatalog(role)} /> : null}
         {tab === "cuenta" ? <AccountSettings user={user} /> : null}
         {tab === "negocios" ? <BusinessesSettings /> : null}
       </div>

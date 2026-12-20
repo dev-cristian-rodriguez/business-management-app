@@ -27,19 +27,25 @@ enum Role {
 }
 
 model User {
-  id               String   @id @default(cuid())
-  name             String
-  email            String   @unique
-  passwordHash     String
-  activeBusinessId String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  name               String
+  email              String   @unique
+  passwordHash       String
+  /// Set when someone else chose the password (e.g. a team owner): forced change on next login.
+  mustChangePassword Boolean  @default(false)
+  /// UI language: "en" (default), "es", "pt".
+  locale             String   @default("en")
+  activeBusinessId   String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   memberships  Membership[]
   sessions     Session[]
   transactions Transaction[]   @relation("CreatedBy")
   movements    StockMovement[]
   quotes       Quote[]
+  files        StoredFile[]
+  closings     CashClosing[]
 }
 
 /// id = SHA-256 of the opaque token stored in the httpOnly cookie (raw token never persisted).
@@ -70,7 +76,9 @@ model Business {
   clients           Client[]
   suppliers         Supplier[]
   products          Product[]
-  productImages     ProductImage[]
+  files             StoredFile[]
+  recurringExpenses RecurringExpense[]
+  cashClosings      CashClosing[]
   expenseCategories ExpenseCategory[]
   transactions      Transaction[]
   debts             Debt[]
@@ -125,8 +133,9 @@ model Supplier {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  transactions Transaction[]
-  debts        Debt[]
+  transactions      Transaction[]
+  debts             Debt[]
+  recurringExpenses RecurringExpense[]
 
   @@index([businessId, name])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Supplier_name_trgm_idx") // fast ILIKE search
@@ -148,23 +157,23 @@ enum ProductUnit {
 }
 
 model Product {
-  id                String        @id @default(cuid())
+  id                String      @id @default(cuid())
   businessId        String
-  business          Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business          Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
   name              String
   description       String?
   sku               String? // code / barcode
   category          String? // free-text product category
-  unit              ProductUnit   @default(UNIT)
-  trackStock        Boolean       @default(true) // false for services
+  unit              ProductUnit @default(UNIT)
+  trackStock        Boolean     @default(true) // false for services
   salePrice         Int // COP per unit
   costPrice         Int // COP per unit
-  stockQty          Decimal       @default(0) @db.Decimal(14, 3)
-  lowStockThreshold Decimal       @default(5) @db.Decimal(14, 3)
-  imageId           String?       @unique
-  image             ProductImage? @relation(fields: [imageId], references: [id], onDelete: SetNull)
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  stockQty          Decimal     @default(0) @db.Decimal(14, 3)
+  lowStockThreshold Decimal     @default(5) @db.Decimal(14, 3)
+  imageId           String?     @unique
+  image             StoredFile? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
   items      TransactionItem[]
   movements  StockMovement[]
@@ -174,18 +183,30 @@ model Product {
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_name_trgm_idx") // fast ILIKE search
 }
 
-/// Images live in Postgres so the app stays 100% local and self-contained.
-model ProductImage {
-  id         String   @id @default(cuid())
-  businessId String
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  mime       String
-  data       Bytes
-  createdAt  DateTime @default(now())
+enum FileKind {
+  PRODUCT_IMAGE
+  BUSINESS_LOGO
+  RECEIPT_PDF
+  QUOTE_PDF
+}
+
+/// Metadata of an object kept in object storage (S3, or the local mock-S3 in development).
+/// The bytes never live in Postgres: `key` is the object key inside the bucket.
+model StoredFile {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind        FileKind
+  key         String   @unique // e.g. businesses/{businessId}/products/{uuid}.webp
+  mime        String
+  size        Int
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
 
   product Product?
 
-  @@index([businessId])
+  @@index([businessId, kind, createdAt])
 }
 
 enum StockMovementType {
@@ -259,6 +280,7 @@ model ExpenseCategory {
   createdAt  DateTime @default(now())
 
   transactions Transaction[]
+  recurring    RecurringExpense[]
 
   @@unique([businessId, name])
 }
@@ -429,4 +451,57 @@ model QuoteItem {
   subtotal  Int
 
   @@index([quoteId])
+}
+
+// ───────────────────────────── Recurring expenses ─────────────────────────────
+
+enum RecurrenceFrequency {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+}
+
+/// A template (rent, payroll, utilities...). Nothing is booked automatically: when `nextDate`
+/// arrives the app shows it as due and the user confirms it, which creates a normal expense.
+model RecurringExpense {
+  id          String              @id @default(cuid())
+  businessId  String
+  business    Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  description String
+  amount      Int
+  method      PaymentMethod       @default(CASH)
+  categoryId  String
+  category    ExpenseCategory     @relation(fields: [categoryId], references: [id])
+  supplierId  String?
+  supplier    Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  frequency   RecurrenceFrequency @default(MONTHLY)
+  nextDate    String // YYYY-MM-DD business-day key of the next occurrence
+  anchorDay   Int? // monthly: preferred day of month (31 stays 31 after a short month)
+  active      Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([businessId, active, nextDate])
+}
+
+// ───────────────────────────── Cash register closing ─────────────────────────────
+
+/// "Cierre de caja": cash the system expected for a business day vs. what was counted.
+model CashClosing {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  date         String // YYYY-MM-DD business day
+  openingCash  Int      @default(0) // float in the drawer at the start of the day
+  cashIn       Int // cash received (sales + abonos)
+  cashOut      Int // cash paid (expenses + abonos to suppliers)
+  expectedCash Int // openingCash + cashIn - cashOut
+  countedCash  Int
+  difference   Int // countedCash - expectedCash
+  note         String?
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([businessId, date])
 }

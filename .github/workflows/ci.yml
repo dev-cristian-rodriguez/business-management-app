@@ -48,6 +48,6 @@ jobs:
         run: npm run build
       - name: Seed smoke test (fresh DB, then idempotent re-run)
         run: |
-          npx prisma db push --skip-generate
+          npx prisma migrate deploy
           npm run db:seed
           npm run db:seed | grep -q "ya existe"

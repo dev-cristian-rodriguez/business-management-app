@@ -6,16 +6,17 @@ import { Card } from "@/components/ui/core";
 import { can } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { requirePage } from "@/server/auth";
-import { getInventory, type InventorySort } from "@/server/queries";
+import { getInventory, INVENTORY_PAGE, type InventorySort } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Inventario" };
 
-export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ filtro?: string; q?: string; orden?: string }> }) {
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ filtro?: string; q?: string; orden?: string; limite?: string }> }) {
   const sp = await searchParams;
   const { business, role } = await requirePage();
   const sort: InventorySort = sp.orden === "stock" || sp.orden === "price" || sp.orden === "recent" ? sp.orden : "name";
   const q = (sp.q ?? "").trim().slice(0, 80);
-  const inv = await getInventory(business.id, { low: sp.filtro === "bajas", q, sort });
+  const limit = Math.min(5000, Math.max(INVENTORY_PAGE, Number(sp.limite) || INVENTORY_PAGE));
+  const inv = await getInventory(business.id, { low: sp.filtro === "bajas", q, sort, limit });
 
   return (
     <>
@@ -38,7 +39,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             <p className="mt-1 text-[26px] font-bold tnum">{formatCOP(inv.totalCost)}</p>
           </Card>
         </div>
-        <InventoryView key={`${sp.filtro}-${sort}`} products={inv.products} lowOnly={sp.filtro === "bajas"} sort={sort} q={q} canEdit={can.manageCatalog(role)} />
+        <InventoryView key={`${sp.filtro}-${sort}`} products={inv.products} hasMore={inv.hasMore} matching={inv.matching} limit={limit} lowOnly={sp.filtro === "bajas"} sort={sort} q={q} canEdit={can.manageCatalog(role)} />
       </div>
     </>
   );

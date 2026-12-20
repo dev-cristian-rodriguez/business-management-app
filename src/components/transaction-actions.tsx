@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { send } from "@/lib/client-api";
 import { keyOf, timeOf } from "@/lib/dates";
+import type { PaymentMethod } from "@prisma/client";
+import { MethodGrid } from "./forms/method-grid";
+import { PartyPicker } from "./forms/party-picker";
 import { PaymentSheet } from "./forms/payment-sheet";
+import { MoneyInput } from "./ui/inputs";
 import { useApp } from "./shell/app-provider";
 import { Button, cn, ErrorText, Field, inputClass } from "./ui/core";
 import { Sheet } from "./ui/sheet";
@@ -20,6 +24,19 @@ type Props = {
   canManage: boolean;
   backHref: string;
   abono?: { kind: "RECEIVABLE" | "PAYABLE"; partyId: string; debtId: string; balance: number } | null;
+  edit?: {
+    type: "INCOME" | "EXPENSE";
+    status: "PAID" | "CREDIT";
+    amount: number;
+    canEditAmount: boolean;
+    method: PaymentMethod | null;
+    canEditMethod: boolean;
+    party: { id: string; name: string; phone: string | null } | null;
+    canEditParty: boolean;
+    partyRequired: boolean;
+    categoryId: string | null;
+    categories: { id: string; name: string }[];
+  };
 };
 
 export function RegisterAbonoButton({ abono, label }: { abono: NonNullable<Props["abono"]>; label: string }) {
@@ -42,13 +59,23 @@ export function TransactionActions(p: Props) {
   const [notes, setNotes] = useState(p.notes ?? "");
   const [date, setDate] = useState(keyOf(new Date(p.occurredAt)));
   const [time, setTime] = useState(timeOf(new Date(p.occurredAt)));
+  const e = p.edit;
+  const [amount, setAmount] = useState<number | null>(e?.amount ?? null);
+  const [method, setMethod] = useState<PaymentMethod | null>(e?.method ?? null);
+  const [partyId, setPartyId] = useState(e?.party?.id ?? "");
+  const [categoryId, setCategoryId] = useState(e?.categoryId ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function save() {
     setBusy(true);
     setError(null);
-    const { error } = await send("PATCH", `/api/transactions/${p.id}`, { description: desc, notes: notes || null, date, time });
+    const body: Record<string, unknown> = { description: desc, notes: notes || null, date, time };
+    if (e?.canEditAmount && amount && amount !== e.amount) body.amount = amount;
+    if (e?.canEditMethod && method && method !== e.method) body.method = method;
+    if (e?.canEditParty && partyId !== (e.party?.id ?? "")) body[e.type === "INCOME" ? "clientId" : "supplierId"] = partyId || null;
+    if (e?.categories.length && categoryId && categoryId !== e.categoryId) body.categoryId = categoryId;
+    const { error } = await send("PATCH", `/api/transactions/${p.id}`, body);
     setBusy(false);
     if (error) return setError(error);
     toast("Cambios guardados");
@@ -126,10 +153,36 @@ export function TransactionActions(p: Props) {
               <input type="time" className={inputClass} value={time} onChange={(e) => setTime(e.target.value)} />
             </Field>
           </div>
+          {e?.canEditAmount ? (
+            <Field label="Valor" hint={e.status === "CREDIT" ? "La deuda se ajusta conservando lo ya abonado." : undefined}>
+              <MoneyInput value={amount} onChange={setAmount} />
+            </Field>
+          ) : null}
+          {e?.canEditMethod && method ? (
+            <Field label="Método de pago">
+              <MethodGrid value={method} onChange={setMethod} />
+            </Field>
+          ) : null}
+          {e?.canEditParty ? (
+            <Field label={e.type === "INCOME" ? "Cliente" : "Proveedor"} required={e.partyRequired}>
+              <PartyPicker kind={e.type === "INCOME" ? "client" : "supplier"} initial={e.party} value={partyId} onChange={setPartyId} placeholder={e.partyRequired ? undefined : "Sin asignar"} />
+            </Field>
+          ) : null}
+          {e?.categories.length ? (
+            <Field label="Categoría">
+              <select className={inputClass} value={categoryId} onChange={(ev) => setCategoryId(ev.target.value)}>
+                {e.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : null}
           <Field label="Notas">
             <textarea className={cn(inputClass, "h-24 py-3")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
           </Field>
-          <p className="text-xs text-muted">Para cambiar productos, valores o métodos de pago, elimina la transacción y créala de nuevo.</p>
+          {e && !e.canEditAmount ? <p className="text-xs text-muted">El valor de una venta con productos, con pagos divididos o de un abono no se edita aquí: elimina la transacción y créala de nuevo.</p> : null}
           <ErrorText>{error}</ErrorText>
         </div>
       </Sheet>

@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma, type DebtKind, type PaymentMethod, type TransactionType } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { cashSummary } from "./ledger";
 import { addDays, dayEnd, dayStart } from "@/lib/dates";
 
 const n = (d: Prisma.Decimal | number | null | undefined) => (d == null ? 0 : typeof d === "number" ? d : d.toNumber());
@@ -254,24 +255,28 @@ export async function getPartyDebts(businessId: string, kind: DebtKind, partyId:
 // ───────────── Inventory ─────────────
 export type InventorySort = "name" | "stock" | "price" | "recent";
 
-export async function getInventory(businessId: string, opts: { low: boolean; q: string; sort: InventorySort }) {
-  const all = (
-    await prisma.product.findMany({
-      where: { businessId },
-      select: productSelect,
-      orderBy: opts.sort === "recent" ? { updatedAt: "desc" } : opts.sort === "price" ? { salePrice: "desc" } : { name: "asc" },
-    })
-  ).map(toProduct);
-  if (opts.sort === "stock") all.sort((a, b) => a.stockQty - b.stockQty);
-  const q = opts.q.toLowerCase();
-  const low = all.filter(isLow);
-  const products = (opts.low ? low : all).filter((p) => !q || p.name.toLowerCase().includes(q) || p.sku?.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q));
-  return {
-    products,
-    totalRefs: all.length,
-    lowCount: low.length,
-    totalCost: all.filter((p) => p.trackStock).reduce((s, p) => s + Math.round(p.costPrice * p.stockQty), 0),
+export const INVENTORY_PAGE = 60;
+
+/** Inventory list filtered, sorted and paged in the database; totals computed in SQL. */
+export async function getInventory(businessId: string, opts: { low: boolean; q: string; sort: InventorySort; limit?: number }) {
+  const limit = opts.limit ?? INVENTORY_PAGE;
+  const lowWhere: Prisma.ProductWhereInput = { trackStock: true, stockQty: { lte: prisma.product.fields.lowStockThreshold } };
+  const contains = { contains: opts.q, mode: "insensitive" as const };
+  const where: Prisma.ProductWhereInput = {
+    businessId,
+    ...(opts.low ? lowWhere : {}),
+    ...(opts.q ? { OR: [{ name: contains }, { sku: contains }, { category: contains }] } : {}),
   };
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] =
+    opts.sort === "recent" ? [{ updatedAt: "desc" }] : opts.sort === "price" ? [{ salePrice: "desc" }] : opts.sort === "stock" ? [{ trackStock: "desc" }, { stockQty: "asc" }, { name: "asc" }] : [{ name: "asc" }];
+  const [rows, matching, totalRefs, lowCount, cost] = await Promise.all([
+    prisma.product.findMany({ where, select: productSelect, orderBy, take: limit }),
+    prisma.product.count({ where }),
+    prisma.product.count({ where: { businessId } }),
+    prisma.product.count({ where: { businessId, ...lowWhere } }),
+    prisma.$queryRaw<{ total: number }[]>`SELECT COALESCE(ROUND(SUM("costPrice" * "stockQty")), 0)::int AS total FROM "Product" WHERE "businessId" = ${businessId} AND "trackStock"`,
+  ]);
+  return { products: rows.map(toProduct), matching, hasMore: matching > rows.length, totalRefs, lowCount, totalCost: cost[0]?.total ?? 0 };
 }
 
 export async function getProductHistory(businessId: string, productId: string) {
@@ -402,4 +407,32 @@ export async function getSettings(businessId: string) {
     prisma.expenseCategory.findMany({ where: { businessId }, include: { _count: { select: { transactions: true } } }, orderBy: [{ archived: "asc" }, { sortOrder: "asc" }] }),
   ]);
   return { members, categories };
+}
+
+// ───────────── Recurring expenses ─────────────
+const recurringInclude = { category: { select: { id: true, name: true, icon: true } }, supplier: { select: { id: true, name: true } } } as const;
+
+export async function getRecurring(businessId: string) {
+  return prisma.recurringExpense.findMany({ where: { businessId }, include: recurringInclude, orderBy: [{ active: "desc" }, { nextDate: "asc" }] });
+}
+export type RecurringRow = Awaited<ReturnType<typeof getRecurring>>[number];
+
+/** Active templates whose next occurrence is today or earlier (shown on Inicio to confirm). */
+export async function getDueRecurring(businessId: string, today: string) {
+  return prisma.recurringExpense.findMany({ where: { businessId, active: true, nextDate: { lte: today } }, include: recurringInclude, orderBy: { nextDate: "asc" }, take: 10 });
+}
+
+// ───────────── Cash register ─────────────
+export async function getCashDay(businessId: string, date: string) {
+  const [summary, closings, recent] = await Promise.all([
+    cashSummary(businessId, date),
+    prisma.cashClosing.findMany({ where: { businessId, date }, include: { user: { select: { name: true } } }, orderBy: { createdAt: "desc" } }),
+    prisma.cashClosing.findMany({ where: { businessId }, include: { user: { select: { name: true } } }, orderBy: [{ date: "desc" }, { createdAt: "desc" }], take: 15 }),
+  ]);
+  const last = await prisma.cashClosing.findFirst({ where: { businessId, date: { lt: date } }, orderBy: [{ date: "desc" }, { createdAt: "desc" }], select: { countedCash: true } });
+  return { ...summary, closings, recent, suggestedOpening: last?.countedCash ?? 0 };
+}
+
+export async function getExpenseCategories(businessId: string) {
+  return prisma.expenseCategory.findMany({ where: { businessId, archived: false }, select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
 }

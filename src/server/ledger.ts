@@ -2,10 +2,10 @@ import "server-only";
 import { Prisma, type DebtKind, type PaymentMethod, type StockMovementType } from "@prisma/client";
 import { DEFAULT_EXPENSE_CATEGORIES } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
-import { resolveOccurredAt } from "@/lib/dates";
+import { dayEnd, dayStart, nextOccurrence, resolveOccurredAt } from "@/lib/dates";
 import { formatCOP, formatQty } from "@/lib/format";
 import { AppError } from "@/lib/http";
-import type { DebtPaymentInput, ExpenseInput, QuoteInput, SaleInput } from "@/lib/validators";
+import type { CashClosingInput, DebtPaymentInput, ExpenseInput, QuoteInput, RecurringInput, SaleInput, TransactionUpdateInput } from "@/lib/validators";
 
 type Tx = Prisma.TransactionClient;
 /** Who is acting, and in which business. Every write is scoped by businessId. */
@@ -214,7 +214,11 @@ export async function createSale(actor: Actor, input: SaleInput) {
 // ─────────────────────────── Expenses ───────────────────────────
 
 export async function createExpense(actor: Actor, input: ExpenseInput) {
-  return runTx(async (tx) => {
+  return runTx((tx) => createExpenseTx(tx, actor, input));
+}
+
+async function createExpenseTx(tx: Tx, actor: Actor, input: ExpenseInput) {
+  {
     const { businessId } = actor;
     const category = await tx.expenseCategory.findFirst({ where: { id: input.categoryId, businessId } });
     if (!category) throw new AppError("La categoría no existe", 404);
@@ -272,8 +276,24 @@ export async function createExpense(actor: Actor, input: ExpenseInput) {
         data: { businessId, kind: "PAYABLE", description, originalAmount: input.amount, balance: input.amount, occurredAt, supplierId: supplier!.id, transactionId: transaction.id },
       });
     }
+    if (input.repeat) {
+      const day = Number(input.date.slice(8, 10));
+      await tx.recurringExpense.create({
+        data: {
+          businessId,
+          description,
+          amount: input.amount,
+          method: input.method,
+          categoryId: category.id,
+          supplierId: supplier?.id ?? null,
+          frequency: input.repeat,
+          anchorDay: input.repeat === "MONTHLY" ? day : null,
+          nextDate: nextOccurrence(input.date, input.repeat, day),
+        },
+      });
+    }
     return transaction;
-  }, TX);
+  }
 }
 
 // ─────────────────────────── Debt payments (abonos) ───────────────────────────
@@ -351,18 +371,71 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
 
 // ─────────────────────────── Edit / delete ───────────────────────────
 
-export async function updateTransaction(actor: Actor, id: string, data: { description?: string; notes?: string | null; date?: string; time?: string | null }) {
+/**
+ * Edits a transaction in place, keeping every derived record consistent:
+ * - description / notes / date (also mirrored on its debt)
+ * - amount: free sales and expenses without restocked items; a credit's debt keeps what was
+ *   already paid (refused if the new amount is lower than that); split payments are refused
+ * - payment method (single-payment transactions and abonos)
+ * - client / supplier (refused when its debt already has abonos) and expense category
+ * Product sales derive their value from their items: to change them, delete and re-create.
+ */
+export async function updateTransaction(actor: Actor, id: string, data: TransactionUpdateInput) {
   return runTx(async (tx) => {
-    const t = await tx.transaction.findFirst({ where: { id, businessId: actor.businessId }, include: { debt: true } });
+    const { businessId } = actor;
+    const t = await tx.transaction.findFirst({ where: { id, businessId }, include: { debt: { include: { payments: true } }, payments: true, items: { select: { id: true } } } });
     if (!t) throw new AppError("La transacción no existe", 404);
     const occurredAt = data.date ? resolveOccurredAt(data.date, data.time) : undefined;
-    const updated = await tx.transaction.update({
-      where: { id },
-      data: { description: data.description, notes: data.notes === undefined ? undefined : data.notes, occurredAt },
-    });
-    if (t.debt) await tx.debt.update({ where: { id: t.debt.id }, data: { description: data.description, occurredAt } });
+    const patch: Prisma.TransactionUncheckedUpdateInput = { description: data.description, notes: data.notes === undefined ? undefined : data.notes, occurredAt };
+
+    // ── amount
+    const amountChanged = data.amount !== undefined && data.amount !== t.amount;
+    if (amountChanged) {
+      const amount = data.amount!;
+      if (t.origin === "DEBT_PAYMENT") throw new AppError("Para cambiar el valor de un abono, elimínalo y regístralo de nuevo", 409);
+      if (t.items.length) throw new AppError("El valor de esta transacción depende de sus productos. Para cambiarlo, elimínala y créala de nuevo.", 409);
+      if (t.payments.length > 1) throw new AppError("Esta transacción tiene pagos divididos. Para cambiar el valor, elimínala y créala de nuevo.", 409);
+      patch.amount = amount;
+      patch.subtotal = amount + t.discount;
+      if (t.payments[0]) await tx.transactionPayment.update({ where: { id: t.payments[0].id }, data: { amount } });
+      if (t.debt) {
+        const paid = t.debt.originalAmount - t.debt.balance;
+        if (amount < paid) throw new AppError(`Ya se abonaron ${formatCOP(paid)}: el valor no puede ser menor`, 409);
+        await tx.debt.update({ where: { id: t.debt.id }, data: { originalAmount: amount, balance: amount - paid, status: amount - paid === 0 ? "PAID" : "OPEN" } });
+      }
+    }
+
+    // ── payment method
+    if (data.method) {
+      if (t.status !== "PAID") throw new AppError("Una deuda no tiene método de pago: se define en cada abono");
+      if (t.payments.length > 1) throw new AppError("Esta transacción tiene pagos divididos. Para cambiarlos, elimínala y créala de nuevo.", 409);
+      if (t.payments[0] && t.payments[0].method !== data.method) await tx.transactionPayment.update({ where: { id: t.payments[0].id }, data: { method: data.method } });
+      if (t.origin === "DEBT_PAYMENT") await tx.debtPayment.updateMany({ where: { transactionId: t.id }, data: { method: data.method } });
+    }
+
+    // ── client / supplier
+    const partyField = t.type === "INCOME" ? "clientId" : "supplierId";
+    const newParty = data[partyField];
+    if (newParty !== undefined && newParty !== t[partyField]) {
+      if (t.origin === "DEBT_PAYMENT") throw new AppError("El contacto de un abono no se puede cambiar", 409);
+      if (t.debt && t.debt.payments.length) throw new AppError("La deuda ya tiene abonos: no se puede cambiar el contacto", 409);
+      if (t.debt && !newParty) throw new AppError(t.type === "INCOME" ? "Una venta a crédito necesita un cliente" : "Una deuda necesita un proveedor");
+      if (newParty) await (t.type === "INCOME" ? assertClient(tx, businessId, newParty) : assertSupplier(tx, businessId, newParty));
+      patch[partyField] = newParty;
+      if (t.debt) await tx.debt.update({ where: { id: t.debt.id }, data: { [partyField]: newParty } });
+    }
+
+    // ── expense category
+    if (data.categoryId && data.categoryId !== t.categoryId) {
+      if (t.type !== "EXPENSE") throw new AppError("Solo los gastos tienen categoría");
+      await assertCategory(tx, businessId, data.categoryId);
+      patch.categoryId = data.categoryId;
+    }
+
+    const updated = await tx.transaction.update({ where: { id }, data: patch });
+    if (t.debt && (data.description || occurredAt)) await tx.debt.update({ where: { id: t.debt.id }, data: { description: data.description, occurredAt } });
     return updated;
-  }, TX);
+  });
 }
 
 /**
@@ -401,7 +474,7 @@ export async function deleteTransaction(actor: Actor, id: string) {
 export async function createProduct(actor: Actor, data: Prisma.ProductUncheckedCreateInput & { stockQty?: number }) {
   return runTx(async (tx) => {
     if (data.imageId) {
-      const img = await tx.productImage.findFirst({ where: { id: data.imageId, businessId: actor.businessId } });
+      const img = await tx.storedFile.findFirst({ where: { id: data.imageId, businessId: actor.businessId, kind: "PRODUCT_IMAGE" } });
       if (!img) throw new AppError("Imagen inválida");
     }
     const product = await tx.product.create({ data: { ...data, businessId: actor.businessId } });
@@ -461,4 +534,106 @@ export async function createQuote(actor: Actor, input: QuoteInput) {
       },
     });
   }, TX);
+}
+
+// ─────────────────────────── Recurring expenses ───────────────────────────
+
+async function assertCategory(tx: Tx, businessId: string, id: string) {
+  const c = await tx.expenseCategory.findFirst({ where: { id, businessId }, select: { id: true } });
+  if (!c) throw new AppError("La categoría no existe", 404);
+}
+
+export async function createRecurring(actor: Actor, input: RecurringInput) {
+  return runTx(async (tx) => {
+    await assertCategory(tx, actor.businessId, input.categoryId);
+    await assertSupplier(tx, actor.businessId, input.supplierId);
+    return tx.recurringExpense.create({
+      data: { ...input, businessId: actor.businessId, anchorDay: input.frequency === "MONTHLY" ? Number(input.nextDate.slice(8, 10)) : null },
+    });
+  });
+}
+
+export async function updateRecurring(actor: Actor, id: string, input: Partial<RecurringInput> & { active?: boolean }) {
+  return runTx(async (tx) => {
+    const r = await tx.recurringExpense.findFirst({ where: { id, businessId: actor.businessId } });
+    if (!r) throw new AppError("Gasto recurrente no encontrado", 404);
+    if (input.categoryId) await assertCategory(tx, actor.businessId, input.categoryId);
+    if (input.supplierId) await assertSupplier(tx, actor.businessId, input.supplierId);
+    const frequency = input.frequency ?? r.frequency;
+    const nextDate = input.nextDate ?? r.nextDate;
+    return tx.recurringExpense.update({
+      where: { id },
+      data: { ...input, anchorDay: frequency === "MONTHLY" ? (input.nextDate ? Number(nextDate.slice(8, 10)) : (r.anchorDay ?? Number(nextDate.slice(8, 10)))) : null },
+    });
+  });
+}
+
+/**
+ * Books the due occurrence as a normal PAID expense and advances `nextDate`. The guarded update
+ * (`where nextDate = seen`) makes a double tap / two devices book it only once.
+ */
+export async function bookRecurring(actor: Actor, id: string, opts: { skip?: boolean } = {}) {
+  return runTx(async (tx) => {
+    const r = await tx.recurringExpense.findFirst({ where: { id, businessId: actor.businessId, active: true } });
+    if (!r) throw new AppError("Gasto recurrente no encontrado", 404);
+    const next = nextOccurrence(r.nextDate, r.frequency, r.anchorDay ?? undefined);
+    const moved = await tx.recurringExpense.updateMany({ where: { id, nextDate: r.nextDate }, data: { nextDate: next } });
+    if (moved.count === 0) throw new AppError("Este gasto ya fue registrado", 409);
+    if (opts.skip) return { transaction: null, nextDate: next };
+    const transaction = await createExpenseTx(tx, actor, {
+      date: r.nextDate,
+      time: null,
+      status: "PAID",
+      categoryId: r.categoryId,
+      amount: r.amount,
+      method: r.method,
+      supplierId: r.supplierId,
+      description: r.description,
+      notes: null,
+      restock: [],
+      repeat: null,
+    });
+    return { transaction, nextDate: next };
+  });
+}
+
+// ─────────────────────────── Cash register closing ───────────────────────────
+
+/** Cash movements of one business day: everything PAID with method CASH (sales, expenses, abonos). */
+export async function cashSummary(businessId: string, date: string, db: Tx | typeof prisma = prisma) {
+  const rows = await db.transactionPayment.groupBy({
+    by: ["method"],
+    where: { transaction: { businessId, status: "PAID", type: "INCOME", occurredAt: { gte: dayStart(date), lt: dayEnd(date) } } },
+    _sum: { amount: true },
+  });
+  const out = await db.transactionPayment.groupBy({
+    by: ["method"],
+    where: { transaction: { businessId, status: "PAID", type: "EXPENSE", occurredAt: { gte: dayStart(date), lt: dayEnd(date) } } },
+    _sum: { amount: true },
+  });
+  const byMethod = (list: typeof rows) => Object.fromEntries(list.map((r) => [r.method, r._sum.amount ?? 0])) as Partial<Record<PaymentMethod, number>>;
+  const income = byMethod(rows);
+  const expense = byMethod(out);
+  return { income, expense, cashIn: income.CASH ?? 0, cashOut: expense.CASH ?? 0 };
+}
+
+export async function closeCashRegister(actor: Actor, input: CashClosingInput) {
+  return runTx(async (tx) => {
+    const s = await cashSummary(actor.businessId, input.date, tx);
+    const expectedCash = input.openingCash + s.cashIn - s.cashOut;
+    return tx.cashClosing.create({
+      data: {
+        businessId: actor.businessId,
+        date: input.date,
+        openingCash: input.openingCash,
+        cashIn: s.cashIn,
+        cashOut: s.cashOut,
+        expectedCash,
+        countedCash: input.countedCash,
+        difference: input.countedCash - expectedCash,
+        note: input.note,
+        userId: actor.userId,
+      },
+    });
+  });
 }

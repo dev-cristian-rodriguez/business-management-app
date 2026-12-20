@@ -30,7 +30,7 @@ function stockBadge(p: ProductDTO) {
   return <Badge tone={low(p) ? "expense" : "income"} className="text-[13px]">{text}</Badge>;
 }
 
-export function InventoryView({ products, lowOnly, sort, q, canEdit }: { products: ProductDTO[]; lowOnly: boolean; sort: InventorySort; q: string; canEdit: boolean }) {
+export function InventoryView({ products, hasMore, matching, limit, lowOnly, sort, q, canEdit }: { products: ProductDTO[]; hasMore: boolean; matching: number; limit: number; lowOnly: boolean; sort: InventorySort; q: string; canEdit: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -51,7 +51,7 @@ export function InventoryView({ products, lowOnly, sort, q, canEdit }: { product
   };
   useEffect(() => {
     if (query === q) return;
-    const t = setTimeout(() => push({ q: query || null }), 250);
+    const t = setTimeout(() => push({ q: query || null, limite: null }), 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
@@ -119,6 +119,16 @@ export function InventoryView({ products, lowOnly, sort, q, canEdit }: { product
               </button>
             </li>
           ))}
+          {hasMore ? (
+            <li className="flex flex-col items-center gap-1 py-2 md:col-span-2">
+              <Button variant="outline" onClick={() => push({ limite: String(limit + 120) })}>
+                Ver más productos
+              </Button>
+              <span className="text-xs text-subtle">
+                Mostrando {products.length} de {matching}
+              </span>
+            </li>
+          ) : null}
         </ul>
       )}
 

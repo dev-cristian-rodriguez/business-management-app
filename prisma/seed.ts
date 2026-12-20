@@ -13,7 +13,7 @@ import type { PaymentMethod } from "@prisma/client";
 import { prisma } from "../src/lib/db";
 import { addDays, todayKey } from "../src/lib/dates";
 import { hashPassword } from "../src/server/password";
-import { createBusiness, createExpense, createProduct, createQuote, createSale, recordDebtPayment, type Actor } from "../src/server/ledger";
+import { closeCashRegister, createBusiness, createExpense, createProduct, createQuote, createRecurring, createSale, recordDebtPayment, type Actor } from "../src/server/ledger";
 
 const DEMO_EMAIL = "demo@negocio.co";
 const EMPLOYEE_EMAIL = "santiago@negocio.co";
@@ -146,6 +146,13 @@ async function main() {
     await createSale(A, { mode: "products", date: ago(1), time: "15:30", status: "PAID", items: [{ productId: purina.id, quantity: sellPurina, unitPrice: 80_000 }], discount: 0, payments: [{ method: "TRANSFER", amount: 80_000 * sellPurina }], clientId: carlos.id, description: null, notes: "Vecinos de la vereda", quoteId: null, amount: null });
   }
   await createQuote(A, { clientId: fogon.id, items: [{ productId: c17.id, quantity: 10, unitPrice: 16_500 }, { productId: c16.id, quantity: 10, unitPrice: 15_500 }], discount: 0, notes: "Entrega los martes antes de las 7 a.m.", validUntil: addDays(today, 7) });
+
+  // Recurring expenses: one due today (shows on Inicio), one later this month. Plus yesterday's cash closing.
+  await createRecurring(A, { description: "Arriendo del galpón", amount: 450_000, method: "TRANSFER", categoryId: cats["Arriendo"], supplierId: null, frequency: "MONTHLY", nextDate: today });
+  await createRecurring(A, { description: "Pago a Santiago (quincena)", amount: 650_000, method: "NEQUI", categoryId: cats["Nómina"], supplierId: null, frequency: "BIWEEKLY", nextDate: addDays(today, 9) });
+  await closeCashRegister(A, { date: ago(1), openingCash: 100_000, countedCash: 0, note: null }).then((c) =>
+    prisma.cashClosing.update({ where: { id: c.id }, data: { countedCash: c.expectedCash, difference: 0, note: "Cuadró" } }),
+  );
 
   // ─────────────── Business 2: butcher shop (sold by kg) ───────────────
   const corral = await createBusiness(owner.id, { name: "Carnes El Corral", category: "Carnicería", phone: "604 321 0099", address: "Cra 45 #12-30, Local 3" });

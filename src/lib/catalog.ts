@@ -74,3 +74,5 @@ export const can = {
   manageBusiness: (r: Role) => r !== "EMPLOYEE",
   manageCatalog: (r: Role) => r !== "EMPLOYEE",
 };
+
+export const FREQUENCY_LABEL: Record<"WEEKLY" | "BIWEEKLY" | "MONTHLY", string> = { WEEKLY: "Cada semana", BIWEEKLY: "Cada 15 días", MONTHLY: "Cada mes" };

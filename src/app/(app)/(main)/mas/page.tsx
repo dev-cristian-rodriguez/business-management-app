@@ -14,6 +14,7 @@ const DESC: Record<string, string> = {
   "/clientes": "Contactos, deudas e historial de compras",
   "/proveedores": "Quién te vende y cuánto le debes",
   "/cotizaciones": "Crea, comparte y convierte en venta",
+  "/caja": "Cuadra el efectivo del día",
   "/configuracion": "Negocio, equipo, categorías y cuenta",
 };
 
