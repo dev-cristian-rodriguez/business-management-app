@@ -30,7 +30,9 @@
     "balance": {
       "client": "Owes {amount}",
       "supplier": "You owe {amount}"
-    }
+    },
+    "seeMore": "See more",
+    "showing": "Showing {shown} of {total}"
   },
   "header": {
     "document": "ID {document}",
@@ -58,7 +60,14 @@
     "creditPurchase": "Buy on credit",
     "history": "Transaction history",
     "emptyTitle": "No transactions",
-    "emptyMessage": "Sales, expenses and payments with this contact will show up here."
+    "emptyMessage": "Sales, expenses and payments with this contact will show up here.",
+    "seeMore": "See more",
+    "credit": {
+      "title": "Credit",
+      "limit": "Limit",
+      "used": "Used",
+      "available": "Available"
+    }
   },
   "form": {
     "namePlaceholder": {
@@ -72,7 +81,10 @@
       "client": "Customer created",
       "supplier": "Supplier created"
     },
-    "saved": "Changes saved"
+    "saved": "Changes saved",
+    "creditLimit": "Credit limit",
+    "creditLimitHint": "Optional. Credit sales that go over it are refused.",
+    "noLimit": "No limit"
   },
   "picker": {
     "placeholder": {

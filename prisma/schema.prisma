@@ -27,17 +27,21 @@ enum Role {
 }
 
 model User {
-  id                 String   @id @default(cuid())
+  id                 String    @id @default(cuid())
   name               String
-  email              String   @unique
+  email              String    @unique
   passwordHash       String
   /// Set when someone else chose the password (e.g. a team owner): forced change on next login.
-  mustChangePassword Boolean  @default(false)
+  mustChangePassword Boolean   @default(false)
   /// UI language: "en" (default), "es", "pt".
-  locale             String   @default("en")
+  locale             String    @default("en")
+  /// Set when the user opened the verification link sent by email.
+  emailVerifiedAt    DateTime?
+  /// Terms of service + privacy policy accepted at sign-up (Ley 1581 de 2012).
+  termsAcceptedAt    DateTime?
   activeBusinessId   String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   memberships  Membership[]
   sessions     Session[]
@@ -46,6 +50,54 @@ model User {
   quotes       Quote[]
   files        StoredFile[]
   closings     CashClosing[]
+  authTokens   AuthToken[]
+  auditLogs    AuditLog[]
+}
+
+enum AuthTokenKind {
+  PASSWORD_RESET
+  EMAIL_VERIFY
+}
+
+/// One-time links sent by email. Only the SHA-256 of the token is stored.
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      AuthTokenKind
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, kind])
+}
+
+/// Fixed-window counters shared by every app instance (login, sign-up, password reset...).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+/// Append-only activity log per business: who created, edited or deleted what, and when.
+model AuditLog {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// "<entity>.<verb>", e.g. "transaction.delete", "product.update", "member.add".
+  action     String
+  entityId   String?
+  /// Short snapshot shown in the activity feed (number, amount, name...) and, for deletions, the full record.
+  data       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([businessId, action])
 }
 
 /// id = SHA-256 of the opaque token stored in the httpOnly cookie (raw token never persisted).
@@ -84,6 +136,7 @@ model Business {
   debts             Debt[]
   stockMovements    StockMovement[]
   quotes            Quote[]
+  auditLogs         AuditLog[]
 }
 
 model Membership {
@@ -102,16 +155,18 @@ model Membership {
 // ───────────────────────────── Contacts ─────────────────────────────
 
 model Client {
-  id         String   @id @default(cuid())
-  businessId String
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  name       String
-  phone      String?
-  email      String?
-  document   String?
-  note       String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String?
+  email       String?
+  document    String?
+  note        String?
+  /// Max outstanding credit (COP). null = no limit.
+  creditLimit Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   transactions Transaction[]
   debts        Debt[]
@@ -170,6 +225,10 @@ model Product {
   costPrice         Int // COP per unit
   stockQty          Decimal     @default(0) @db.Decimal(14, 3)
   lowStockThreshold Decimal     @default(5) @db.Decimal(14, 3)
+  /// IVA rate in percent (0, 5, 19). Prices include it; receipts show the breakdown.
+  taxRate           Int         @default(0)
+  /// Pinned at the top of the sale screen.
+  favorite          Boolean     @default(false)
   imageId           String?     @unique
   image             StoredFile? @relation(fields: [imageId], references: [id], onDelete: SetNull)
   createdAt         DateTime    @default(now())
@@ -180,6 +239,7 @@ model Product {
   quoteItems QuoteItem[]
 
   @@index([businessId, name])
+  @@index([businessId, sku])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_name_trgm_idx") // fast ILIKE search
 }
 
@@ -299,6 +359,8 @@ model Transaction {
   amount      Int // COP total (subtotal - discount), always > 0
   description String
   notes       String?
+  /// Idempotency key generated by the client, so a retried submit never records the sale twice.
+  clientRef   String?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
@@ -319,6 +381,7 @@ model Transaction {
   quote        Quote?
 
   @@unique([businessId, number])
+  @@unique([businessId, clientRef])
   @@index([businessId, occurredAt])
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Transaction_description_trgm_idx")
   @@index([clientId])
@@ -347,6 +410,7 @@ model TransactionItem {
   quantity      Decimal     @db.Decimal(14, 3)
   unitPrice     Int // COP snapshot (editable at sale time)
   unitCost      Int // COP snapshot, used for "Ganancia"
+  taxRate       Int         @default(0) // IVA % snapshot (included in unitPrice)
   subtotal      Int
 
   @@index([transactionId])
@@ -373,6 +437,8 @@ model Debt {
   originalAmount Int
   balance        Int
   occurredAt     DateTime
+  /// Optional due date (YYYY-MM-DD) → "overdue" reminders.
+  dueDate        String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

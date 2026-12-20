@@ -98,6 +98,15 @@
     "deleteAria": "Delete product",
     "create": "Create product",
     "deleteTitle": "Delete this product?",
-    "deleteBody": "It will be removed from your inventory. Recorded sales keep their history."
+    "deleteBody": "It will be removed from your inventory. Recorded sales keep their history.",
+    "taxRate": "IVA",
+    "taxRateHint": "Price includes IVA",
+    "taxOption": {
+      "0": "0% (Exempt)",
+      "5": "5%",
+      "19": "19%"
+    },
+    "favorite": "Favorite",
+    "favoriteHint": "Pinned at the top of the sale screen."
   }
 }

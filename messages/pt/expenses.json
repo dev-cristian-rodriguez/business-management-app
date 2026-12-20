@@ -26,7 +26,9 @@
     "product": "Produto",
     "addProduct": "Adicionar produto",
     "estimatedCost": "Custo estimado <b>{amount}</b> · <u>usar</u>",
-    "create": "Criar despesa"
+    "create": "Criar despesa",
+    "dueDate": "Data de vencimento",
+    "dueDateHint": "Opcional. Aparece em Dívidas."
   },
   "errors": {
     "selectCategory": "Selecione a categoria da despesa",

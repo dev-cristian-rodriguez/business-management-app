@@ -1,0 +1,71 @@
+{
+  "title": "Reports",
+  "comparison": {
+    "title": "This period vs. the previous one",
+    "vs": "Compared with {from} – {to}",
+    "metric": {
+      "income": "Income",
+      "expenses": "Expenses",
+      "profit": "Profit",
+      "sales": "Sales",
+      "avgTicket": "Average ticket"
+    },
+    "new": "New",
+    "same": "No change",
+    "before": "Before: {value}",
+    "hint": "Income and expenses count paid transactions, like Balance. Profit = income − expenses. Sales include credit sales."
+  },
+  "products": {
+    "title": "Profit per product",
+    "titleNoCost": "Sales per product",
+    "subtitle": "Products sold in the period, net of discounts",
+    "csv": "CSV",
+    "emptyTitle": "No product sales in this period",
+    "emptyMessage": "Sales of products from your inventory will show up here.",
+    "col": {
+      "product": "Product",
+      "units": "Sold",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Margin"
+    },
+    "salesCount": "{count, plural, one {# sale} other {# sales}}",
+    "total": "Total"
+  },
+  "best": {
+    "title": "Best sellers",
+    "subtitle": "Top 10 products in the period",
+    "byUnits": "By quantity",
+    "byRevenue": "By revenue"
+  },
+  "time": {
+    "weekdayTitle": "Sales by day of the week",
+    "hourTitle": "Sales by time of day",
+    "subtitle": "Amount sold in the period",
+    "peakDay": "Busiest day: {day}",
+    "peakHour": "Busiest time: {from}:00–{to}:00",
+    "emptyTitle": "No sales in this period",
+    "barTitle": "{label}: {amount} · {count, plural, one {# sale} other {# sales}}"
+  },
+  "customers": {
+    "title": "Top customers",
+    "subtitle": "By purchases in the period",
+    "emptyTitle": "No customer sales in this period",
+    "emptyMessage": "Pick a customer when you sell to see who buys the most.",
+    "owes": "Owes {amount}",
+    "noDebt": "No debt"
+  },
+  "csv": {
+    "filename": "profit_per_product",
+    "product": "Product",
+    "unit": "Unit",
+    "units": "Quantity sold",
+    "sales": "Sales",
+    "revenue": "Revenue",
+    "cost": "Cost",
+    "profit": "Profit",
+    "margin": "Margin %",
+    "total": "Total"
+  }
+}

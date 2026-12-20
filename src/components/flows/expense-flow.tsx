@@ -1,45 +1,57 @@
 "use client";
 
 import type { PaymentMethod } from "@prisma/client";
-import { CalendarDays, Check, ChevronDown, PackagePlus, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Check, ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFmt } from "@/i18n/client";
-import { FREQUENCIES, UNIT_DECIMALS } from "@/lib/catalog";
-import { send } from "@/lib/client-api";
+import { FREQUENCIES } from "@/lib/catalog";
+import { uuid } from "@/lib/outbox";
 import { MethodGrid } from "../forms/method-grid";
 import type { ExpenseLookups, PartyBrief } from "@/server/queries";
 import { PartyPicker } from "../forms/party-picker";
 import { useApp } from "../shell/app-provider";
 import { Button, cn, ErrorText, Field, FlowHeader, InfoBanner, inputClass, StickyFooter } from "../ui/core";
+import { RestockSection, type RestockLine } from "./expense/restock-section";
+import { submitOrQueue } from "./resilient-submit";
 import { CategoryIcon } from "../ui/icons";
-import { Chips, MoneyInput, PillToggle, Stepper } from "../ui/inputs";
+import { Chips, MoneyInput, PillToggle } from "../ui/inputs";
 import { Sheet } from "../ui/sheet";
 
-export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate }: { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string }) {
+type Props = { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string };
+
+/** New expense. When a submit is queued offline the form is remounted (fresh state, new clientRef). */
+export function ExpenseFlow(props: Props) {
+  const [run, setRun] = useState(0);
+  return <ExpenseForm key={run} {...props} onQueued={() => setRun((n) => n + 1)} />;
+}
+
+function ExpenseForm({ lookups, initialSupplier, initialDebt, defaultDate, onQueued }: Props & { onQueued: () => void }) {
   const router = useRouter();
-  const { today, toast } = useApp();
+  const { today, toast, session } = useApp();
   const t = useTranslations("expenses");
+  const ts = useTranslations("sales");
   const tc = useTranslations("catalog");
   const tCommon = useTranslations("common");
   const fmt = useFmt();
   const [status, setStatus] = useState<"PAID" | "CREDIT">(initialDebt ? "CREDIT" : "PAID");
   const [date, setDate] = useState(defaultDate ?? today);
+  const [dueDate, setDueDate] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [catOpen, setCatOpen] = useState(false);
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
   const [supplierId, setSupplierId] = useState(initialSupplier?.id ?? "");
   const [description, setDescription] = useState("");
-  const [restock, setRestock] = useState<{ productId: string; quantity: number }[]>([]);
+  const [restock, setRestock] = useState<RestockLine[]>([]);
   const [repeat, setRepeat] = useState<"NONE" | "WEEKLY" | "BIWEEKLY" | "MONTHLY">("NONE");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // One id per expense being entered, kept across retries: the server records it once.
+  const clientRef = useRef<string | null>(null);
 
   const category = lookups.categories.find((c) => c.id === categoryId);
-  const stockable = lookups.products;
-  const estimated = restock.reduce((s, r) => s + Math.round((lookups.products.find((p) => p.id === r.productId)?.costPrice ?? 0) * r.quantity), 0);
   const valid = !!categoryId && !!amount && (status === "PAID" || !!supplierId);
 
   async function submit() {
@@ -47,8 +59,9 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
     if (!categoryId) return setError(t("errors.selectCategory"));
     if (!amount) return setError(t("errors.enterValue"));
     if (status === "CREDIT" && !supplierId) return setError(t("errors.selectSupplier"));
-    setBusy(true);
-    const { data, error } = await send<{ number: number }>("POST", "/api/expenses", {
+    clientRef.current ??= uuid();
+    const body = {
+      clientRef: clientRef.current,
       date,
       status,
       categoryId,
@@ -56,12 +69,19 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
       method,
       supplierId: supplierId || null,
       description: description || null,
-      restock: category?.isPurchase ? restock.filter((r) => r.productId && r.quantity > 0) : [],
+      dueDate: status === "CREDIT" && dueDate ? dueDate : null,
+      restock: category?.isPurchase ? restock.filter((r) => r.quantity > 0).map((r) => ({ productId: r.product.id, quantity: r.quantity })) : [],
       repeat: repeat === "NONE" ? null : repeat,
-    });
+    };
+    setBusy(true);
+    const r = await submitOrQueue<{ number: number }>({ kind: "expense", url: "/api/expenses", body, amount, businessId: session.business.id, userId: session.user.id, fallbackError: tCommon("error") });
     setBusy(false);
-    if (error || !data) return setError(error ?? tCommon("error"));
-    toast(t(repeat !== "NONE" ? "toast.createdRecurring" : "toast.created", { number: data.number, amount: fmt.cop(amount) }));
+    if ("queued" in r) {
+      toast(ts("outbox.savedOffline"));
+      return onQueued();
+    }
+    if ("error" in r) return setError(r.error);
+    toast(t(repeat !== "NONE" ? "toast.createdRecurring" : "toast.created", { number: r.data.number, amount: fmt.cop(amount) }));
     router.push(status === "CREDIT" ? `/deudas/pagar/${supplierId}` : `/balance?periodo=dia&fecha=${date}&tab=egresos`);
     router.refresh();
   }
@@ -121,6 +141,12 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
           <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder={t("flow.supplierPlaceholder")} />
         </Field>
 
+        {status === "CREDIT" ? (
+          <Field label={t("flow.dueDate")} hint={t("flow.dueDateHint")}>
+            <input type="date" className={inputClass} value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
+          </Field>
+        ) : null}
+
         <Field label={t("flow.concept")}>
           <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder={t("flow.conceptPlaceholder")} />
         </Field>
@@ -136,49 +162,7 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
           />
         </Field>
 
-        {category?.isPurchase && stockable.length > 0 ? (
-          <div className="rounded-2xl border border-line bg-white p-4">
-            <p className="flex items-center gap-2 text-[15px] font-semibold">
-              <PackagePlus size={19} /> {t("flow.restockTitle")}
-            </p>
-            <p className="mt-0.5 text-sm text-muted">{t("flow.restockHint")}</p>
-            <div className="mt-3 space-y-3">
-              {restock.map((r, i) => {
-                const p = lookups.products.find((x) => x.id === r.productId);
-                return (
-                  <div key={i} className="flex flex-wrap items-center gap-2">
-                    <select className={cn(inputClass, "min-w-0 flex-1")} value={r.productId} onChange={(e) => setRestock((a) => a.map((x, j) => (j === i ? { ...x, productId: e.target.value } : x)))}>
-                      <option value="">{t("flow.product")}</option>
-                      {stockable.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                    <Stepper size="sm" value={r.quantity} min={0} decimals={p ? UNIT_DECIMALS[p.unit] : false} label={tCommon("quantity")} onChange={(n) => setRestock((a) => a.map((x, j) => (j === i ? { ...x, quantity: n } : x)))} />
-                    <button type="button" onClick={() => setRestock((a) => a.filter((_, j) => j !== i))} className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-surface" aria-label={tCommon("remove")}>
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                );
-              })}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Button variant="soft" size="sm" onClick={() => setRestock((a) => [...a, { productId: "", quantity: 1 }])}>
-                  <Plus size={16} /> {t("flow.addProduct")}
-                </Button>
-                {estimated > 0 ? (
-                  <button type="button" onClick={() => setAmount(estimated)} className="text-sm text-muted">
-                    {t.rich("flow.estimatedCost", {
-                      amount: fmt.cop(estimated),
-                      b: (c) => <span className="font-semibold text-ink tnum">{c}</span>,
-                      u: (c) => <span className="font-semibold text-ink underline">{c}</span>,
-                    })}
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        ) : null}
+        {category?.isPurchase && lookups.hasStockable ? <RestockSection lines={restock} onChange={setRestock} onUseEstimate={setAmount} /> : null}
 
         <ErrorText>{error}</ErrorText>
         <StickyFooter>
@@ -197,7 +181,6 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
                 onClick={() => {
                   setCategoryId(c.id);
                   setCatOpen(false);
-                  if (c.isPurchase && restock.length === 0 && stockable[0]) setRestock([{ productId: stockable[0].id, quantity: 1 }]);
                 }}
                 className={cn("flex w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-surface", c.id === categoryId && "bg-surface")}
               >

@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useFmt } from "@/i18n/client";
 import { UNIT_DECIMALS, UNITS } from "@/lib/catalog";
+import { isTaxRate, TAX_RATES, type TaxRate } from "@/lib/tax";
+import { BarcodeScanButton } from "../barcode-scanner";
 import { send } from "@/lib/client-api";
 import { FEATURES } from "@/lib/features";
 import { ComingSoon } from "../ui/coming-soon";
@@ -27,7 +29,10 @@ async function resize(file: File, errorMessage: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(errorMessage))), "image/webp", 0.85));
 }
 
-export function ProductForm({ product }: { product?: ProductDTO }) {
+/** `taxRate`/`favorite` may come from the DTO or be passed alongside it by the edit page. */
+type EditableProduct = ProductDTO & { taxRate?: number; favorite?: boolean };
+
+export function ProductForm({ product }: { product?: EditableProduct }) {
   const router = useRouter();
   const { toast } = useApp();
   const t = useTranslations("inventory");
@@ -48,6 +53,8 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
     const v = String(product?.lowStockThreshold ?? 5);
     return fmt.locale === "en" ? v : v.replace(".", ",");
   });
+  const [taxRate, setTaxRate] = useState<TaxRate>(isTaxRate(product?.taxRate) ? product.taxRate : 0);
+  const [favorite, setFavorite] = useState(product?.favorite ?? false);
   const [imageId, setImageId] = useState<string | null>(product?.imageId ?? null);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -93,6 +100,8 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
       costPrice: costPrice ?? 0,
       lowStockThreshold: parseQty(threshold, decimals) ?? 0,
       imageId,
+      taxRate,
+      favorite,
     };
     const res = product ? await send("PATCH", `/api/products/${product.id}`, body) : await send("POST", "/api/products", { ...body, stockQty: parseQty(stock, decimals) ?? 0 });
     setBusy(false);
@@ -175,6 +184,15 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
           <MoneyInput value={costPrice} onChange={setCostPrice} />
         </Field>
       </div>
+      <Field label={t("form.taxRate")} hint={t("form.taxRateHint")}>
+        <select className={inputClass} value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value) as TaxRate)}>
+          {TAX_RATES.map((r) => (
+            <option key={r} value={r}>
+              {t(`form.taxOption.${r}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("form.soldBy")}>
           <select className={inputClass} value={unit} onChange={(e) => setUnit(e.target.value as ProductUnit)}>
@@ -218,8 +236,14 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
         <textarea className={cn(inputClass, "h-24 py-3")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder={t("form.descriptionPlaceholder")} />
       </Field>
       <Field label={t("form.sku")}>
-        <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} />
+        <div className="flex gap-2">
+          <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} inputMode="text" autoComplete="off" />
+          <BarcodeScanButton onDetected={(code) => setSku(code.slice(0, 60))} />
+        </div>
       </Field>
+      <Card className="p-4">
+        <Toggle checked={favorite} onChange={setFavorite} label={t("form.favorite")} description={t("form.favoriteHint")} />
+      </Card>
 
       <ErrorText>{error}</ErrorText>
       <StickyFooter>

@@ -1,7 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { ZodError, type core } from "zod";
 import { hasErrorKey, translateError, type ErrorParams } from "@/i18n/errors";
+import { errorFields, log } from "@/server/log";
 
 /**
  * Expected, user-facing error. `message` is a key of the `errors` message namespace
@@ -36,16 +37,75 @@ export async function readJson(req: Request): Promise<unknown> {
   }
 }
 
+/**
+ * Keeps only the keys the client actually sent. Zod 4 applies `.default()`s even inside
+ * `.partial()`, so a PATCH of one field would otherwise reset every defaulted field.
+ */
+export function sentOnly<T extends object>(parsed: T, raw: unknown): Partial<T> {
+  const sent = raw && typeof raw === "object" ? new Set(Object.keys(raw)) : new Set<string>();
+  return Object.fromEntries(Object.entries(parsed).filter(([k]) => sent.has(k))) as Partial<T>;
+}
+
 async function errorBody(key: string, params?: ErrorParams, extra?: Record<string, unknown>) {
   return { error: await translateError(key, params), ...extra };
+}
+
+type Issue = core.$ZodIssue;
+const SIZED = new Set(["string", "number", "int", "bigint", "array", "set"]);
+const FORMATS = new Set(["email", "uuid", "guid", "url", "cuid", "cuid2", "date", "datetime", "time", "regex"]);
+
+/**
+ * Maps one of Zod's built-in issues (whose English message is not one of our keys) to a
+ * specific `errors.validation.zod.*` key + params. `field` is filled in by the caller.
+ * Returns null when there is nothing more specific than "check the field".
+ */
+export function zodIssueKey(issue: Issue): { key: string; params: ErrorParams } | null {
+  const z = "validation.zod";
+  const kind = (origin: string) => (origin === "int" || origin === "bigint" ? "number" : origin === "set" ? "array" : origin);
+  switch (issue.code) {
+    case "too_small": {
+      if (!SIZED.has(issue.origin)) return null;
+      const min = Number(issue.minimum);
+      // `.min(1)` on a string/array is how required fields are written.
+      if (min === 1 && issue.origin === "string") return { key: `${z}.required`, params: {} };
+      const k = kind(issue.origin);
+      return { key: `${z}.tooSmall.${k === "number" && issue.inclusive === false ? "numberExclusive" : k}`, params: { minimum: min } };
+    }
+    case "too_big": {
+      if (!SIZED.has(issue.origin)) return null;
+      const k = kind(issue.origin);
+      return { key: `${z}.tooBig.${k === "number" && issue.inclusive === false ? "numberExclusive" : k}`, params: { maximum: Number(issue.maximum) } };
+    }
+    case "invalid_type":
+      // Zod 4 omits the input from issues; a missing value says "received undefined".
+      if (/received undefined/.test(issue.message)) return { key: `${z}.required`, params: {} };
+      if (["number", "int", "bigint"].includes(issue.expected)) return { key: `${z}.invalidType.number`, params: {} };
+      if (["string", "boolean", "array", "date"].includes(issue.expected)) return { key: `${z}.invalidType.${issue.expected}`, params: {} };
+      return { key: `${z}.invalidType.other`, params: {} };
+    case "invalid_value":
+      return { key: `${z}.invalidValue`, params: {} };
+    case "invalid_format":
+      return { key: `${z}.invalidFormat.${FORMATS.has(issue.format) ? issue.format.replace(/^(guid|cuid2?)$/, "uuid").replace(/^datetime$/, "date") : "other"}`, params: {} };
+    case "not_multiple_of":
+      return { key: `${z}.notMultipleOf`, params: { step: Number(issue.divisor) } };
+    case "unrecognized_keys":
+      return { key: `${z}.unrecognizedKeys`, params: { keys: issue.keys.join(", ") } };
+    default:
+      return null;
+  }
 }
 
 export async function toErrorResponse(err: unknown) {
   if (err instanceof ZodError) {
     const issue = err.issues[0];
-    // Our schemas use error keys; Zod's built-in messages (English) become a translated generic one.
+    // Our schemas use error keys; Zod's built-in messages (English) are mapped to translated ones.
     if (issue && (await hasErrorKey(issue.message))) return NextResponse.json(await errorBody(issue.message, undefined, { issues: err.issues }), { status: 400 });
     const field = issue?.path.filter((p) => typeof p === "string").at(-1);
+    const mapped = issue ? zodIssueKey(issue) : null;
+    if (mapped) {
+      const name = field ? String(field) : await translateError("validation.zod.thisField");
+      return NextResponse.json(await errorBody(mapped.key, { ...mapped.params, field: name }, { issues: err.issues }), { status: 400 });
+    }
     return NextResponse.json(await errorBody(field ? "invalidField" : "invalidData", field ? { field: String(field) } : undefined, { issues: err.issues }), { status: 400 });
   }
   if (err instanceof AppError) return NextResponse.json(await errorBody(err.message, err.params, err.code ? { code: err.code } : undefined), { status: err.status });
@@ -56,12 +116,12 @@ export async function toErrorResponse(err: unknown) {
     if (err.code === "P2034") return NextResponse.json(await errorBody("concurrentWrite"), { status: 409 });
   }
   if (err instanceof Prisma.PrismaClientInitializationError) {
+    log.error("db.unavailable", errorFields(err));
     return NextResponse.json(await errorBody("databaseUnavailable"), { status: 503 });
   }
-  console.error(err);
+  log.error("api.unexpected", errorFields(err));
   return NextResponse.json(await errorBody("unexpected"), { status: 500 });
 }
-
 export function route<Ctx>(handler: (req: Request, ctx: Ctx) => Promise<Response>) {
   return async (req: Request, ctx: Ctx) => {
     try {

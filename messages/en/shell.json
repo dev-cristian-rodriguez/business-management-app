@@ -15,14 +15,18 @@
     "quotes": "Quotes",
     "cash": "Cash closing",
     "settings": "Settings",
-    "more": "More"
+    "more": "More",
+    "activity": "Activity",
+    "reports": "Reports"
   },
   "navDesc": {
     "customers": "Contacts, debts and purchase history",
     "suppliers": "Who sells to you and how much you owe",
     "quotes": "Create, share and turn into a sale",
     "cash": "Balance the day's cash",
-    "settings": "Business, team, categories and account"
+    "settings": "Business, team, categories and account",
+    "activity": "Who did what: sales, edits and deletions",
+    "reports": "Sales, profit and trends by period"
   },
   "sidebar": {
     "general": "General",
@@ -44,9 +48,18 @@
   "saleChooser": {
     "title": "New sale",
     "subtitle": "Choose the type of sale you want to record.",
-    "products": { "title": "Product sale", "body": "Record a sale by picking products from your inventory." },
-    "free": { "title": "Quick sale", "body": "Record income without picking products from your inventory." },
-    "quotes": { "title": "Quotes", "body": "Create quotes for your customers and share them." }
+    "products": {
+      "title": "Product sale",
+      "body": "Record a sale by picking products from your inventory."
+    },
+    "free": {
+      "title": "Quick sale",
+      "body": "Record income without picking products from your inventory."
+    },
+    "quotes": {
+      "title": "Quotes",
+      "body": "Create quotes for your customers and share them."
+    }
   },
   "more": {
     "metaTitle": "More",

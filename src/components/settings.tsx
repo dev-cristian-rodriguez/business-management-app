@@ -1,7 +1,8 @@
 "use client";
 
 import type { Role } from "@prisma/client";
-import { Archive, ArchiveRestore, Building2, Check, ImageIcon, Plus, Trash2, UserPlus } from "lucide-react";
+import { Archive, ArchiveRestore, Building2, Check, Download, FileText, ImageIcon, Plus, ShieldCheck, Trash2, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { ComingSoon } from "./ui/coming-soon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { BUSINESS_TYPES, CATEGORY_ICONS } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { LanguageSwitcher } from "./language-switcher";
 import { useApp } from "./shell/app-provider";
-import { Avatar, Badge, Button, Card, cn, ErrorText, Field, inputClass } from "./ui/core";
+import { Avatar, Badge, Button, buttonClass, Card, cn, ErrorText, Field, inputClass } from "./ui/core";
 import { CategoryIcon } from "./ui/icons";
 import { Toggle } from "./ui/inputs";
 import { Sheet } from "./ui/sheet";
@@ -319,7 +320,112 @@ export function AccountSettings({ user }: { user: { name: string; email: string 
           </Button>
         </form>
       </Card>
+      <DataExportCard />
+      <LegalCard />
+      <DeleteAccountCard />
     </div>
+  );
+}
+
+/** Ley 1581 access right: the owner downloads every record of the active business as JSON. */
+function DataExportCard() {
+  const { session } = useApp();
+  const t = useTranslations("account.settings");
+  const isOwner = session.role === "OWNER";
+  return (
+    <Card className="p-5">
+      <p className="font-semibold">{t("dataTitle")}</p>
+      <p className="mb-4 text-sm text-muted">{t("dataBody", { business: session.business.name })}</p>
+      {isOwner ? (
+        <a href="/api/account/export" download className={buttonClass("outline")}>
+          <Download size={18} /> {t("download")}
+        </a>
+      ) : (
+        <p className="text-sm text-muted">{t("ownerOnly")}</p>
+      )}
+    </Card>
+  );
+}
+
+function LegalCard() {
+  const t = useTranslations("account.settings");
+  const tl = useTranslations("legal.common");
+  return (
+    <Card className="p-5">
+      <p className="font-semibold">{t("legalTitle")}</p>
+      <p className="mb-3 text-sm text-muted">{t("legalBody")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/terminos" target="_blank" className={buttonClass("soft", "sm")}>
+          <FileText size={16} /> {tl("terms")}
+        </Link>
+        <Link href="/privacidad" target="_blank" className={buttonClass("soft", "sm")}>
+          <ShieldCheck size={16} /> {tl("privacy")}
+        </Link>
+      </div>
+    </Card>
+  );
+}
+
+/** Danger zone: permanent deletion, confirmed with the current password. */
+function DeleteAccountCard() {
+  const t = useTranslations("account.settings");
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const r = await send("DELETE", "/api/account", { password });
+    if (r.error) {
+      setBusy(false);
+      return setError(r.error);
+    }
+    window.location.href = "/login";
+  }
+
+  return (
+    <Card className="border-expense/30 p-5">
+      <p className="font-semibold text-expense">{t("deleteTitle")}</p>
+      <p className="mt-1 text-sm text-muted">{t("deleteBody")}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+        <li>{t("deleteSolo")}</li>
+        <li>{t("deleteMemberships")}</li>
+        <li>{t("deleteAccount")}</li>
+      </ul>
+      <p className="mt-3 text-sm font-medium text-ink">{t("deleteOwnerNote")}</p>
+      <Button variant="danger" className="mt-4" onClick={() => setOpen(true)}>
+        <Trash2 size={18} /> {t("deleteButton")}
+      </Button>
+      <Sheet
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setPassword("");
+          setError(null);
+        }}
+        title={t("confirmTitle")}
+        subtitle={t("confirmBody")}
+      >
+        <form className="space-y-4" onSubmit={confirm}>
+          <Field label={t("confirmPassword")} required>
+            <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus />
+          </Field>
+          <ErrorText>{error}</ErrorText>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="soft" size="lg" onClick={() => setOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button type="submit" variant="expense" size="lg" disabled={busy || !password}>
+              {busy ? t("deleting") : t("confirmSubmit")}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </Card>
   );
 }
 

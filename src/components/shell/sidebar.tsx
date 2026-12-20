@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { APP_NAME } from "@/lib/brand";
 import { useApp } from "./app-provider";
 import { BusinessSwitcher, logout } from "./business-switcher";
-import { isActive, MAIN_NAV, MORE_NAV, type NavItem } from "./nav";
+import { isActive, MAIN_NAV, moreNavFor, type NavItem } from "./nav";
 import { Avatar, cn } from "../ui/core";
 import { Logo } from "../ui/logo";
 
@@ -51,7 +51,7 @@ export function Sidebar() {
           <NavLink key={n.href} href={n.href} k={n.key} icon={n.icon} />
         ))}
         <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-subtle">{t("management")}</p>
-        {MORE_NAV.map((n) => (
+        {moreNavFor(session.role).map((n) => (
           <NavLink key={n.href} href={n.href} k={n.key} icon={n.icon} />
         ))}
       </nav>

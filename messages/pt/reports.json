@@ -1,0 +1,71 @@
+{
+  "title": "Relatórios",
+  "comparison": {
+    "title": "Este período vs. o anterior",
+    "vs": "Comparado com {from} – {to}",
+    "metric": {
+      "income": "Receitas",
+      "expenses": "Despesas",
+      "profit": "Lucro",
+      "sales": "Vendas",
+      "avgTicket": "Ticket médio"
+    },
+    "new": "Novo",
+    "same": "Sem mudança",
+    "before": "Antes: {value}",
+    "hint": "Receitas e despesas contam as transações pagas, como no Balanço. Lucro = receitas − despesas. As vendas incluem vendas a prazo."
+  },
+  "products": {
+    "title": "Lucro por produto",
+    "titleNoCost": "Vendas por produto",
+    "subtitle": "Produtos vendidos no período, já com os descontos",
+    "csv": "CSV",
+    "emptyTitle": "Nenhuma venda de produtos neste período",
+    "emptyMessage": "As vendas dos produtos do seu estoque aparecerão aqui.",
+    "col": {
+      "product": "Produto",
+      "units": "Vendido",
+      "revenue": "Vendas",
+      "cost": "Custo",
+      "profit": "Lucro",
+      "margin": "Margem"
+    },
+    "salesCount": "{count, plural, one {# venda} other {# vendas}}",
+    "total": "Total"
+  },
+  "best": {
+    "title": "Mais vendidos",
+    "subtitle": "Top 10 produtos no período",
+    "byUnits": "Por quantidade",
+    "byRevenue": "Por vendas"
+  },
+  "time": {
+    "weekdayTitle": "Vendas por dia da semana",
+    "hourTitle": "Vendas por horário",
+    "subtitle": "Valor vendido no período",
+    "peakDay": "Dia com mais vendas: {day}",
+    "peakHour": "Horário com mais vendas: {from}:00–{to}:00",
+    "emptyTitle": "Nenhuma venda neste período",
+    "barTitle": "{label}: {amount} · {count, plural, one {# venda} other {# vendas}}"
+  },
+  "customers": {
+    "title": "Melhores clientes",
+    "subtitle": "Por compras no período",
+    "emptyTitle": "Nenhuma venda para clientes neste período",
+    "emptyMessage": "Escolha um cliente ao vender para ver quem compra mais.",
+    "owes": "Deve {amount}",
+    "noDebt": "Sem dívida"
+  },
+  "csv": {
+    "filename": "lucro_por_produto",
+    "product": "Produto",
+    "unit": "Unidade",
+    "units": "Quantidade vendida",
+    "sales": "Vendas",
+    "revenue": "Receita",
+    "cost": "Custo",
+    "profit": "Lucro",
+    "margin": "Margem %",
+    "total": "Total"
+  }
+}

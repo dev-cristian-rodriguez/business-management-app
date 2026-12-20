@@ -1,0 +1,71 @@
+{
+  "title": "Reportes",
+  "comparison": {
+    "title": "Este periodo vs. el anterior",
+    "vs": "Comparado con {from} – {to}",
+    "metric": {
+      "income": "Ingresos",
+      "expenses": "Gastos",
+      "profit": "Ganancia",
+      "sales": "Ventas",
+      "avgTicket": "Ticket promedio"
+    },
+    "new": "Nuevo",
+    "same": "Sin cambios",
+    "before": "Antes: {value}",
+    "hint": "Ingresos y gastos cuentan las transacciones pagadas, como en Balance. Ganancia = ingresos − gastos. Las ventas incluyen las ventas a crédito."
+  },
+  "products": {
+    "title": "Ganancia por producto",
+    "titleNoCost": "Ventas por producto",
+    "subtitle": "Productos vendidos en el periodo, descontando los descuentos",
+    "csv": "CSV",
+    "emptyTitle": "No hay ventas de productos en este periodo",
+    "emptyMessage": "Aquí verás las ventas de los productos de tu inventario.",
+    "col": {
+      "product": "Producto",
+      "units": "Vendido",
+      "revenue": "Ventas",
+      "cost": "Costo",
+      "profit": "Ganancia",
+      "margin": "Margen"
+    },
+    "salesCount": "{count, plural, one {# venta} other {# ventas}}",
+    "total": "Total"
+  },
+  "best": {
+    "title": "Más vendidos",
+    "subtitle": "Top 10 de productos en el periodo",
+    "byUnits": "Por cantidad",
+    "byRevenue": "Por ventas"
+  },
+  "time": {
+    "weekdayTitle": "Ventas por día de la semana",
+    "hourTitle": "Ventas por hora del día",
+    "subtitle": "Monto vendido en el periodo",
+    "peakDay": "Día con más ventas: {day}",
+    "peakHour": "Hora con más ventas: {from}:00–{to}:00",
+    "emptyTitle": "No hay ventas en este periodo",
+    "barTitle": "{label}: {amount} · {count, plural, one {# venta} other {# ventas}}"
+  },
+  "customers": {
+    "title": "Mejores clientes",
+    "subtitle": "Por compras en el periodo",
+    "emptyTitle": "No hay ventas a clientes en este periodo",
+    "emptyMessage": "Elige un cliente al vender para ver quién te compra más.",
+    "owes": "Debe {amount}",
+    "noDebt": "Sin deuda"
+  },
+  "csv": {
+    "filename": "ganancia_por_producto",
+    "product": "Producto",
+    "unit": "Unidad",
+    "units": "Cantidad vendida",
+    "sales": "Ventas",
+    "revenue": "Ingresos",
+    "cost": "Costo",
+    "profit": "Ganancia",
+    "margin": "Margen %",
+    "total": "Total"
+  }
+}

@@ -10,3 +10,15 @@ coverage
 
 # local mock-S3 objects
 .data
+
+# Environment files with real secrets (keep only the example)
+.env.*
+!.env.example
+
+# Playwright output
+test-results
+playwright-report
+blob-report
+
+# Database dumps from scripts/backup-db.sh
+backups

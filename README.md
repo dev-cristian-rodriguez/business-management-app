@@ -36,7 +36,28 @@ Other scripts:
 | `npm run db:migrate:dev` | After editing `prisma/schema.prisma`: create a new migration and apply it. |
 | `npm run db:reset` | **Drops all data**, re-applies the migrations and re-seeds. |
 
-CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests (with a Postgres service), build and a seed smoke test on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests with coverage (with a Postgres service), build and a seed smoke test on every push and pull request. Separate jobs run the Playwright end-to-end suite and build the Docker image.
+
+## Testing
+
+- `npm test` runs the unit tests and the ledger integration tests against Postgres. `npm run test:coverage` runs the same tests and adds a v8 coverage report: a summary in the terminal, and HTML in `coverage/index.html`.
+- `tests/unit/no-hardcoded-text.test.ts` fails if any `.tsx` file contains user-facing text that isn't in `messages/`. It prints `file:line` for each hit.
+- End-to-end tests (Playwright, Chromium, with a mobile and a desktop viewport) live in `e2e/`. They drive the real app with the demo data:
+
+  ```bash
+  npm run db:migrate && npm run db:seed        # demo accounts must exist
+  npm run build
+  npx playwright install --with-deps chromium  # once
+  E2E_START_SERVER=1 npm run test:e2e          # starts `next start -p 3100` and runs every spec
+  # or, against an app that is already running:
+  E2E_BASE_URL=http://localhost:3000 npm run test:e2e
+  ```
+
+  The report and traces go to `test-results/`. Open the report with `npx playwright show-report test-results/report`.
+
+## Deployment
+
+Docker image (Next.js standalone, non-root), `docker-compose.prod.yml` (app + Postgres + migrations), backups and restores, environment variables, health checks and an upgrade checklist: see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Features
 
@@ -53,7 +74,14 @@ CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests 
 - **Gastos recurrentes**: rent, payroll, utilities. They are never booked on their own: when one comes due it shows on Inicio, and you confirm it with one tap (or skip it). Any expense can also be marked "Repetir".
 - **Cierre de caja**: cash received and paid for the day by payment method, the cash expected in the drawer, and the counted amount with the difference (sobrante/faltante). Keeps a history of closings.
 - **Installable (PWA)**: add the app to your home screen or desktop. Shows an offline page when there's no connection, and financial data is never served from cache.
-- **Coming soon (needs S3)**: product photos, business logo and PDF downloads are built behind feature flags and appear as "Próximamente". Printing (Imprimir → Save as PDF) works today.
+- **Reportes**: profit and margin per product, best sellers, sales by weekday and hour, this period against the previous one, and top customers. CSV export. Employees don't see cost or profit.
+- **Actividad** (owners and admins): an activity log of who recorded, edited or deleted what, and when. A deleted transaction keeps a full snapshot, so nothing disappears without a trace.
+- **Selling faster**: favorite products pinned at the top, phone-camera barcode scanning (in browsers that support BarcodeDetector), and product search on the server for large catalogs.
+- **Credit**: an optional credit limit per client, enforced on credit sales. Debts can have a due date, and overdue or old debts are listed with one-tap WhatsApp reminders.
+- **IVA**: a tax rate per product (0/5/19%, included in the price). The receipt shows the base and IVA per rate, plus the business NIT. This is not a DIAN electronic invoice.
+- **Unreliable connections**: if the connection drops while you save, the sale or expense is kept on the device and synced when you're back online. A client-generated key means a retry never records it twice. Pages themselves still need a connection.
+- **Accounts**: forgot and reset password and email verification, sent by a pluggable mailer (in development it writes to `.data/mail-outbox/`). Terms are accepted at sign-up, with privacy and terms pages for Colombia's Ley 1581. You can export all your data as JSON or delete your account.
+- **Coming soon (needs S3)**: product photos and the business logo are built behind feature flags and show as "Próximamente". PDF receipts and quotes are generated in-app with pdf-lib but stay behind their flag as well. Printing (Imprimir → Save as PDF) works today.
 
 ## Architecture
 
@@ -68,6 +96,10 @@ CI (`.github/workflows/ci.yml`) runs schema validation, type check, lint, tests 
   - API errors are message keys, translated per request.
   - To add a language, add it to `src/i18n/config.ts`, copy `messages/en`, and add a row to the formatting table in `src/lib/format.ts`.
   - URLs stay in Spanish (`/ventas/nueva`).
+- **Ledger** (`src/server/ledger/`): one module per area (sales, expenses, debts, transactions, inventory, quotes, recurring, cash). Every write runs in a database transaction and appends an `AuditLog` entry in that same transaction.
+- **Security**: CSP, HSTS (production), frame and permissions headers (`next.config.ts`). Login, sign-up and reset are rate-limited in Postgres, so the limits are shared by every instance. Partial updates only touch the fields that were sent (`sentOnly`).
+- **Observability**: one structured JSON log line per server error (`src/instrumentation.ts`, `src/server/log.ts`). `GET /api/health` checks the database.
+- **Email** (`src/server/mail`): `MAIL_DRIVER=mock` (the default) writes each email to `.data/mail-outbox/`. Implement `smtp.ts` and set `MAIL_DRIVER=smtp` for real delivery, and set `APP_URL` so links point to your domain.
 - **Database migrations** live in `prisma/migrations` (the baseline is `0_init`). Change the schema, then run `npm run db:migrate:dev`, and commit the generated SQL.
 - **File storage** (`src/server/storage`): the app only talks to an `ObjectStorage` interface with S3 semantics (`put`, `get`, `head`, `delete`, `signedUrl`). `STORAGE_DRIVER=mock-s3` (the default) simulates the bucket on disk under `.data/mock-s3/`, with ETags, NoSuchKey and logged calls. `s3.ts` is the real driver, ready to implement once the bucket exists. Postgres keeps only the metadata (`StoredFile`: key, type, size). Keys are scoped per tenant: `businesses/{id}/products/{uuid}.webp`. File types are checked from their content, not the declared type. Photos uploaded but never attached to a product are cleaned up after 24 hours.
 - **Feature flags** (`src/lib/features.ts`): `NEXT_PUBLIC_FEATURE_FILE_UPLOADS` and `NEXT_PUBLIC_FEATURE_PDF`. While they're off, the UI shows "Próximamente" and the API answers `503 FEATURE_UNAVAILABLE`.

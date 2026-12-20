@@ -1,0 +1,175 @@
+{
+  "common": {
+    "draftNotice": "Template: this text is a generic starting point and must be reviewed by a lawyer and completed with the company's details (the fields in brackets) before it is used in production.",
+    "lastUpdated": "Last updated: {date}",
+    "back": "Back",
+    "contents": "Contents",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy"
+  },
+  "terms": {
+    "metaTitle": "Terms of Service",
+    "title": "Terms of Service",
+    "intro": "These terms govern the use of Business Management (the “Service”), a web application for small businesses to record sales, expenses, debts, inventory and contacts. By creating an account you accept them. If you don't agree, don't use the Service.",
+    "sections": [
+      {
+        "title": "1. Who provides the Service",
+        "body": [
+          "The Service is provided by [Company legal name], identified with NIT [number], with its address at [address], Colombia (“we”). You can contact us at [contact@yourdomain.com]."
+        ]
+      },
+      {
+        "title": "2. Your account",
+        "body": [
+          "You must be of legal age and give truthful information when you sign up. You are responsible for keeping your password secret and for everything done with your account.",
+          "The owner of a business can invite members and assign them roles. The owner is responsible for the people they give access to and for removing access when it is no longer needed.",
+          "Tell us right away at [contact@yourdomain.com] if you suspect someone else is using your account."
+        ]
+      },
+      {
+        "title": "3. Acceptable use",
+        "body": [
+          "You agree not to use the Service for illegal activities, to record information you have no right to process, to try to access other users' data, to interfere with the Service's operation or security, or to resell it without our written permission."
+        ]
+      },
+      {
+        "title": "4. Your information",
+        "body": [
+          "The records you enter (sales, expenses, products, clients, suppliers, etc.) belong to you. We only use them to provide the Service, as described in the Privacy Policy.",
+          "When you record personal data of your clients or suppliers, you act as the data controller of that information under Ley 1581 de 2012 and you must have the authorizations the law requires. We process that data only on your behalf, as a data processor.",
+          "You can download your business's data at any time from Settings and delete your account from the same place."
+        ]
+      },
+      {
+        "title": "5. Not professional advice",
+        "body": [
+          "The Service is a bookkeeping aid. Reports, balances and calculations (including VAT breakdowns) are informative and don't replace the advice of a public accountant or compliance with your tax obligations before the DIAN. The Service is not an electronic invoicing system."
+        ]
+      },
+      {
+        "title": "6. Plans and payments",
+        "body": [
+          "[Describe here whether the Service is free or paid, prices, billing period, renewals, cancellations and refunds, in line with Ley 1480 de 2011 (Consumer Statute) where applicable.]"
+        ]
+      },
+      {
+        "title": "7. Availability and changes to the Service",
+        "body": [
+          "We work to keep the Service available and your data safe, but we can't guarantee it will be uninterrupted or error-free. We may add, change or remove features; if a change significantly affects you, we'll notify you in advance."
+        ]
+      },
+      {
+        "title": "8. Limitation of liability",
+        "body": [
+          "To the extent permitted by Colombian law, we are not liable for indirect damages, lost profits or losses resulting from the use of the information you record. Nothing in these terms limits rights that the law grants you and that can't be waived."
+        ]
+      },
+      {
+        "title": "9. Termination",
+        "body": [
+          "You can stop using the Service and delete your account at any time. We may suspend or close accounts that seriously breach these terms, notifying you whenever possible so you can export your data."
+        ]
+      },
+      {
+        "title": "10. Changes to these terms",
+        "body": [
+          "We may update these terms. We'll publish the new version on this page with its date and, if the changes are significant, we'll let you know by email or in the app before they take effect."
+        ]
+      },
+      {
+        "title": "11. Applicable law",
+        "body": [
+          "These terms are governed by the laws of the Republic of Colombia. Any dispute will be submitted to the competent judges of [city], without prejudice to the consumer protection mechanisms available to you."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "metaTitle": "Privacy Policy",
+    "title": "Privacy Policy",
+    "intro": "This policy explains how we collect, use and protect personal data in Business Management, in compliance with Ley Estatutaria 1581 de 2012, Decreto 1377 de 2013 (compiled in Decreto 1074 de 2015) and the other Colombian rules on personal data protection (Habeas Data).",
+    "sections": [
+      {
+        "title": "1. Data controller",
+        "body": [
+          "Name: [Company legal name]. NIT: [number]. Address: [address, city], Colombia. Email for privacy matters: [privacy@yourdomain.com]. Phone: [phone number].",
+          "For the personal data of clients and suppliers that each business records in the Service, the business is the data controller and we act as the data processor on its behalf."
+        ]
+      },
+      {
+        "title": "2. Data we collect",
+        "body": [
+          "Account data: name, email address, password (stored only as an irreversible hash), language preference, and the dates you accepted these documents and verified your email.",
+          "Business data: business name, type, phone, address and tax ID, plus the records you enter (sales, expenses, debts, products, quotes, cash closings).",
+          "Third-party data you record: names, phones, emails, ID numbers and notes about your clients and suppliers.",
+          "Technical data: session identifiers, the browser's user agent, and IP addresses used to protect the Service against abuse (for example, limiting login attempts)."
+        ]
+      },
+      {
+        "title": "3. Purposes",
+        "body": [
+          "We use the data to: create and manage your account; provide the Service's features; send transactional emails (email verification, password reset, security notices); keep the Service secure and prevent fraud; provide support; comply with legal obligations; and, only if you authorize it separately, send you news about the Service.",
+          "We don't sell your personal data or use your business's records for advertising."
+        ]
+      },
+      {
+        "title": "4. Authorization",
+        "body": [
+          "When you create an account you give your prior, express and informed authorization for the processing described here. You can revoke it at any time, unless a legal or contractual duty requires us to keep the data."
+        ]
+      },
+      {
+        "title": "5. Your rights as a data subject",
+        "body": [
+          "Under article 8 of Ley 1581 de 2012 you have the right to: know, update and rectify your personal data; request proof of the authorization you gave; be informed, upon request, about how your data has been used; file complaints with the Superintendencia de Industria y Comercio (SIC) for violations of the law; revoke the authorization and/or request the deletion of your data when the constitutional and legal principles, rights and guarantees are not respected; and access your data free of charge."
+        ]
+      },
+      {
+        "title": "6. How to exercise your rights",
+        "body": [
+          "In the app: you can update your name and password in Settings › My account, download all your business's data (owners) and delete your account permanently.",
+          "By email: write to [privacy@yourdomain.com] from the email of your account, stating your full name, your request and, if applicable, the documents that support it.",
+          "We answer inquiries within ten (10) business days, extendable once by five (5) business days, and claims (correction, update, deletion or revocation) within fifteen (15) business days, extendable once by eight (8) business days, as provided by articles 14 and 15 of Ley 1581 de 2012. You must exhaust this procedure before filing a complaint with the SIC."
+        ]
+      },
+      {
+        "title": "7. Retention",
+        "body": [
+          "We keep your data while your account is active. When you delete your account, we delete your profile and every business where you are the only member, immediately. Backups are overwritten within [number] days. Records you created in businesses owned by others are kept by that business, without your account linked.",
+          "We may keep certain data longer only when a law requires it (for example, accounting or tax obligations) and only for the required period."
+        ]
+      },
+      {
+        "title": "8. Security",
+        "body": [
+          "We apply reasonable technical and organizational measures: encrypted connections (HTTPS), passwords stored with strong one-way hashing, single-use expiring links, data isolated per business, access by roles, limits against brute-force attacks and an activity log of changes. No system is perfectly secure; if an incident affects your data, we'll notify you and the SIC as required by law."
+        ]
+      },
+      {
+        "title": "9. Processors and international transfers",
+        "body": [
+          "To provide the Service we use providers that process data on our behalf, under confidentiality and security obligations: hosting and database ([provider, country]), email delivery ([provider, country]) and file storage ([provider, country]).",
+          "Some of these providers may be located outside Colombia. In that case we transfer data only to countries with an adequate level of protection or under the guarantees required by Colombian regulations."
+        ]
+      },
+      {
+        "title": "10. Cookies",
+        "body": [
+          "We only use essential cookies: one to keep your session signed in and one to remember your language. We don't use advertising or third-party tracking cookies."
+        ]
+      },
+      {
+        "title": "11. Minors",
+        "body": [
+          "The Service is intended for adults managing a business. We don't knowingly collect data from children or adolescents."
+        ]
+      },
+      {
+        "title": "12. Changes to this policy",
+        "body": [
+          "If we make substantial changes to this policy, we'll let you know by email or in the app before they apply and, when required, we'll ask for a new authorization."
+        ]
+      }
+    ]
+  }
+}

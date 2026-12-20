@@ -54,7 +54,17 @@
       "total": "*Total: {amount}*",
       "balanceDue": "Saldo pendente: {amount}",
       "paidWith": "Pago com: {methods}"
-    }
+    },
+    "tax": {
+      "title": "Detalhamento do IVA",
+      "rate": "Alíquota",
+      "base": "Base",
+      "iva": "IVA",
+      "exempt": "Isento",
+      "total": "Total",
+      "included": "Os preços incluem IVA."
+    },
+    "notInvoice": "Este comprovante não é uma nota fiscal eletrônica da DIAN."
   },
   "actions": {
     "receipt": "Comprovante",
@@ -71,5 +81,9 @@
     "amountLocked": "O valor de uma venda com produtos, com pagamento dividido ou de um pagamento de dívida não pode ser editado aqui: exclua a transação e crie-a novamente.",
     "deleteTitle": "Excluir a transação #{number}?",
     "deleteBody": "Os efeitos serão revertidos: as unidades voltam ao estoque, os pagamentos são descontados da dívida e o balanço é atualizado. Esta ação não pode ser desfeita."
+  },
+  "pdf": {
+    "receiptFilename": "comprovante",
+    "quoteFilename": "orcamento"
   }
 }

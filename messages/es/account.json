@@ -1,0 +1,89 @@
+{
+  "email": {
+    "greeting": "Hola, {name}:",
+    "linkFallback": "Si el botón no funciona, copia y pega este enlace en tu navegador:",
+    "footer": "Recibes este correo porque está vinculado a una cuenta de {app} ({email}).",
+    "reset": {
+      "subject": "Restablece tu contraseña de {app}",
+      "body": "Recibimos una solicitud para restablecer la contraseña de tu cuenta de {app}. Haz clic en el botón para elegir una nueva.",
+      "button": "Elegir una nueva contraseña",
+      "expiry": "Este enlace funciona una sola vez y vence en 60 minutos.",
+      "ignore": "Si no lo pediste, puedes ignorar este correo: tu contraseña no cambiará."
+    },
+    "verify": {
+      "subject": "Confirma tu correo en {app}",
+      "body": "¡Te damos la bienvenida a {app}! Confirma que este es tu correo para que puedas recuperar tu cuenta si alguna vez olvidas la contraseña.",
+      "button": "Confirmar mi correo",
+      "expiry": "Este enlace vence en 7 días.",
+      "ignore": "Si no creaste una cuenta, puedes ignorar este correo."
+    },
+    "passwordChanged": {
+      "subject": "Tu contraseña de {app} cambió",
+      "body": "La contraseña de tu cuenta de {app} se cambió el {when} (hora de Bogotá). Cerramos tu sesión en los demás dispositivos.",
+      "notYou": "Si no fuiste tú, restablece tu contraseña de inmediato y revisa quién tiene acceso a tu correo.",
+      "button": "Restablecer mi contraseña"
+    }
+  },
+  "forgot": {
+    "metaTitle": "Olvidé mi contraseña",
+    "title": "¿Olvidaste tu contraseña?",
+    "subtitle": "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva.",
+    "submit": "Enviar enlace",
+    "submitting": "Enviando...",
+    "sentTitle": "Revisa tu correo",
+    "sentBody": "Si existe una cuenta para {email}, le acabamos de enviar un enlace para restablecer la contraseña. Vence en 60 minutos. Revisa también la carpeta de spam.",
+    "backToLogin": "Volver a iniciar sesión",
+    "linkFromLogin": "¿Olvidaste tu contraseña?"
+  },
+  "reset": {
+    "metaTitle": "Elige una nueva contraseña",
+    "title": "Elige una nueva contraseña",
+    "subtitle": "Cerraremos tu sesión en todos los dispositivos y entrarás aquí con la nueva contraseña.",
+    "newPassword": "Nueva contraseña",
+    "confirm": "Repite la nueva contraseña",
+    "mismatch": "Las contraseñas no coinciden",
+    "submit": "Guardar contraseña",
+    "submitting": "Guardando...",
+    "invalidTitle": "Este enlace ya no funciona",
+    "invalidBody": "Los enlaces para restablecer funcionan una sola vez y vencen a los 60 minutos. Pide uno nuevo y usa el último correo que te enviemos.",
+    "requestNew": "Pedir un enlace nuevo"
+  },
+  "verify": {
+    "metaTitle": "Confirma tu correo",
+    "successTitle": "Correo confirmado",
+    "successBody": "¡Gracias! Tu correo quedó verificado.",
+    "failTitle": "No pudimos confirmar tu correo",
+    "failBody": "El enlace no es válido, ya se usó o venció. Inicia sesión y usa “Reenviar correo” en el aviso para recibir uno nuevo.",
+    "openApp": "Ir a la app"
+  },
+  "banner": {
+    "message": "Confirma tu correo: te enviamos un enlace a {email}.",
+    "resend": "Reenviar correo",
+    "sending": "Enviando...",
+    "sent": "Correo enviado. Revisa tu bandeja de entrada.",
+    "dismiss": "Cerrar"
+  },
+  "terms": {
+    "accept": "Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>, y autorizo el tratamiento de mis datos personales."
+  },
+  "settings": {
+    "dataTitle": "Tus datos",
+    "dataBody": "Descarga todo lo registrado en {business} (ventas, gastos, deudas, productos, contactos y más) en un archivo JSON.",
+    "download": "Descargar mis datos",
+    "ownerOnly": "Solo el propietario del negocio puede descargar sus datos.",
+    "legalTitle": "Legal",
+    "legalBody": "Cómo manejamos tu cuenta y la información de tu negocio.",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteBody": "Esto no se puede deshacer. Al eliminar tu cuenta se borra para siempre:",
+    "deleteSolo": "Cada negocio en el que eres el único miembro, con todos sus datos.",
+    "deleteMemberships": "Tu acceso a negocios de otras personas (los registros que creaste allí se conservan).",
+    "deleteAccount": "Tu perfil, tus sesiones y tu acceso.",
+    "deleteOwnerNote": "Si eres propietario de un negocio con otros miembros, primero quítalos del equipo.",
+    "deleteButton": "Eliminar mi cuenta",
+    "confirmTitle": "¿Eliminar tu cuenta?",
+    "confirmBody": "Si quieres guardar una copia, descarga tus datos antes. Escribe tu contraseña para confirmar.",
+    "confirmPassword": "Tu contraseña",
+    "confirmSubmit": "Eliminar para siempre",
+    "deleting": "Eliminando..."
+  }
+}

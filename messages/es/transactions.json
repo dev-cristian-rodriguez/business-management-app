@@ -54,7 +54,17 @@
       "total": "*Total: {amount}*",
       "balanceDue": "Saldo pendiente: {amount}",
       "paidWith": "Pagado con: {methods}"
-    }
+    },
+    "tax": {
+      "title": "Detalle de IVA",
+      "rate": "Tarifa",
+      "base": "Base",
+      "iva": "IVA",
+      "exempt": "Exento",
+      "total": "Total",
+      "included": "Los precios incluyen IVA."
+    },
+    "notInvoice": "Este comprobante no es una factura electrónica de la DIAN."
   },
   "actions": {
     "receipt": "Comprobante",
@@ -71,5 +81,9 @@
     "amountLocked": "El valor de una venta con productos, con pagos divididos o de un abono no se edita aquí: elimina la transacción y créala de nuevo.",
     "deleteTitle": "¿Eliminar la transacción #{number}?",
     "deleteBody": "Se revertirán sus efectos: las unidades vuelven al inventario, los abonos se restan de la deuda y el balance se actualiza. Esta acción no se puede deshacer."
+  },
+  "pdf": {
+    "receiptFilename": "comprobante",
+    "quoteFilename": "cotizacion"
   }
 }

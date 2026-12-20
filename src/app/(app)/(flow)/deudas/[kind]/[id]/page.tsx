@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { DebtDetail } from "@/components/debt-detail";
 import { FlowHeader } from "@/components/ui/core";
+import { todayKey } from "@/lib/dates";
 import { requirePage } from "@/server/auth";
 import { getPartyDebts } from "@/server/queries";
 
@@ -17,11 +18,12 @@ export default async function DebtDetailPage({ params }: { params: Promise<{ kin
       <DebtDetail
         kind={kind}
         party={{ id: data.party.id, name: data.party.name, phone: data.party.phone }}
-        debts={data.debts.map((d) => ({ id: d.id, description: d.description, balance: d.balance, originalAmount: d.originalAmount, status: d.status, occurredAt: d.occurredAt.toISOString(), transactionId: d.transaction?.id ?? null }))}
+        debts={data.debts.map((d) => ({ id: d.id, description: d.description, balance: d.balance, originalAmount: d.originalAmount, status: d.status, occurredAt: d.occurredAt.toISOString(), dueDate: d.dueDate, transactionId: d.transaction?.id ?? null }))}
         abonos={data.abonos}
         balance={data.balance}
         openCount={data.openCount}
         businessName={business.name}
+        today={todayKey()}
       />
     </>
   );

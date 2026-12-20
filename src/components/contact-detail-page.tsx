@@ -11,23 +11,28 @@ import { EmptyState } from "./ui/empty-state";
 import { can } from "@/lib/catalog";
 import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
-import { getContactDetail } from "@/server/queries";
+import { CONTACT_TX_PAGE, getContactDetail } from "@/server/queries";
 
-export async function ContactDetailPage({ kind, id }: { kind: "client" | "supplier"; id: string }) {
+/** `limite` (from `?limite=`) is how many transactions to show; "See more" adds a page. */
+export async function ContactDetailPage({ kind, id, limite }: { kind: "client" | "supplier"; id: string; limite?: string }) {
   const { business, role } = await requirePage();
-  const data = await getContactDetail(business.id, kind, id);
+  const limit = Math.min(2000, Math.max(CONTACT_TX_PAGE, Number(limite) || CONTACT_TX_PAGE));
+  const data = await getContactDetail(business.id, kind, id, limit);
   if (!data) notFound();
-  const { contact, transactions, balance, volume, count } = data;
+  const { contact, transactions, hasMore, balance, volume, count } = data;
   const client = kind === "client";
+  const creditLimit = "creditLimit" in contact && typeof contact.creditLimit === "number" ? contact.creditLimit : null;
+  const base = client ? "/clientes" : "/proveedores";
   const [t, fmt] = await Promise.all([getTranslations("contacts"), getFmt()]);
   return (
     <>
-      <FlowHeader title={t(`kind.${kind}`)} back={client ? "/clientes" : "/proveedores"} />
+      <FlowHeader title={t(`kind.${kind}`)} back={base} />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <ContactHeaderCard
           kind={kind}
           canDelete={can.manageCatalog(role)}
-          contact={{ id: contact.id, name: contact.name, phone: contact.phone, email: contact.email, document: contact.document, note: contact.note, createdAt: contact.createdAt.toISOString() }}
+          canSetCredit={can.manageCatalog(role)}
+          contact={{ id: contact.id, name: contact.name, phone: contact.phone, email: contact.email, document: contact.document, note: contact.note, creditLimit, createdAt: contact.createdAt.toISOString() }}
         />
         <div className="mt-3 grid grid-cols-2 gap-3">
           <Link href={`/deudas/${client ? "cobrar" : "pagar"}/${contact.id}`}>
@@ -44,6 +49,26 @@ export async function ContactDetailPage({ kind, id }: { kind: "client" | "suppli
             <p className="text-xs text-muted">{t("detail.transactionCount", { count })}</p>
           </Card>
         </div>
+        {client && creditLimit != null ? (
+          <Card className="mt-3 p-4">
+            <p className="text-[14px] font-semibold">{t("detail.credit.title")}</p>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+              {[
+                { label: t("detail.credit.limit"), value: creditLimit, tone: "" },
+                { label: t("detail.credit.used"), value: balance, tone: balance > 0 ? "text-expense" : "" },
+                { label: t("detail.credit.available"), value: Math.max(0, creditLimit - balance), tone: "text-income" },
+              ].map((x) => (
+                <div key={x.label} className="rounded-xl bg-surface px-2 py-2.5">
+                  <p className="text-xs text-muted">{x.label}</p>
+                  <p className={cn("text-[16px] font-bold tnum", x.tone)}>{fmt.cop(x.value)}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface" aria-hidden>
+              <div className={cn("h-full rounded-full", balance >= creditLimit ? "bg-expense" : "bg-income")} style={{ width: `${creditLimit > 0 ? Math.min(100, Math.round((balance / creditLimit) * 100)) : 100}%` }} />
+            </div>
+          </Card>
+        ) : null}
         <div className="mt-3 grid grid-cols-2 gap-3">
           {client ? (
             <>
@@ -69,6 +94,13 @@ export async function ContactDetailPage({ kind, id }: { kind: "client" | "suppli
         <Card className="overflow-hidden">
           {transactions.length ? <TransactionList items={transactions} party={false} /> : <EmptyState compact title={t("detail.emptyTitle")} message={t("detail.emptyMessage")} />}
         </Card>
+        {hasMore ? (
+          <div className="mt-3 flex justify-center">
+            <Link href={`${base}/${contact.id}?limite=${limit + CONTACT_TX_PAGE}`} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+              {t("detail.seeMore")}
+            </Link>
+          </div>
+        ) : null}
       </div>
     </>
   );

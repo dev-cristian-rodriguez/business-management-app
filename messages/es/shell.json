@@ -15,14 +15,18 @@
     "quotes": "Cotizaciones",
     "cash": "Cierre de caja",
     "settings": "Configuración",
-    "more": "Más"
+    "more": "Más",
+    "activity": "Actividad",
+    "reports": "Reportes"
   },
   "navDesc": {
     "customers": "Contactos, deudas e historial de compras",
     "suppliers": "Quién te vende y cuánto le debes",
     "quotes": "Crea, comparte y convierte en venta",
     "cash": "Cuadra el efectivo del día",
-    "settings": "Negocio, equipo, categorías y cuenta"
+    "settings": "Negocio, equipo, categorías y cuenta",
+    "activity": "Quién hizo qué: ventas, ediciones y eliminaciones",
+    "reports": "Ventas, ganancias y tendencias por periodo"
   },
   "sidebar": {
     "general": "General",
@@ -44,9 +48,18 @@
   "saleChooser": {
     "title": "Nueva venta",
     "subtitle": "Selecciona el tipo de venta que quieres hacer.",
-    "products": { "title": "Venta de productos", "body": "Registra una venta seleccionando los productos de tu inventario." },
-    "free": { "title": "Venta libre", "body": "Registra un ingreso sin seleccionar productos de tu inventario." },
-    "quotes": { "title": "Cotizaciones", "body": "Crea cotizaciones para tus clientes y compártelas con ellos." }
+    "products": {
+      "title": "Venta de productos",
+      "body": "Registra una venta seleccionando los productos de tu inventario."
+    },
+    "free": {
+      "title": "Venta libre",
+      "body": "Registra un ingreso sin seleccionar productos de tu inventario."
+    },
+    "quotes": {
+      "title": "Cotizaciones",
+      "body": "Crea cotizaciones para tus clientes y compártelas con ellos."
+    }
   },
   "more": {
     "metaTitle": "Más",

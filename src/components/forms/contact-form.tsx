@@ -6,15 +6,19 @@ import { useState, type FormEvent } from "react";
 import { send } from "@/lib/client-api";
 import { useApp } from "../shell/app-provider";
 import { Button, ErrorText, Field, inputClass } from "../ui/core";
+import { MoneyInput } from "../ui/inputs";
 
-export type ContactData = { id: string; name: string; phone: string | null; email: string | null; document: string | null; note: string | null };
+/** `creditLimit` only exists for clients (null = no limit). */
+export type ContactData = { id: string; name: string; phone: string | null; email: string | null; document: string | null; note: string | null; creditLimit?: number | null };
 
-export function ContactForm({ kind, contact, onDone }: { kind: "client" | "supplier"; contact?: ContactData; onDone: (c?: ContactData) => void }) {
+/** `canSetCredit`: owners/admins may set a client's credit limit (the API enforces it too). */
+export function ContactForm({ kind, contact, onDone, canSetCredit = false }: { kind: "client" | "supplier"; contact?: ContactData; onDone: (c?: ContactData) => void; canSetCredit?: boolean }) {
   const router = useRouter();
   const { toast } = useApp();
   const t = useTranslations("contacts");
   const tc = useTranslations("common");
   const [f, setF] = useState({ name: contact?.name ?? "", phone: contact?.phone ?? "", email: contact?.email ?? "", document: contact?.document ?? "", note: contact?.note ?? "" });
+  const [creditLimit, setCreditLimit] = useState<number | null>(contact?.creditLimit ?? null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const base = kind === "client" ? "/api/clients" : "/api/suppliers";
@@ -24,7 +28,8 @@ export function ContactForm({ kind, contact, onDone }: { kind: "client" | "suppl
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const body = { name: f.name, phone: f.phone || null, email: f.email || null, document: f.document || null, note: f.note || null };
+    const withCredit = kind === "client" && canSetCredit;
+    const body = { name: f.name, phone: f.phone || null, email: f.email || null, document: f.document || null, note: f.note || null, ...(withCredit ? { creditLimit } : {}) };
     const res = contact ? await send<ContactData>("PATCH", `${base}/${contact.id}`, body) : await send<ContactData>("POST", base, body);
     setBusy(false);
     if (res.error) return setError(res.error);
@@ -52,6 +57,11 @@ export function ContactForm({ kind, contact, onDone }: { kind: "client" | "suppl
       <Field label={t("form.note")}>
         <input className={inputClass} value={f.note} onChange={set("note")} maxLength={300} placeholder={t("form.notePlaceholder")} />
       </Field>
+      {kind === "client" && canSetCredit ? (
+        <Field label={t("form.creditLimit")} hint={t("form.creditLimitHint")}>
+          <MoneyInput value={creditLimit} onChange={setCreditLimit} placeholder={t("form.noLimit")} />
+        </Field>
+      ) : null}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy || !f.name.trim()}>
         {busy ? tc("saving") : contact ? tc("saveChanges") : tc("create")}

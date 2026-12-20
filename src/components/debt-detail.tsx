@@ -1,19 +1,77 @@
 "use client";
 
-import { MessageCircle, MessageSquareText, Plus } from "lucide-react";
+import { Banknote, CalendarClock, MessageCircle, MessageSquareText, Plus } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFmt } from "@/i18n/client";
+import { send } from "@/lib/client-api";
+import { intlPhone, isOverdue } from "@/lib/debts";
 import type { ListTx } from "@/server/queries";
 import { PaymentSheet } from "./forms/payment-sheet";
 import { NewDebtButton } from "./new-debt-button";
+import { useApp } from "./shell/app-provider";
 import { TransactionList } from "./transaction-list";
-import { Button, Card, CountBadge, cn, StickyFooter } from "./ui/core";
+import { Badge, Button, Card, CountBadge, cn, ErrorText, Field, inputClass, StickyFooter } from "./ui/core";
 import { EmptyState } from "./ui/empty-state";
-import { Banknote } from "lucide-react";
+import { Sheet } from "./ui/sheet";
 
-type DebtItem = { id: string; description: string; balance: number; originalAmount: number; status: "OPEN" | "PAID"; occurredAt: string; transactionId: string | null };
+type DebtItem = { id: string; description: string; balance: number; originalAmount: number; status: "OPEN" | "PAID"; occurredAt: string; dueDate: string | null; transactionId: string | null };
+
+/** Small sheet to set, change or clear a debt's due date (PATCH /api/debts/[id]). */
+function DueDateSheet({ debt, today, onClose }: { debt: DebtItem | null; today: string; onClose: () => void }) {
+  const t = useTranslations("debts");
+  const tc = useTranslations("common");
+  const router = useRouter();
+  const { toast } = useApp();
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  // Reset the input whenever the sheet opens for another debt.
+  if (debt && debt.id !== shownFor) {
+    setShownFor(debt.id);
+    setValue(debt.dueDate ?? "");
+    setError(null);
+  }
+
+  async function save(dueDate: string | null) {
+    if (!debt) return;
+    setBusy(true);
+    setError(null);
+    const res = await send("PATCH", `/api/debts/${debt.id}`, { dueDate });
+    setBusy(false);
+    if (res.error) return setError(res.error);
+    toast(dueDate ? t("dueDate.saved") : t("dueDate.cleared"));
+    onClose();
+    router.refresh();
+  }
+
+  return (
+    <Sheet
+      open={!!debt}
+      onClose={onClose}
+      title={t("dueDate.title")}
+      subtitle={debt?.description}
+      footer={
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" size="lg" disabled={busy || !debt?.dueDate} onClick={() => save(null)}>
+            {t("dueDate.clear")}
+          </Button>
+          <Button size="lg" disabled={busy || !value} onClick={() => save(value)}>
+            {busy ? tc("saving") : tc("save")}
+          </Button>
+        </div>
+      }
+    >
+      <Field label={t("dueDate.label")} hint={value && value < today ? t("dueDate.pastHint") : undefined}>
+        <input type="date" className={inputClass} value={value} onChange={(e) => setValue(e.target.value)} />
+      </Field>
+      <ErrorText>{error}</ErrorText>
+    </Sheet>
+  );
+}
 
 export function DebtDetail({
   kind,
@@ -23,6 +81,7 @@ export function DebtDetail({
   balance,
   openCount,
   businessName,
+  today,
 }: {
   kind: "RECEIVABLE" | "PAYABLE";
   party: { id: string; name: string; phone: string | null };
@@ -31,14 +90,16 @@ export function DebtDetail({
   balance: number;
   openCount: number;
   businessName: string;
+  today: string;
 }) {
   const t = useTranslations("debts");
   const tc = useTranslations("catalog");
   const fmt = useFmt();
   const [tab, setTab] = useState<"deudas" | "abonos">("deudas");
   const [pay, setPay] = useState(false);
+  const [editing, setEditing] = useState<DebtItem | null>(null);
   const phone = party.phone?.replace(/\D/g, "");
-  const intl = phone ? (phone.length === 10 ? `57${phone}` : phone) : "";
+  const intl = intlPhone(phone);
   const msg =
     kind === "RECEIVABLE"
       ? t("detail.reminderReceivable", { name: party.name, business: businessName, amount: fmt.cop(balance) })
@@ -94,6 +155,12 @@ export function DebtDetail({
                       <p className="text-[14px] text-muted">
                         <span className="font-semibold text-ink-soft">{tc(d.status === "OPEN" ? "txStatus.debt" : "txStatus.settled")}</span> · {fmt.date(d.occurredAt)}
                       </p>
+                      {d.status === "OPEN" && d.dueDate ? (
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+                          {t("dueDate.due", { date: fmt.date(d.dueDate) })}
+                          {isOverdue(d.dueDate, today) ? <Badge tone="expense">{t("dueDate.overdue")}</Badge> : null}
+                        </p>
+                      ) : null}
                     </div>
                     <div className="text-right">
                       <p className={cn("text-[16px] font-bold tnum", d.status === "PAID" && "text-subtle line-through decoration-1")}>{fmt.cop(d.status === "OPEN" ? d.balance : d.originalAmount)}</p>
@@ -102,14 +169,25 @@ export function DebtDetail({
                   </>
                 );
                 return (
-                  <li key={d.id}>
+                  <li key={d.id} className="flex items-center gap-1">
                     {d.transactionId ? (
-                      <Link href={`/transacciones/${d.transactionId}`} className="flex items-center gap-3 py-3.5 transition hover:bg-white md:px-4">
+                      <Link href={`/transacciones/${d.transactionId}`} className="flex min-w-0 flex-1 items-center gap-3 py-3.5 transition hover:bg-white md:px-4">
                         {inner}
                       </Link>
                     ) : (
-                      <div className="flex items-center gap-3 py-3.5 md:px-4">{inner}</div>
+                      <div className="flex min-w-0 flex-1 items-center gap-3 py-3.5 md:px-4">{inner}</div>
                     )}
+                    {d.status === "OPEN" ? (
+                      <button
+                        type="button"
+                        onClick={() => setEditing(d)}
+                        aria-label={t(d.dueDate ? "dueDate.edit" : "dueDate.set")}
+                        title={t(d.dueDate ? "dueDate.edit" : "dueDate.set")}
+                        className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:bg-white md:mr-2", isOverdue(d.dueDate, today) ? "text-expense" : "text-muted")}
+                      >
+                        <CalendarClock size={20} />
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -135,6 +213,7 @@ export function DebtDetail({
           </div>
         </StickyFooter>
       </div>
+      <DueDateSheet debt={editing} today={today} onClose={() => setEditing(null)} />
       <PaymentSheet open={pay} onClose={() => setPay(false)} kind={kind} partyId={party.id} outstanding={balance} label={party.name} />
     </>
   );

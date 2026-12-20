@@ -48,5 +48,8 @@
   "retry": "Reintentar",
   "notFoundTitle": "No encontramos lo que buscas",
   "notFoundBody": "La página no existe o no tienes acceso a ella.",
-  "goHome": "Ir al inicio"
+  "goHome": "Ir al inicio",
+  "scanBarcode": "Escanear código de barras",
+  "scanHint": "Apunta la cámara al código de barras",
+  "cameraUnavailable": "No se pudo abrir la cámara. Revisa el permiso o escribe el código."
 }

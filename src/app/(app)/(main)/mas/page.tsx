@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "@/components/logout-button";
-import { MORE_NAV } from "@/components/shell/nav";
+import { moreNavFor } from "@/components/shell/nav";
 import { MainHeader } from "@/components/shell/main-header";
 import { Avatar, Card } from "@/components/ui/core";
 import { requirePage } from "@/server/auth";
@@ -31,7 +31,7 @@ export default async function MorePage() {
           </div>
         </Card>
         <Card className="mt-4 divide-y divide-line overflow-hidden">
-          {MORE_NAV.map(({ href, key, icon: Icon }) => (
+          {moreNavFor(role).map(({ href, key, icon: Icon }) => (
             <Link key={href} href={href} className="flex items-center gap-4 px-4 py-4 transition hover:bg-surface/70">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft">
                 <Icon size={21} />

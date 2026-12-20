@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button, cn, ErrorText, Field, inputClass } from "@/components/ui/core";
@@ -8,6 +9,7 @@ import { send } from "@/lib/client-api";
 
 export function LoginForm({ next }: { next: string }) {
   const t = useTranslations("auth");
+  const tf = useTranslations("account.forgot");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -39,6 +41,11 @@ export function LoginForm({ next }: { next: string }) {
           </button>
         </div>
       </Field>
+      <div className="-mt-1 text-right">
+        <Link href="/olvide-contrasena" className="text-sm font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
+          {tf("linkFromLogin")}
+        </Link>
+      </div>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
         {busy ? t("login.submitting") : t("login.submit")}

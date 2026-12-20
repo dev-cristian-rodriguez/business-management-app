@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/core";
@@ -9,6 +10,8 @@ import { send } from "@/lib/client-api";
 export function RegisterForm() {
   const t = useTranslations("auth");
   const tc = useTranslations("catalog");
+  const tt = useTranslations("account.terms");
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [f, setF] = useState({ name: "", email: "", password: "", businessName: "", businessCategory: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -18,7 +21,7 @@ export function RegisterForm() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await send("POST", "/api/auth/register", f);
+    const { error } = await send("POST", "/api/auth/register", { ...f, acceptTerms });
     if (error) {
       setBusy(false);
       return setError(error);
@@ -51,6 +54,23 @@ export function RegisterForm() {
           ))}
         </select>
       </Field>
+      <label className="flex items-start gap-3 text-sm text-muted">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-ink" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} required />
+        <span>
+          {tt.rich("accept", {
+            terms: (c) => (
+              <Link href="/terminos" target="_blank" className="font-semibold text-ink underline underline-offset-2">
+                {c}
+              </Link>
+            ),
+            privacy: (c) => (
+              <Link href="/privacidad" target="_blank" className="font-semibold text-ink underline underline-offset-2">
+                {c}
+              </Link>
+            ),
+          })}
+        </span>
+      </label>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
         {busy ? t("register.submitting") : t("register.submit")}

@@ -1,7 +1,7 @@
 import { getUiLocale } from "@/i18n/server";
 import { can } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
-import { AppError, ok, readJson, route } from "@/lib/http";
+import { AppError, ok, readJson, route, sentOnly } from "@/lib/http";
 import { recurringUpdateSchema } from "@/lib/validators";
 import { requireApi } from "@/server/auth";
 import { updateRecurring } from "@/server/ledger";
@@ -10,7 +10,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export const PATCH = route(async (req, { params }: Ctx) => {
   const ctx = await requireApi(can.manageCatalog);
-  const input = recurringUpdateSchema.parse(await readJson(req));
+  const raw = await readJson(req);
+  // Only apply fields the client sent: Zod keeps .default()/transform values even inside .partial().
+  const input = sentOnly(recurringUpdateSchema.parse(raw), raw);
   return ok(await updateRecurring({ businessId: ctx.business.id, userId: ctx.user.id, locale: await getUiLocale() }, (await params).id, input));
 });
 

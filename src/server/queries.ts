@@ -24,6 +24,8 @@ const productSelect = {
   stockQty: true,
   lowStockThreshold: true,
   imageId: true,
+  favorite: true,
+  taxRate: true,
   updatedAt: true,
 } satisfies Prisma.ProductSelect;
 type RawProduct = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
@@ -33,21 +35,79 @@ export function toProduct(p: RawProduct) {
 export type ProductDTO = ReturnType<typeof toProduct>;
 export const isLow = (p: { trackStock: boolean; stockQty: number; lowStockThreshold: number }) => p.trackStock && p.stockQty <= p.lowStockThreshold;
 
-/** Catalog for the sale / quote flows (only those pages load it — not every page). */
-export async function getSaleCatalog(businessId: string) {
-  const products = await prisma.product.findMany({ where: { businessId }, select: productSelect, orderBy: { name: "asc" } });
-  return products.map(toProduct);
+export const PRODUCT_PAGE = 40;
+
+export type ProductSearch = {
+  q?: string;
+  /** Page size (1–100). */
+  limit?: number;
+  /** Opaque cursor from a previous page (an offset; fine for catalog sizes). */
+  cursor?: string | null;
+  favorites?: boolean;
+  lowStock?: boolean;
+  /** Only stock-tracked products (restock picker). */
+  tracked?: boolean;
+  /** Exact code (barcode) lookup; ignores the other filters. */
+  sku?: string;
+};
+export type ProductPage = { items: ProductDTO[]; nextCursor: string | null };
+
+/**
+ * Paged product search for the sale / quote / expense flows: favorites first, then by name.
+ * Name matching uses ILIKE (served by the pg_trgm index); a query that equals a product code
+ * puts that product first on the first page, so typing a barcode surfaces it.
+ */
+export async function searchProducts(businessId: string, opts: ProductSearch = {}): Promise<ProductPage> {
+  const take = Math.min(100, Math.max(1, Math.trunc(opts.limit ?? PRODUCT_PAGE)));
+  if (opts.sku) {
+    const rows = await prisma.product.findMany({ where: { businessId, sku: { equals: opts.sku, mode: "insensitive" } }, select: productSelect, orderBy: { name: "asc" }, take });
+    return { items: rows.map(toProduct), nextCursor: null };
+  }
+  const offset = Math.max(0, Number.parseInt(opts.cursor ?? "0", 10) || 0);
+  const q = opts.q?.trim() ?? "";
+  const where: Prisma.ProductWhereInput = {
+    businessId,
+    ...(opts.tracked ? { trackStock: true } : {}),
+    ...(opts.favorites ? { favorite: true } : {}),
+    ...(opts.lowStock ? { trackStock: true, stockQty: { lte: prisma.product.fields.lowStockThreshold } } : {}),
+    ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { equals: q, mode: "insensitive" } }] } : {}),
+  };
+  const [rows, exact] = await Promise.all([
+    // One extra row tells whether there is a next page without a COUNT.
+    prisma.product.findMany({ where, select: productSelect, orderBy: [{ favorite: "desc" }, { name: "asc" }, { id: "asc" }], skip: offset, take: take + 1 }),
+    q && offset === 0 ? prisma.product.findFirst({ where: { ...where, sku: { equals: q, mode: "insensitive" } }, select: productSelect }) : null,
+  ]);
+  const page = rows.slice(0, take);
+  const items = exact ? [exact, ...page.filter((p) => p.id !== exact.id)] : page;
+  return { items: items.map(toProduct), nextCursor: rows.length > take ? String(offset + take) : null };
 }
 
-/** Categories + stock-tracked products for the expense flow. */
+/** Specific products (e.g. the lines of a quote being converted), scoped to the business. */
+export async function getProductsByIds(businessId: string, ids: string[]) {
+  if (!ids.length) return [];
+  const rows = await prisma.product.findMany({ where: { businessId, id: { in: ids } }, select: productSelect });
+  return rows.map(toProduct);
+}
+
+/** Categories for the expense flow; restock products are searched on demand. */
 export async function getExpenseLookups(businessId: string) {
-  const [categories, products] = await Promise.all([
+  const [categories, stockable] = await Promise.all([
     prisma.expenseCategory.findMany({ where: { businessId, archived: false }, select: { id: true, name: true, icon: true, isPurchase: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
-    prisma.product.findMany({ where: { businessId, trackStock: true }, select: productSelect, orderBy: { name: "asc" } }),
+    prisma.product.count({ where: { businessId, trackStock: true } }),
   ]);
-  return { categories, products: products.map(toProduct) };
+  return { categories, hasStockable: stockable > 0 };
 }
 export type ExpenseLookups = Awaited<ReturnType<typeof getExpenseLookups>>;
+
+/** Credit status of a client: limit (null = none), open receivables and what is left. */
+export async function getClientCredit(businessId: string, clientId: string) {
+  const c = await prisma.client.findFirst({ where: { id: clientId, businessId }, select: { creditLimit: true } });
+  if (!c) return null;
+  const open = await prisma.debt.aggregate({ where: { businessId, clientId, kind: "RECEIVABLE", status: "OPEN" }, _sum: { balance: true } });
+  const outstanding = open._sum.balance ?? 0;
+  return { creditLimit: c.creditLimit, outstanding, available: c.creditLimit == null ? null : Math.max(0, c.creditLimit - outstanding) };
+}
+export type ClientCredit = NonNullable<Awaited<ReturnType<typeof getClientCredit>>>;
 
 export type PartyBrief = { id: string; name: string; phone: string | null };
 const partySelect = { id: true, name: true, phone: true } as const;
@@ -296,31 +356,39 @@ export async function getProductHistory(businessId: string, productId: string) {
 }
 
 // ───────────── Contacts ─────────────
-export async function getContacts(businessId: string, kind: "client" | "supplier", q: string) {
+export const CONTACTS_PAGE = 50;
+export const CONTACT_TX_PAGE = 30;
+
+/** Contact list, searched and paged in the database (`limit` grows with "See more"). */
+export async function getContacts(businessId: string, kind: "client" | "supplier", q: string, limit = CONTACTS_PAGE) {
   const where = {
     businessId,
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }, { note: { contains: q, mode: "insensitive" as const } }, { document: { contains: q } }] } : {}),
   };
   const debtWhere = { kind: (kind === "client" ? "RECEIVABLE" : "PAYABLE") as DebtKind, status: "OPEN" as const };
   const select = { id: true, name: true, phone: true, note: true, email: true, debts: { where: debtWhere, select: { balance: true } } };
-  const [rows, total] =
+  const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
+  const [rows, total, matching] =
     kind === "client"
-      ? await Promise.all([prisma.client.findMany({ where, select, orderBy: { name: "asc" } }), prisma.client.count({ where: { businessId } })])
-      : await Promise.all([prisma.supplier.findMany({ where, select, orderBy: { name: "asc" } }), prisma.supplier.count({ where: { businessId } })]);
-  return { total, rows: rows.map(({ debts, ...c }) => ({ ...c, balance: debts.reduce((s, d) => s + d.balance, 0) })) };
+      ? await Promise.all([prisma.client.findMany({ where, select, orderBy, take: limit }), prisma.client.count({ where: { businessId } }), prisma.client.count({ where })])
+      : await Promise.all([prisma.supplier.findMany({ where, select, orderBy, take: limit }), prisma.supplier.count({ where: { businessId } }), prisma.supplier.count({ where })]);
+  return { total, matching, hasMore: matching > rows.length, rows: rows.map(({ debts, ...c }) => ({ ...c, balance: debts.reduce((s, d) => s + d.balance, 0) })) };
 }
 
-export async function getContactDetail(businessId: string, kind: "client" | "supplier", id: string) {
+/** Contact header + totals (computed in SQL) + the newest `limit` transactions. */
+export async function getContactDetail(businessId: string, kind: "client" | "supplier", id: string, limit = CONTACT_TX_PAGE) {
   const contact = kind === "client" ? await prisma.client.findFirst({ where: { id, businessId } }) : await prisma.supplier.findFirst({ where: { id, businessId } });
   if (!contact) return null;
   const partyWhere = kind === "client" ? { clientId: id } : { supplierId: id };
-  const [txs, debts] = await Promise.all([
-    prisma.transaction.findMany({ where: { businessId, ...partyWhere }, include: listInclude, orderBy: { occurredAt: "desc" }, take: 100 }),
+  const notPayment = { businessId, ...partyWhere, origin: { not: "DEBT_PAYMENT" as const } };
+  const [txs, txCount, debts, volume] = await Promise.all([
+    prisma.transaction.findMany({ where: { businessId, ...partyWhere }, include: listInclude, orderBy: [{ occurredAt: "desc" }, { number: "desc" }], take: limit }),
+    prisma.transaction.count({ where: { businessId, ...partyWhere } }),
     prisma.debt.aggregate({ where: { businessId, status: "OPEN", kind: kind === "client" ? "RECEIVABLE" : "PAYABLE", ...partyWhere }, _sum: { balance: true } }),
+    prisma.transaction.aggregate({ where: notPayment, _sum: { amount: true }, _count: true }),
   ]);
   const list = txs.map(toListTx);
-  const volume = list.filter((t) => t.origin !== "DEBT_PAYMENT").reduce((s, t) => s + t.amount, 0);
-  return { contact, transactions: list, balance: debts._sum.balance ?? 0, volume, count: list.filter((t) => t.origin !== "DEBT_PAYMENT").length };
+  return { contact, transactions: list, hasMore: txCount > list.length, balance: debts._sum.balance ?? 0, volume: volume._sum.amount ?? 0, count: volume._count };
 }
 
 // ───────────── Home ─────────────

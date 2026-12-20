@@ -45,5 +45,27 @@
     "percent": "{pct}%",
     "method": "Método de pago",
     "note": "Nota"
+  },
+  "overdue": {
+    "title": "Deudas vencidas y antiguas",
+    "summary": "{count, plural, one {# deuda} other {# deudas}} · {amount}",
+    "reminder": "Hola {name}, te saluda {business}. Te recordamos que tu saldo de {amount} venció el {date}. ¡Muchas gracias!",
+    "badgeDue": "Vencida · {date}",
+    "badgeOld": "Sin fecha · {days} días",
+    "remind": "Enviar recordatorio por WhatsApp a {name}",
+    "showAll": "Ver todas ({count})",
+    "showLess": "Ver menos"
+  },
+  "dueDate": {
+    "title": "Fecha de vencimiento",
+    "label": "Vence el",
+    "due": "Vence {date}",
+    "overdue": "Vencida",
+    "set": "Poner fecha de vencimiento",
+    "edit": "Cambiar fecha de vencimiento",
+    "clear": "Quitar fecha",
+    "saved": "Fecha de vencimiento guardada",
+    "cleared": "Fecha de vencimiento eliminada",
+    "pastHint": "Esta fecha ya pasó, así que la deuda aparecerá como vencida."
   }
 }

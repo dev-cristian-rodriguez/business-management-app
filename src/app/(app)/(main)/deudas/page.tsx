@@ -1,27 +1,40 @@
-import { ChevronRight, Download, Plus } from "lucide-react";
+import { AlarmClock, ChevronRight, Download, MessageCircle, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { NewDebtButton } from "@/components/new-debt-button";
 import { MainHeader } from "@/components/shell/main-header";
-import { Card, CountBadge, cn } from "@/components/ui/core";
+import { Badge, Card, CountBadge, cn } from "@/components/ui/core";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getFmt } from "@/i18n/server";
+import { keyOf, todayKey } from "@/lib/dates";
+import { whatsappHref } from "@/lib/debts";
 import { requirePage } from "@/server/auth";
 import { getDebtSummary } from "@/server/queries";
+import { getOverdueReceivables } from "@/server/queries/debts";
+
+/** Overdue rows shown before "show all". */
+const OVERDUE_PREVIEW = 5;
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("debts");
   return { title: t("title") };
 }
 
-export default async function DebtsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab: raw } = await searchParams;
+export default async function DebtsPage({ searchParams }: { searchParams: Promise<{ tab?: string; vencidas?: string }> }) {
+  const { tab: raw, vencidas } = await searchParams;
   const tab = raw === "pagar" ? "pagar" : "cobrar";
   const kind = tab === "cobrar" ? "RECEIVABLE" : "PAYABLE";
+  const showAllOverdue = vencidas === "todas";
   const { business } = await requirePage();
-  const [t, fmt] = await Promise.all([getTranslations("debts"), getFmt()]);
-  const { rows, total, activeParties, openDebts } = await getDebtSummary(business.id, kind);
+  const today = todayKey();
+  const [t, fmt, { rows, total, activeParties, openDebts }, overdue] = await Promise.all([
+    getTranslations("debts"),
+    getFmt(),
+    getDebtSummary(business.id, kind),
+    tab === "cobrar" ? getOverdueReceivables(business.id, today) : null,
+  ]);
   const parties = t(tab === "cobrar" ? "clients" : "suppliers", { count: activeParties });
 
   const tabs = (
@@ -64,6 +77,62 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
             </NewDebtButton>
           </div>
         </Card>
+
+        {overdue && overdue.count > 0 ? (
+          <Card className="mt-4 overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-line bg-warn-soft/60 px-5 py-3.5">
+              <AlarmClock size={20} className="shrink-0 text-warn" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[16px] font-semibold">{t("overdue.title")}</p>
+                <p className="text-sm text-ink-soft">{t("overdue.summary", { count: overdue.count, amount: fmt.cop(overdue.total) })}</p>
+              </div>
+            </div>
+            <ul className="divide-y divide-line">
+              {(showAllOverdue ? overdue.rows : overdue.rows.slice(0, OVERDUE_PREVIEW)).map((d) => {
+                const message =
+                  d.reason === "overdue" && d.dueDate
+                    ? t("overdue.reminder", { name: d.name, business: business.name, amount: fmt.cop(d.balance), date: fmt.date(d.dueDate) })
+                    : t("detail.reminderReceivable", { name: d.name, business: business.name, amount: fmt.cop(d.balance) });
+                return (
+                  <li key={d.id} className="flex items-center gap-3 px-5 py-3">
+                    <Link href={`/deudas/cobrar/${d.partyId}`} className="min-w-0 flex-1 hover:underline">
+                      <p className="truncate text-[16px] font-semibold">{d.name}</p>
+                      <p className="truncate text-sm text-muted">{d.description}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="text-[15px] font-bold tnum">{fmt.cop(d.balance)}</span>
+                        {d.reason === "overdue" && d.dueDate ? (
+                          <Badge tone="expense">{t("overdue.badgeDue", { date: fmt.dayMonth(d.dueDate) })}</Badge>
+                        ) : (
+                          <Badge tone="warn">{t("overdue.badgeOld", { days: daysBetween(keyOf(new Date(d.occurredAt)), today) })}</Badge>
+                        )}
+                      </div>
+                    </Link>
+                    <a
+                      href={whatsappHref(d.phone, message)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={t("overdue.remind", { name: d.name })}
+                      title={t("overdue.remind", { name: d.name })}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-income text-white transition hover:brightness-110"
+                    >
+                      <MessageCircle size={20} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {overdue.count > OVERDUE_PREVIEW ? (
+              <Link
+                href={showAllOverdue ? "/deudas?tab=cobrar" : "/deudas?tab=cobrar&vencidas=todas"}
+                replace
+                scroll={false}
+                className="block border-t border-line px-5 py-3 text-center text-[15px] font-medium underline underline-offset-4"
+              >
+                {showAllOverdue ? t("overdue.showLess") : t("overdue.showAll", { count: overdue.count })}
+              </Link>
+            ) : null}
+          </Card>
+        ) : null}
 
         <div className="mt-4 space-y-3">
           {rows.length === 0 ? (

@@ -61,7 +61,7 @@ const getSessionUser = cache(async () => {
   if (!token) return null;
   const session = await prisma.session.findUnique({
     where: { id: sha256(token) },
-    include: { user: { select: { id: true, name: true, email: true, activeBusinessId: true, mustChangePassword: true, locale: true } } },
+    include: { user: { select: { id: true, name: true, email: true, activeBusinessId: true, mustChangePassword: true, locale: true, emailVerifiedAt: true } } },
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;
@@ -116,16 +116,14 @@ export async function requireApi(check?: (role: Role) => boolean): Promise<AppCo
   return ctx;
 }
 
-// ── In-memory rate limiting for auth endpoints ─────────
+// ── Rate limiting for auth endpoints (shared, in Postgres) ─────────
 // Per-client and per-account buckets: rotating IPs doesn't help guess one account's password,
 // and one IP can't hammer many accounts. X-Forwarded-For is trusted only when TRUST_PROXY=1
 // (behind a reverse proxy you control); otherwise any client could spoof it.
-// Single-process only: use Redis or similar if you run several instances.
-type Bucket = { count: number; reset: number };
-const buckets = new Map<string, Bucket>();
-let lastSweep = 0;
+// Counters live in the RateLimit table, so they survive restarts and are shared by every
+// instance. Each hit is one atomic upsert (fixed window).
 
-async function clientIp() {
+export async function clientIp() {
   const h = await headers();
   if (process.env.TRUST_PROXY === "1") {
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
@@ -134,35 +132,35 @@ async function clientIp() {
   return "direct";
 }
 
-function hit(key: string, max: number, windowMs: number, now: number) {
-  const b = buckets.get(key);
-  if (!b || b.reset < now) {
-    buckets.set(key, { count: 1, reset: now + windowMs });
-    return true;
-  }
-  b.count++;
-  return b.count <= max;
+/** Atomically counts one hit in `key`'s window; returns the count so far in this window. */
+async function hit(key: string, windowMs: number): Promise<number> {
+  const rows = await prisma.$queryRaw<{ count: number }[]>`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt")
+    VALUES (${key}, 1, now() + ${windowMs} * interval '1 millisecond')
+    ON CONFLICT ("key") DO UPDATE SET
+      "count"   = CASE WHEN "RateLimit"."resetAt" < now() THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" < now() THEN EXCLUDED."resetAt" ELSE "RateLimit"."resetAt" END
+    RETURNING "count"`;
+  return Number(rows[0]?.count ?? 1);
 }
 
+let lastSweep = 0;
 /**
  * Throws 429 when either the client or (if given) the account exceeded its budget.
  * `account` buckets are shared across all IPs.
  */
 export async function rateLimit(scope: string, opts: { account?: string; max?: number; accountMax?: number; windowMs?: number } = {}) {
   const { account, max = 10, accountMax = 20, windowMs = 15 * 60_000 } = opts;
-  const now = Date.now();
-  if (now - lastSweep > 60_000) {
-    lastSweep = now;
-    for (const [k, b] of buckets) if (b.reset < now) buckets.delete(k);
+  if (Date.now() - lastSweep > 10 * 60_000) {
+    lastSweep = Date.now();
+    void prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } }).catch(() => {});
   }
   const ip = await clientIp();
-  const okIp = hit(`${scope}:ip:${ip}:${account ?? ""}`, max, windowMs, now);
-  const okAccount = account ? hit(`${scope}:acct:${account}`, accountMax, windowMs, now) : true;
-  if (!okIp || !okAccount) throw new AppError("auth.tooManyAttempts", 429);
+  const [byIp, byAccount] = await Promise.all([hit(`${scope}:ip:${ip}:${account ?? ""}`, windowMs), account ? hit(`${scope}:acct:${account}`, windowMs) : 0]);
+  if (byIp > max || byAccount > accountMax) throw new AppError("auth.tooManyAttempts", 429);
 }
 
 /** Clears an account's failed-attempt budget after a successful login. */
-export function resetRateLimit(scope: string, account: string) {
-  for (const k of buckets.keys()) if (k.startsWith(`${scope}:`) && k.endsWith(`:${account}`)) buckets.delete(k);
-  buckets.delete(`${scope}:acct:${account}`);
+export async function resetRateLimit(scope: string, account: string) {
+  await prisma.rateLimit.deleteMany({ where: { OR: [{ key: `${scope}:acct:${account}` }, { key: { startsWith: `${scope}:ip:`, endsWith: `:${account}` } }] } });
 }

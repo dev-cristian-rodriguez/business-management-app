@@ -48,5 +48,8 @@
   "retry": "Try again",
   "notFoundTitle": "We couldn't find that",
   "notFoundBody": "The page doesn't exist or you don't have access to it.",
-  "goHome": "Go to home"
+  "goHome": "Go to home",
+  "scanBarcode": "Scan barcode",
+  "scanHint": "Point the camera at the barcode",
+  "cameraUnavailable": "Can't open the camera. Check the permission or type the code."
 }

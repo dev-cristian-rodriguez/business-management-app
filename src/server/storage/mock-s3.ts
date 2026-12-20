@@ -20,10 +20,10 @@ export class MockS3Storage implements ObjectStorage {
 
   constructor(
     readonly bucket: string,
-    rootDir = process.env.MOCK_S3_DIR ?? path.join(process.cwd(), ".data", "mock-s3"),
+    rootDir = process.env.MOCK_S3_DIR ?? path.join(/* turbopackIgnore: true */ process.cwd(), ".data", "mock-s3"),
     private readonly latencyMs = Number(process.env.MOCK_S3_LATENCY_MS ?? 25),
   ) {
-    this.root = path.join(rootDir, bucket);
+    this.root = path.join(/* turbopackIgnore: true */ rootDir, bucket);
   }
 
   private file(key: string) {

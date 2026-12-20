@@ -46,11 +46,18 @@ export const registerSchema = z.object({
   password,
   businessName: z.string().trim().min(1, "validation.businessNameRequired").max(120),
   businessCategory: z.string().trim().min(1, "validation.businessTypeRequired").max(80),
+  /** Terms of Service + Privacy Policy (Ley 1581 de 2012): must be explicitly accepted. */
+  acceptTerms: z.literal(true, { error: "account.termsRequired" }),
 });
 export const loginSchema = z.object({ email, password: z.string().min(1, "validation.passwordRequired").max(200) });
 export const accountSchema = z
   .object({ name: name.optional(), currentPassword: z.string().max(200).optional(), newPassword: password.optional() })
   .refine((v) => !v.newPassword || !!v.currentPassword, { message: "validation.currentPasswordRequired", path: ["currentPassword"] });
+export const forgotPasswordSchema = z.object({ email });
+/** Raw one-time token from an email link (32 bytes, base64url). */
+const linkToken = z.string().trim().min(1, "account.invalidResetLink").max(200);
+export const resetPasswordSchema = z.object({ token: linkToken, password });
+export const deleteAccountSchema = z.object({ password: z.string().min(1, "validation.passwordRequired").max(200) });
 
 export const businessSchema = z.object({
   name: z.string().trim().min(1, "validation.businessNameRequired").max(120),
@@ -74,6 +81,8 @@ export const categorySchema = z.object({
 
 // ── Contacts / catalog ─────────────────────────────────
 export const partySchema = z.object({ name, phone: text(40), email: text(160), document: text(40), note: text(300) });
+/** Clients also have an optional credit limit (COP); null = no limit. */
+export const clientSchema = partySchema.extend({ creditLimit: cop0.nullable().optional() });
 
 export const productSchema = z.object({
   name,
@@ -87,6 +96,9 @@ export const productSchema = z.object({
   stockQty: qty0.default(0),
   lowStockThreshold: qty0.default(0),
   imageId: optId,
+  /** IVA % included in the price (Colombia: 0, 5 or 19). */
+  taxRate: z.union([z.literal(0), z.literal(5), z.literal(19)]).default(0),
+  favorite: z.boolean().default(false),
 });
 export const productUpdateSchema = productSchema.omit({ stockQty: true }).partial();
 export const stockAdjustSchema = z.object({
@@ -114,6 +126,10 @@ export const saleSchema = z
     description: text(200),
     notes: text(500),
     quoteId: optId,
+    /** Client-generated idempotency key (UUID): retrying the same submit never records it twice. */
+    clientRef: z.string().uuid().optional().nullable(),
+    /** Credit sales: optional due date for the debt. */
+    dueDate: dateKey.optional().nullable(),
   })
   .superRefine((v, ctx) => {
     if (v.mode === "products" && v.items.length === 0) ctx.addIssue({ code: "custom", message: "validation.addProduct", path: ["items"] });
@@ -138,6 +154,8 @@ export const expenseSchema = z
     restock: z.array(z.object({ productId: id, quantity: qty })).max(100).default([]),
     /** Also save it as a recurring expense (next occurrence computed from `date`). */
     repeat: z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]).nullable().optional(),
+    clientRef: z.string().uuid().optional().nullable(),
+    dueDate: dateKey.optional().nullable(),
   })
   .superRefine((v, ctx) => {
     if (v.status === "CREDIT" && !v.supplierId) ctx.addIssue({ code: "custom", message: "validation.creditNeedsSupplier", path: ["supplierId"] });

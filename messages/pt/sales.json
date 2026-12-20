@@ -7,7 +7,10 @@
     "searchPlaceholder": "Buscar por nome ou código",
     "noProductsTitle": "Você ainda não tem produtos",
     "noProductsBody": "Cadastre seu estoque para vender selecionando produtos.",
-    "addProducts": "Adicionar produtos"
+    "addProducts": "Adicionar produtos",
+    "filterFavorites": "Favoritos",
+    "favorite": "Favorito",
+    "seeMore": "Ver mais"
   },
   "confirm": {
     "title": "Confirme preços e quantidades",
@@ -44,7 +47,9 @@
     "conceptFreePlaceholder": "Dê um nome a esta venda",
     "conceptProductsPlaceholder": "Gerado a partir dos produtos",
     "createQuote": "Criar orçamento",
-    "createSale": "Criar venda"
+    "createSale": "Criar venda",
+    "dueDate": "Data de vencimento",
+    "dueDateHint": "Opcional. Aparece em Dívidas."
   },
   "errors": {
     "enterValue": "Informe o valor da venda",
@@ -55,5 +60,32 @@
   "toast": {
     "quoteCreated": "Orçamento #{number} criado",
     "saleCreated": "Venda #{number} de {amount} criada"
+  },
+  "scan": {
+    "added": "{name} adicionado ao carrinho",
+    "notFound": "Nenhum produto com o código {code}",
+    "noStock": "Não há mais estoque de {name}"
+  },
+  "credit": {
+    "available": "Crédito disponível: {amount}",
+    "detail": "Limite {limit} · deve {owed}",
+    "exceeds": "Esta venda ultrapassa o crédito disponível.",
+    "limitTitle": "Limite de crédito atingido"
+  },
+  "outbox": {
+    "savedOffline": "Salvo neste dispositivo: será sincronizado quando você voltar a ficar online",
+    "pending": "{count, plural, one {# pendente de sincronização} other {# pendentes de sincronização}}",
+    "title": "Pendentes de sincronização",
+    "body": "Salvos neste dispositivo sem conexão. São enviados automaticamente quando a conexão voltar.",
+    "retryNow": "Tentar agora",
+    "syncing": "Sincronizando…",
+    "kind": {
+      "sale": "Venda",
+      "expense": "Despesa"
+    },
+    "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+    "synced": "{count, plural, one {# registro offline sincronizado} other {# registros offline sincronizados}}",
+    "stillOffline": "Ainda sem conexão. Vamos tentar de novo automaticamente.",
+    "rejected": "{kind, select, sale {Uma venda} other {Uma despesa}} de {amount} salva offline foi recusada: {error}"
   }
 }

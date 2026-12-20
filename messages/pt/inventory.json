@@ -98,6 +98,15 @@
     "deleteAria": "Excluir produto",
     "create": "Criar produto",
     "deleteTitle": "Excluir este produto?",
-    "deleteBody": "Ele será removido do seu estoque. As vendas registradas mantêm o histórico."
+    "deleteBody": "Ele será removido do seu estoque. As vendas registradas mantêm o histórico.",
+    "taxRate": "IVA",
+    "taxRateHint": "O preço inclui IVA",
+    "taxOption": {
+      "0": "0% (Isento)",
+      "5": "5%",
+      "19": "19%"
+    },
+    "favorite": "Favorito",
+    "favoriteHint": "Fica fixo no topo da tela de venda."
   }
 }

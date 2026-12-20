@@ -6,6 +6,7 @@ import { PdfButton } from "@/components/pdf-button";
 import { PrintButton } from "@/components/print-button";
 import { buttonClass, FlowHeader } from "@/components/ui/core";
 import { getFmt } from "@/i18n/server";
+import { hasTax, taxBreakdown, taxTotals } from "@/lib/tax";
 import { requirePage } from "@/server/auth";
 import { getTransaction } from "@/server/queries";
 
@@ -23,6 +24,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const party = t.client ?? t.supplier;
   const title = tr(`receipt.title.${t.type === "INCOME" ? (t.origin === "DEBT_PAYMENT" ? "payment" : "sale") : "expense"}`);
   const heading = tr("receipt.heading", { title, number: String(t.number) });
+  // Prices include IVA: extract it per rate from the item snapshots (discount spread proportionally).
+  const taxes = t.type === "INCOME" && t.items.length ? taxBreakdown(t.items, t.discount) : [];
+  const showTaxes = hasTax(taxes);
+  const taxSum = taxTotals(taxes);
   const unitShort = (u: string) => tc(`unitShort.${u}`);
   const methodShort = (m: string) => tc(`methodShort.${m}`);
   const text = [
@@ -108,8 +113,39 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               </p>
             ))
           )}
+          {showTaxes ? (
+            <>
+              <div className="my-4 border-t border-dashed border-line-strong" />
+              <p className="font-sans font-semibold">{tr("receipt.tax.title")}</p>
+              <table className="mt-1 w-full">
+                <thead>
+                  <tr className="text-muted">
+                    <th className="text-left font-normal">{tr("receipt.tax.rate")}</th>
+                    <th className="text-right font-normal">{tr("receipt.tax.base")}</th>
+                    <th className="text-right font-normal">{tr("receipt.tax.iva")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {taxes.map((l) => (
+                    <tr key={l.rate}>
+                      <td>{l.rate === 0 ? tr("receipt.tax.exempt") : `${l.rate}%`}</td>
+                      <td className="text-right">{fmt.cop(l.base)}</td>
+                      <td className="text-right">{fmt.cop(l.tax)}</td>
+                    </tr>
+                  ))}
+                  <tr className="font-semibold">
+                    <td>{tr("receipt.tax.total")}</td>
+                    <td className="text-right">{fmt.cop(taxSum.base)}</td>
+                    <td className="text-right">{fmt.cop(taxSum.tax)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="mt-1 text-[11px] text-muted">{tr("receipt.tax.included")}</p>
+            </>
+          ) : null}
           <div className="my-4 border-t border-dashed border-line-strong" />
           <p className="text-center">{tr("receipt.thanks")}</p>
+          {t.type === "INCOME" ? <p className="mt-2 text-center text-[11px] text-muted">{tr("receipt.notInvoice")}</p> : null}
         </article>
         <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-2 print:hidden">
           <PdfButton href={`/api/transactions/${t.id}/pdf`} />

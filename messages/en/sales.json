@@ -7,7 +7,10 @@
     "searchPlaceholder": "Search by name or code",
     "noProductsTitle": "You don't have any products yet",
     "noProductsBody": "Set up your inventory to sell by picking products.",
-    "addProducts": "Add products"
+    "addProducts": "Add products",
+    "filterFavorites": "Favorites",
+    "favorite": "Favorite",
+    "seeMore": "See more"
   },
   "confirm": {
     "title": "Confirm prices and quantities",
@@ -44,7 +47,9 @@
     "conceptFreePlaceholder": "Give this sale a name",
     "conceptProductsPlaceholder": "Generated from the products",
     "createQuote": "Create quote",
-    "createSale": "Create sale"
+    "createSale": "Create sale",
+    "dueDate": "Due date",
+    "dueDateHint": "Optional. It shows up in Debts."
   },
   "errors": {
     "enterValue": "Enter the sale amount",
@@ -55,5 +60,32 @@
   "toast": {
     "quoteCreated": "Quote #{number} created",
     "saleCreated": "Sale #{number} for {amount} created"
+  },
+  "scan": {
+    "added": "{name} added to the cart",
+    "notFound": "No product with code {code}",
+    "noStock": "No more stock of {name}"
+  },
+  "credit": {
+    "available": "Available credit: {amount}",
+    "detail": "Limit {limit} · owes {owed}",
+    "exceeds": "This sale is over the available credit.",
+    "limitTitle": "Credit limit reached"
+  },
+  "outbox": {
+    "savedOffline": "Saved on this device: it will sync when you're back online",
+    "pending": "{count, plural, one {# pending to sync} other {# pending to sync}}",
+    "title": "Pending to sync",
+    "body": "Saved on this device while offline. They're sent automatically when the connection comes back.",
+    "retryNow": "Retry now",
+    "syncing": "Syncing…",
+    "kind": {
+      "sale": "Sale",
+      "expense": "Expense"
+    },
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "synced": "{count, plural, one {# offline record synced} other {# offline records synced}}",
+    "stillOffline": "Still offline. We'll retry automatically.",
+    "rejected": "{kind, select, sale {A sale} other {An expense}} of {amount} saved offline was rejected: {error}"
   }
 }

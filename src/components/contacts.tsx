@@ -15,7 +15,8 @@ import { Sheet } from "./ui/sheet";
 
 type Row = { id: string; name: string; phone: string | null; note: string | null; balance: number };
 
-export function ContactList({ kind, rows, total, q }: { kind: "client" | "supplier"; rows: Row[]; total: number; q: string }) {
+/** Contact list, searched and paged on the server (`?q=`, `?limite=` grows with "See more"). */
+export function ContactList({ kind, rows, total, matching, hasMore, limit, q, canSetCredit }: { kind: "client" | "supplier"; rows: Row[]; total: number; matching: number; hasMore: boolean; limit: number; q: string; canSetCredit: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState(q);
@@ -68,19 +69,27 @@ export function ContactList({ kind, rows, total, q }: { kind: "client" | "suppli
           </ul>
         )}
       </Card>
+      {hasMore ? (
+        <div className="mt-3 flex flex-col items-center gap-1">
+          <Link href={`${pathname}?${new URLSearchParams({ ...(q ? { q } : {}), limite: String(limit + 50) })}`} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+            {t("list.seeMore")}
+          </Link>
+          <span className="text-xs text-subtle">{t("list.showing", { shown: fmt.group(rows.length), total: fmt.group(matching) })}</span>
+        </div>
+      ) : null}
       <div className="sticky bottom-[76px] z-20 mt-auto pt-4 md:hidden">
         <Button variant="brand" size="lg" className="w-full shadow-float" onClick={() => setAdding(true)}>
           <UserPlus size={20} /> {t(`list.add.${kind}`)}
         </Button>
       </div>
       <Sheet open={adding} onClose={() => setAdding(false)} title={t(`list.add.${kind}`)}>
-        {adding ? <ContactForm kind={kind} onDone={(c) => (setAdding(false), c && router.push(`${base}/${c.id}`))} /> : null}
+        {adding ? <ContactForm kind={kind} canSetCredit={canSetCredit} onDone={(c) => (setAdding(false), c && router.push(`${base}/${c.id}`))} /> : null}
       </Sheet>
     </>
   );
 }
 
-export function ContactHeaderCard({ kind, contact, canDelete }: { kind: "client" | "supplier"; contact: ContactData & { createdAt: string }; canDelete: boolean }) {
+export function ContactHeaderCard({ kind, contact, canDelete, canSetCredit }: { kind: "client" | "supplier"; contact: ContactData & { createdAt: string }; canDelete: boolean; canSetCredit: boolean }) {
   const router = useRouter();
   const { toast } = useApp();
   const [editing, setEditing] = useState(false);
@@ -133,7 +142,7 @@ export function ContactHeaderCard({ kind, contact, canDelete }: { kind: "client"
         </button>
       ) : null}
       <Sheet open={editing} onClose={() => setEditing(false)} title={t("header.editTitle")}>
-        {editing ? <ContactForm kind={kind} contact={contact} onDone={() => setEditing(false)} /> : null}
+        {editing ? <ContactForm kind={kind} contact={contact} canSetCredit={canSetCredit} onDone={() => setEditing(false)} /> : null}
       </Sheet>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("header.deleteTitle", { name: contact.name })}>
         <p className="text-[15px] text-muted">{t("header.deleteBody")}</p>

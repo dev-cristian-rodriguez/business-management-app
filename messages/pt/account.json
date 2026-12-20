@@ -1,0 +1,89 @@
+{
+  "email": {
+    "greeting": "Olá, {name},",
+    "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+    "footer": "Você está recebendo este e-mail porque ele está vinculado a uma conta do {app} ({email}).",
+    "reset": {
+      "subject": "Redefina sua senha do {app}",
+      "body": "Recebemos uma solicitação para redefinir a senha da sua conta do {app}. Clique no botão abaixo para escolher uma nova.",
+      "button": "Escolher uma nova senha",
+      "expiry": "Este link funciona uma única vez e expira em 60 minutos.",
+      "ignore": "Se você não pediu isso, pode ignorar este e-mail: sua senha não será alterada."
+    },
+    "verify": {
+      "subject": "Confirme seu e-mail no {app}",
+      "body": "Boas-vindas ao {app}! Confirme que este é o seu e-mail para poder recuperar sua conta se um dia esquecer a senha.",
+      "button": "Confirmar meu e-mail",
+      "expiry": "Este link expira em 7 dias.",
+      "ignore": "Se você não criou uma conta, pode ignorar este e-mail."
+    },
+    "passwordChanged": {
+      "subject": "Sua senha do {app} foi alterada",
+      "body": "A senha da sua conta do {app} foi alterada em {when} (horário de Bogotá). Encerramos sua sessão nos outros dispositivos.",
+      "notYou": "Se não foi você, redefina sua senha imediatamente e verifique quem tem acesso ao seu e-mail.",
+      "button": "Redefinir minha senha"
+    }
+  },
+  "forgot": {
+    "metaTitle": "Esqueci minha senha",
+    "title": "Esqueceu sua senha?",
+    "subtitle": "Digite o e-mail da sua conta e enviaremos um link para você escolher uma nova.",
+    "submit": "Enviar link",
+    "submitting": "Enviando...",
+    "sentTitle": "Confira seu e-mail",
+    "sentBody": "Se existir uma conta para {email}, acabamos de enviar um link para redefinir a senha. Ele expira em 60 minutos. Confira também a pasta de spam.",
+    "backToLogin": "Voltar para o login",
+    "linkFromLogin": "Esqueceu sua senha?"
+  },
+  "reset": {
+    "metaTitle": "Escolha uma nova senha",
+    "title": "Escolha uma nova senha",
+    "subtitle": "Vamos encerrar sua sessão em todos os dispositivos e você entrará aqui com a nova senha.",
+    "newPassword": "Nova senha",
+    "confirm": "Repita a nova senha",
+    "mismatch": "As senhas não coincidem",
+    "submit": "Salvar senha",
+    "submitting": "Salvando...",
+    "invalidTitle": "Este link não funciona mais",
+    "invalidBody": "Os links de redefinição funcionam uma única vez e expiram após 60 minutos. Peça um novo e use o último e-mail que enviarmos.",
+    "requestNew": "Pedir um novo link"
+  },
+  "verify": {
+    "metaTitle": "Confirme seu e-mail",
+    "successTitle": "E-mail confirmado",
+    "successBody": "Obrigado! Seu endereço de e-mail foi verificado.",
+    "failTitle": "Não conseguimos confirmar seu e-mail",
+    "failBody": "O link é inválido, já foi usado ou expirou. Entre na sua conta e use “Reenviar e-mail” no aviso para receber um novo.",
+    "openApp": "Ir para o app"
+  },
+  "banner": {
+    "message": "Confirme seu e-mail: enviamos um link para {email}.",
+    "resend": "Reenviar e-mail",
+    "sending": "Enviando...",
+    "sent": "E-mail enviado. Confira sua caixa de entrada.",
+    "dismiss": "Fechar"
+  },
+  "terms": {
+    "accept": "Aceito os <terms>Termos de Serviço</terms> e a <privacy>Política de Privacidade</privacy> e autorizo o tratamento dos meus dados pessoais."
+  },
+  "settings": {
+    "dataTitle": "Seus dados",
+    "dataBody": "Baixe tudo o que foi registrado em {business} (vendas, despesas, dívidas, produtos, contatos e mais) em um arquivo JSON.",
+    "download": "Baixar meus dados",
+    "ownerOnly": "Somente o proprietário do negócio pode baixar os dados dele.",
+    "legalTitle": "Legal",
+    "legalBody": "Como tratamos sua conta e as informações do seu negócio.",
+    "deleteTitle": "Excluir conta",
+    "deleteBody": "Isso não pode ser desfeito. Ao excluir sua conta, removemos para sempre:",
+    "deleteSolo": "Cada negócio em que você é o único membro, com todos os dados dele.",
+    "deleteMemberships": "Seu acesso a negócios de outras pessoas (os registros que você criou lá são mantidos).",
+    "deleteAccount": "Seu perfil, suas sessões e seu acesso.",
+    "deleteOwnerNote": "Se você é proprietário de um negócio com outros membros, remova-os da equipe primeiro.",
+    "deleteButton": "Excluir minha conta",
+    "confirmTitle": "Excluir sua conta?",
+    "confirmBody": "Se quiser guardar uma cópia, baixe seus dados antes. Digite sua senha para confirmar.",
+    "confirmPassword": "Sua senha",
+    "confirmSubmit": "Excluir para sempre",
+    "deleting": "Excluindo..."
+  }
+}

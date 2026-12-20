@@ -7,7 +7,10 @@
     "searchPlaceholder": "Buscar por nombre o código",
     "noProductsTitle": "Aún no tienes productos",
     "noProductsBody": "Crea tu inventario para vender seleccionando productos.",
-    "addProducts": "Añadir productos"
+    "addProducts": "Añadir productos",
+    "filterFavorites": "Favoritos",
+    "favorite": "Favorito",
+    "seeMore": "Ver más"
   },
   "confirm": {
     "title": "Confirma precios y cantidades",
@@ -44,7 +47,9 @@
     "conceptFreePlaceholder": "Dale un nombre a esta venta",
     "conceptProductsPlaceholder": "Se genera con los productos",
     "createQuote": "Crear cotización",
-    "createSale": "Crear venta"
+    "createSale": "Crear venta",
+    "dueDate": "Fecha de vencimiento",
+    "dueDateHint": "Opcional. Se muestra en Deudas."
   },
   "errors": {
     "enterValue": "Ingresa el valor de la venta",
@@ -55,5 +60,32 @@
   "toast": {
     "quoteCreated": "Cotización #{number} creada",
     "saleCreated": "Venta #{number} por {amount} creada"
+  },
+  "scan": {
+    "added": "{name} agregado al carrito",
+    "notFound": "No hay ningún producto con el código {code}",
+    "noStock": "No queda más stock de {name}"
+  },
+  "credit": {
+    "available": "Cupo disponible: {amount}",
+    "detail": "Cupo {limit} · debe {owed}",
+    "exceeds": "Esta venta supera el cupo disponible.",
+    "limitTitle": "Cupo de crédito superado"
+  },
+  "outbox": {
+    "savedOffline": "Guardado en este dispositivo: se sincronizará cuando vuelvas a tener conexión",
+    "pending": "{count, plural, one {# pendiente por sincronizar} other {# pendientes por sincronizar}}",
+    "title": "Pendientes por sincronizar",
+    "body": "Se guardaron en este dispositivo sin conexión. Se envían solos cuando vuelve la conexión.",
+    "retryNow": "Reintentar ahora",
+    "syncing": "Sincronizando…",
+    "kind": {
+      "sale": "Venta",
+      "expense": "Gasto"
+    },
+    "attempts": "{count, plural, one {# intento} other {# intentos}}",
+    "synced": "{count, plural, one {# registro sin conexión sincronizado} other {# registros sin conexión sincronizados}}",
+    "stillOffline": "Sigues sin conexión. Lo reintentaremos automáticamente.",
+    "rejected": "{kind, select, sale {Una venta} other {Un gasto}} de {amount} guardado sin conexión fue rechazado: {error}"
   }
 }

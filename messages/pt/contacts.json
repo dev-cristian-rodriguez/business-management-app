@@ -30,7 +30,9 @@
     "balance": {
       "client": "Deve {amount}",
       "supplier": "Você deve {amount}"
-    }
+    },
+    "seeMore": "Ver mais",
+    "showing": "Mostrando {shown} de {total}"
   },
   "header": {
     "document": "Doc. {document}",
@@ -58,7 +60,14 @@
     "creditPurchase": "Compra a prazo",
     "history": "Histórico de transações",
     "emptyTitle": "Sem transações",
-    "emptyMessage": "As vendas, despesas e pagamentos com este contato aparecerão aqui."
+    "emptyMessage": "As vendas, despesas e pagamentos com este contato aparecerão aqui.",
+    "seeMore": "Ver mais",
+    "credit": {
+      "title": "Crédito",
+      "limit": "Limite",
+      "used": "Usado",
+      "available": "Disponível"
+    }
   },
   "form": {
     "namePlaceholder": {
@@ -72,7 +81,10 @@
       "client": "Cliente criado",
       "supplier": "Fornecedor criado"
     },
-    "saved": "Alterações salvas"
+    "saved": "Alterações salvas",
+    "creditLimit": "Limite de crédito",
+    "creditLimitHint": "Opcional. Vendas a prazo que o ultrapassem são recusadas.",
+    "noLimit": "Sem limite"
   },
   "picker": {
     "placeholder": {

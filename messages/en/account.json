@@ -1,0 +1,89 @@
+{
+  "email": {
+    "greeting": "Hi {name},",
+    "linkFallback": "If the button doesn't work, copy and paste this link into your browser:",
+    "footer": "You're receiving this email because it is linked to an account at {app} ({email}).",
+    "reset": {
+      "subject": "Reset your {app} password",
+      "body": "We received a request to reset the password of your {app} account. Click the button below to choose a new one.",
+      "button": "Choose a new password",
+      "expiry": "This link works once and expires in 60 minutes.",
+      "ignore": "If you didn't ask for this, you can ignore this email: your password won't change."
+    },
+    "verify": {
+      "subject": "Confirm your email for {app}",
+      "body": "Welcome to {app}! Please confirm this is your email address so you can recover your account if you ever forget your password.",
+      "button": "Confirm my email",
+      "expiry": "This link expires in 7 days.",
+      "ignore": "If you didn't create an account, you can ignore this email."
+    },
+    "passwordChanged": {
+      "subject": "Your {app} password was changed",
+      "body": "The password of your {app} account was changed on {when} (Bogotá time). We signed you out on your other devices.",
+      "notYou": "If it wasn't you, reset your password right away and review who has access to your email.",
+      "button": "Reset my password"
+    }
+  },
+  "forgot": {
+    "metaTitle": "Forgot your password",
+    "title": "Forgot your password?",
+    "subtitle": "Enter your account's email and we'll send you a link to choose a new one.",
+    "submit": "Send link",
+    "submitting": "Sending...",
+    "sentTitle": "Check your email",
+    "sentBody": "If an account exists for {email}, we just sent it a link to reset the password. It expires in 60 minutes. Remember to check your spam folder.",
+    "backToLogin": "Back to log in",
+    "linkFromLogin": "Forgot your password?"
+  },
+  "reset": {
+    "metaTitle": "Choose a new password",
+    "title": "Choose a new password",
+    "subtitle": "You'll be signed out on every device and signed in here with the new password.",
+    "newPassword": "New password",
+    "confirm": "Repeat the new password",
+    "mismatch": "The passwords don't match",
+    "submit": "Save password",
+    "submitting": "Saving...",
+    "invalidTitle": "This link no longer works",
+    "invalidBody": "Reset links work once and expire after 60 minutes. Request a new one and use the latest email we send you.",
+    "requestNew": "Request a new link"
+  },
+  "verify": {
+    "metaTitle": "Confirm your email",
+    "successTitle": "Email confirmed",
+    "successBody": "Thanks! Your email address is verified.",
+    "failTitle": "We couldn't confirm your email",
+    "failBody": "The link is invalid, was already used or has expired. Log in and use “Resend email” on the banner to get a new one.",
+    "openApp": "Go to the app"
+  },
+  "banner": {
+    "message": "Confirm your email: we sent a link to {email}.",
+    "resend": "Resend email",
+    "sending": "Sending...",
+    "sent": "Email sent. Check your inbox.",
+    "dismiss": "Dismiss"
+  },
+  "terms": {
+    "accept": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>, and I authorize the processing of my personal data."
+  },
+  "settings": {
+    "dataTitle": "Your data",
+    "dataBody": "Download everything recorded in {business} (sales, expenses, debts, products, contacts and more) as a JSON file.",
+    "download": "Download my data",
+    "ownerOnly": "Only the owner of the business can download its data.",
+    "legalTitle": "Legal",
+    "legalBody": "How we handle your account and your business's information.",
+    "deleteTitle": "Delete account",
+    "deleteBody": "This can't be undone. Deleting your account permanently removes:",
+    "deleteSolo": "Every business where you're the only member, with all its data.",
+    "deleteMemberships": "Your access to businesses owned by others (the records you created there are kept).",
+    "deleteAccount": "Your profile, sessions and login.",
+    "deleteOwnerNote": "If you own a business that has other members, remove them from the team first.",
+    "deleteButton": "Delete my account",
+    "confirmTitle": "Delete your account?",
+    "confirmBody": "Download your data first if you want to keep a copy. Type your password to confirm.",
+    "confirmPassword": "Your password",
+    "confirmSubmit": "Delete permanently",
+    "deleting": "Deleting..."
+  }
+}

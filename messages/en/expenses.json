@@ -26,7 +26,9 @@
     "product": "Product",
     "addProduct": "Add product",
     "estimatedCost": "Estimated cost <b>{amount}</b> · <u>use</u>",
-    "create": "Create expense"
+    "create": "Create expense",
+    "dueDate": "Due date",
+    "dueDateHint": "Optional. It shows up in Debts."
   },
   "errors": {
     "selectCategory": "Select the expense category",

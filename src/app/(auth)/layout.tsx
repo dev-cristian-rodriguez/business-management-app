@@ -1,6 +1,7 @@
 import { BarChart3, HandCoins, Package, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { LegalLinks } from "@/components/account/public-shell";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/ui/logo";
 import { APP_NAME } from "@/lib/brand";
@@ -51,6 +52,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <span className="font-bold">{APP_NAME}</span>
         </div>
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center px-6 py-10">{children}</div>
+        <footer className="border-t border-line py-5">
+          <LegalLinks />
+        </footer>
       </section>
     </div>
   );

@@ -26,7 +26,9 @@
     "product": "Producto",
     "addProduct": "Agregar producto",
     "estimatedCost": "Costo estimado <b>{amount}</b> · <u>usar</u>",
-    "create": "Crear gasto"
+    "create": "Crear gasto",
+    "dueDate": "Fecha de vencimiento",
+    "dueDateHint": "Opcional. Se muestra en Deudas."
   },
   "errors": {
     "selectCategory": "Selecciona la categoría del gasto",

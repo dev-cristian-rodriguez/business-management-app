@@ -45,5 +45,27 @@
     "percent": "{pct}%",
     "method": "Payment method",
     "note": "Note"
+  },
+  "overdue": {
+    "title": "Overdue and old debts",
+    "summary": "{count, plural, one {# debt} other {# debts}} · {amount}",
+    "reminder": "Hi {name}, this is {business}. Just a friendly reminder that your balance of {amount} was due on {date}. Thank you!",
+    "badgeDue": "Overdue · {date}",
+    "badgeOld": "No due date · {days} days",
+    "remind": "Send a WhatsApp reminder to {name}",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less"
+  },
+  "dueDate": {
+    "title": "Due date",
+    "label": "Due on",
+    "due": "Due {date}",
+    "overdue": "Overdue",
+    "set": "Set due date",
+    "edit": "Change due date",
+    "clear": "Remove date",
+    "saved": "Due date saved",
+    "cleared": "Due date removed",
+    "pastHint": "This date has already passed, so the debt will show as overdue."
   }
 }

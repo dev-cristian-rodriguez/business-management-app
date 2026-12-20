@@ -27,7 +27,43 @@
     "creditNeedsClient": "Select the customer to record a debt",
     "creditNeedsSupplier": "Select the supplier to record a debt",
     "duplicateProduct": "Duplicate product",
-    "describeExpense": "Describe the expense"
+    "describeExpense": "Describe the expense",
+    "zod": {
+      "thisField": "this field",
+      "required": "“{field}” is required",
+      "tooSmall": {
+        "string": "“{field}” must have at least {minimum, plural, one {# character} other {# characters}}",
+        "number": "“{field}” must be at least {minimum}",
+        "numberExclusive": "“{field}” must be greater than {minimum}",
+        "array": "Add at least {minimum, plural, one {# item} other {# items}} to “{field}”"
+      },
+      "tooBig": {
+        "string": "“{field}” can have at most {maximum, plural, one {# character} other {# characters}}",
+        "number": "“{field}” can be at most {maximum}",
+        "numberExclusive": "“{field}” must be less than {maximum}",
+        "array": "“{field}” can have at most {maximum, plural, one {# item} other {# items}}"
+      },
+      "invalidType": {
+        "number": "“{field}” must be a number",
+        "string": "“{field}” must be text",
+        "boolean": "“{field}” must be yes or no",
+        "array": "“{field}” must be a list",
+        "date": "“{field}” must be a date",
+        "other": "“{field}” has an invalid value"
+      },
+      "invalidValue": "Choose a valid option for “{field}”",
+      "invalidFormat": {
+        "email": "“{field}” must be a valid email",
+        "uuid": "“{field}” is not a valid identifier",
+        "url": "“{field}” must be a valid link",
+        "date": "“{field}” must be a valid date",
+        "time": "“{field}” must be a valid time",
+        "regex": "“{field}” has an invalid format",
+        "other": "“{field}” has an invalid format"
+      },
+      "notMultipleOf": "“{field}” must be a multiple of {step}",
+      "unrecognizedKeys": "Unknown fields: {keys}"
+    }
   },
   "auth": {
     "signInRequired": "Sign in to continue",
@@ -80,7 +116,8 @@
   "sale": {
     "discountExceedsSubtotal": "The discount can't exceed the subtotal",
     "totalPositive": "The sale total must be greater than $0",
-    "paymentsMismatch": "Payments ({amountPaid}) must add up to the total ({amountTotal})"
+    "paymentsMismatch": "Payments ({amountPaid}) must add up to the total ({amountTotal})",
+    "creditLimitExceeded": "This credit sale goes over the customer's credit limit of {amountLimit}. They owe {amountOutstanding}; available credit: {amountAvailable}."
   },
   "quote": {
     "alreadyConverted": "This quote was already converted or doesn't exist"
@@ -111,5 +148,17 @@
   "export": {
     "invalidDateRange": "Invalid date range"
   },
-  "invalidField": "Check the “{field}” field"
+  "invalidField": "Check the “{field}” field",
+  "account": {
+    "termsRequired": "You must accept the Terms of Service and the Privacy Policy",
+    "invalidResetLink": "This reset link is invalid, was already used or has expired. Request a new one.",
+    "ownerWithMembers": "You own “{business}”, which has other members. Remove them from the team first, then delete your account."
+  },
+  "debts": {
+    "notFound": "Debt not found",
+    "invalidDueDate": "Enter a valid due date"
+  },
+  "reports": {
+    "invalidRange": "Invalid date range"
+  }
 }

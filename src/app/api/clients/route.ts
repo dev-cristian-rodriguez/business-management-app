@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/db";
-import { ok, readJson, route } from "@/lib/http";
-import { partySchema } from "@/lib/validators";
+import { can } from "@/lib/catalog";
+import { AppError, ok, readJson, route } from "@/lib/http";
+import { clientSchema } from "@/lib/validators";
 import { requireApi } from "@/server/auth";
 import { searchParties } from "@/server/queries";
 
 export const POST = route(async (req) => {
   const ctx = await requireApi();
-  const data = partySchema.parse(await readJson(req));
+  const data = clientSchema.parse(await readJson(req));
+  if (data.creditLimit != null && !can.manageCatalog(ctx.role)) throw new AppError("auth.forbidden", 403);
   return ok(await prisma.client.create({ data: { ...data, businessId: ctx.business.id } }), 201);
 });
 

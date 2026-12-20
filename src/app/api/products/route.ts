@@ -4,6 +4,29 @@ import { ok, readJson, route } from "@/lib/http";
 import { productSchema } from "@/lib/validators";
 import { requireApi } from "@/server/auth";
 import { createProduct } from "@/server/ledger";
+import { searchProducts } from "@/server/queries";
+
+/**
+ * Paged product search for the selling flows:
+ * `?q=&limit=&cursor=&favorites=1&lowStock=1&tracked=1` or `?sku=CODE` (exact barcode lookup).
+ * Returns `{ items, nextCursor }`, scoped to the current business.
+ */
+export const GET = route(async (req) => {
+  const ctx = await requireApi();
+  const sp = new URL(req.url).searchParams;
+  const flag = (k: string) => sp.get(k) === "1";
+  return ok(
+    await searchProducts(ctx.business.id, {
+      q: (sp.get("q") ?? "").slice(0, 80),
+      sku: (sp.get("sku") ?? "").trim().slice(0, 80) || undefined,
+      limit: Number(sp.get("limit")) || undefined,
+      cursor: sp.get("cursor"),
+      favorites: flag("favorites"),
+      lowStock: flag("lowStock"),
+      tracked: flag("tracked"),
+    }),
+  );
+});
 
 export const POST = route(async (req) => {
   const ctx = await requireApi(can.manageCatalog);

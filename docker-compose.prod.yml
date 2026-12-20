@@ -1,0 +1,75 @@
+# Production-style stack: Postgres + one-off migrations + the app.
+#
+#   cp .env.example .env.production    # then edit it (see docs/DEPLOY.md)
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# (another env file: ENV_FILE=path/to/file docker compose -f docker-compose.prod.yml --env-file path/to/file ...)
+#
+# Put a TLS-terminating reverse proxy (Caddy, nginx, a load balancer) in front of port 3000:
+# the session cookie is `Secure` in production, so plain http only works on localhost.
+name: business-management
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-business}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+      POSTGRES_DB: ${POSTGRES_DB:-business_management}
+      TZ: America/Bogota
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    # Not published on the host: only the app (and `docker compose exec`) can reach it.
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: business-management-migrate:${APP_VERSION:-latest}
+    env_file: ${ENV_FILE:-.env.production}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-business}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-business_management}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        NEXT_PUBLIC_FEATURE_FILE_UPLOADS: ${NEXT_PUBLIC_FEATURE_FILE_UPLOADS:-}
+        NEXT_PUBLIC_FEATURE_PDF: ${NEXT_PUBLIC_FEATURE_PDF:-}
+        APP_VERSION: ${APP_VERSION:-}
+    image: business-management:${APP_VERSION:-latest}
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-.env.production}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-business}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-business_management}?schema=public
+      NODE_ENV: production
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      # Mock S3 objects (.data/mock-s3) and the mock mail outbox (.data/mail-outbox).
+      - appdata:/app/.data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  pgdata:
+  appdata:

@@ -54,7 +54,17 @@
       "total": "*Total: {amount}*",
       "balanceDue": "Balance due: {amount}",
       "paidWith": "Paid with: {methods}"
-    }
+    },
+    "tax": {
+      "title": "IVA breakdown",
+      "rate": "Rate",
+      "base": "Base",
+      "iva": "IVA",
+      "exempt": "Exempt",
+      "total": "Total",
+      "included": "Prices include IVA."
+    },
+    "notInvoice": "This receipt is not a DIAN electronic invoice."
   },
   "actions": {
     "receipt": "Receipt",
@@ -71,5 +81,9 @@
     "amountLocked": "The amount of a sale with products, a split payment or a debt payment can't be edited here: delete the transaction and create it again.",
     "deleteTitle": "Delete transaction #{number}?",
     "deleteBody": "Its effects will be reversed: units go back to inventory, payments are removed from the debt and the balance is updated. This can't be undone."
+  },
+  "pdf": {
+    "receiptFilename": "receipt",
+    "quoteFilename": "quote"
   }
 }

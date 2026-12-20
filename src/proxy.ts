@@ -5,7 +5,9 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Loca
  * Optimistic auth gate (cookie presence only). Real session validation happens
  * server-side in requirePage()/requireApi() on every request.
  */
-const PUBLIC = ["/login", "/registro"];
+const PUBLIC = ["/login", "/registro", "/olvide-contrasena", "/restablecer", "/verificar", "/terminos", "/privacidad"];
+/** API endpoints reachable without a session (they do their own checks). */
+const PUBLIC_API = ["/api/auth/", "/api/locale", "/api/health"];
 
 /** Runs as middleware (no next-intl here): tiny inline copy of `errors.auth.signInRequired`. */
 const SIGN_IN_REQUIRED: Record<Locale, string> = { en: "Sign in to continue", es: "Inicia sesión para continuar", pt: "Entre para continuar" };
@@ -22,7 +24,7 @@ export function proxy(req: NextRequest) {
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (pathname.startsWith("/api/")) {
-    if (pathname.startsWith("/api/auth/") || hasSession) return NextResponse.next();
+    if (hasSession || PUBLIC_API.some((p) => pathname === p || pathname.startsWith(p))) return NextResponse.next();
     return NextResponse.json({ error: SIGN_IN_REQUIRED[requestLocale(req)] }, { status: 401 });
   }
   if (!hasSession && !isPublic) {

@@ -1,0 +1,175 @@
+{
+  "common": {
+    "draftNotice": "Modelo: este texto é um ponto de partida genérico e deve ser revisado por um advogado e completado com os dados da empresa (os campos entre colchetes) antes de ser usado em produção.",
+    "lastUpdated": "Última atualização: {date}",
+    "back": "Voltar",
+    "contents": "Conteúdo",
+    "terms": "Termos de Serviço",
+    "privacy": "Política de Privacidade"
+  },
+  "terms": {
+    "metaTitle": "Termos de Serviço",
+    "title": "Termos de Serviço",
+    "intro": "Estes termos regem o uso do Business Management (o “Serviço”), um aplicativo web para pequenos negócios registrarem vendas, despesas, dívidas, estoque e contatos. Ao criar uma conta, você os aceita. Se não concordar, não use o Serviço.",
+    "sections": [
+      {
+        "title": "1. Quem presta o Serviço",
+        "body": [
+          "O Serviço é prestado por [Razão social], identificada com o NIT [número], com sede em [endereço], Colômbia (“nós”). Você pode nos escrever em [contato@seudominio.com]."
+        ]
+      },
+      {
+        "title": "2. Sua conta",
+        "body": [
+          "Você deve ser maior de idade e fornecer informações verdadeiras ao se cadastrar. Você é responsável por manter sua senha em segredo e por tudo o que for feito com sua conta.",
+          "O proprietário de um negócio pode convidar membros e atribuir funções a eles. O proprietário é responsável pelas pessoas a quem dá acesso e por remover o acesso quando ele não for mais necessário.",
+          "Avise-nos imediatamente em [contato@seudominio.com] se suspeitar que outra pessoa está usando sua conta."
+        ]
+      },
+      {
+        "title": "3. Uso aceitável",
+        "body": [
+          "Você se compromete a não usar o Serviço para atividades ilegais, para registrar informações que não tem direito de tratar, para tentar acessar dados de outros usuários, para interferir no funcionamento ou na segurança do Serviço, nem para revendê-lo sem nossa autorização por escrito."
+        ]
+      },
+      {
+        "title": "4. Suas informações",
+        "body": [
+          "Os registros que você insere (vendas, despesas, produtos, clientes, fornecedores etc.) pertencem a você. Só os usamos para prestar o Serviço, conforme descrito na Política de Privacidade.",
+          "Quando você registra dados pessoais de seus clientes ou fornecedores, você atua como controlador desses dados nos termos da Lei 1581 de 2012 da Colômbia e deve ter as autorizações exigidas por lei. Nós tratamos esses dados apenas em seu nome, como operadores.",
+          "Você pode baixar os dados do seu negócio a qualquer momento em Configurações e excluir sua conta no mesmo lugar."
+        ]
+      },
+      {
+        "title": "5. Não é assessoria profissional",
+        "body": [
+          "O Serviço é uma ajuda para manter as contas. Relatórios, saldos e cálculos (incluindo o detalhamento do IVA) são informativos e não substituem a orientação de um contador nem o cumprimento das suas obrigações fiscais perante a DIAN. O Serviço não é um sistema de faturamento eletrônico."
+        ]
+      },
+      {
+        "title": "6. Planos e pagamentos",
+        "body": [
+          "[Descreva aqui se o Serviço é gratuito ou pago, os preços, o período de cobrança, renovações, cancelamentos e reembolsos, de acordo com a Lei 1480 de 2011 (Estatuto do Consumidor da Colômbia), quando aplicável.]"
+        ]
+      },
+      {
+        "title": "7. Disponibilidade e mudanças no Serviço",
+        "body": [
+          "Trabalhamos para manter o Serviço disponível e seus dados seguros, mas não podemos garantir que ele funcione sem interrupções ou erros. Podemos adicionar, alterar ou remover funcionalidades; se uma mudança afetar você de forma importante, avisaremos com antecedência."
+        ]
+      },
+      {
+        "title": "8. Limitação de responsabilidade",
+        "body": [
+          "Na medida permitida pela lei colombiana, não respondemos por danos indiretos, lucros cessantes ou perdas decorrentes do uso das informações que você registra. Nada nestes termos limita os direitos que a lei concede a você e que não podem ser renunciados."
+        ]
+      },
+      {
+        "title": "9. Encerramento",
+        "body": [
+          "Você pode deixar de usar o Serviço e excluir sua conta quando quiser. Podemos suspender ou encerrar contas que violem gravemente estes termos, avisando sempre que possível para que você possa exportar seus dados."
+        ]
+      },
+      {
+        "title": "10. Mudanças nestes termos",
+        "body": [
+          "Podemos atualizar estes termos. Publicaremos a nova versão nesta página com a data e, se as mudanças forem importantes, avisaremos por e-mail ou no app antes de entrarem em vigor."
+        ]
+      },
+      {
+        "title": "11. Lei aplicável",
+        "body": [
+          "Estes termos são regidos pelas leis da República da Colômbia. Qualquer controvérsia será submetida aos juízes competentes de [cidade], sem prejuízo dos mecanismos de proteção ao consumidor à sua disposição."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "metaTitle": "Política de Privacidade",
+    "title": "Política de Privacidade",
+    "intro": "Esta política explica como coletamos, usamos e protegemos dados pessoais no Business Management, em conformidade com a Lei Estatutária 1581 de 2012, o Decreto 1377 de 2013 (compilado no Decreto 1074 de 2015) e as demais normas colombianas de proteção de dados pessoais (Habeas Data).",
+    "sections": [
+      {
+        "title": "1. Controlador dos dados",
+        "body": [
+          "Razão social: [Razão social]. NIT: [número]. Endereço: [endereço, cidade], Colômbia. E-mail para assuntos de privacidade: [privacidade@seudominio.com]. Telefone: [número de telefone].",
+          "Quanto aos dados pessoais de clientes e fornecedores que cada negócio registra no Serviço, o negócio é o controlador e nós atuamos como operadores em seu nome."
+        ]
+      },
+      {
+        "title": "2. Dados que coletamos",
+        "body": [
+          "Dados da conta: nome, e-mail, senha (armazenada apenas como um hash irreversível), idioma preferido e as datas em que você aceitou estes documentos e verificou seu e-mail.",
+          "Dados do negócio: nome, tipo, telefone, endereço e identificação fiscal do negócio, além dos registros que você insere (vendas, despesas, dívidas, produtos, orçamentos, fechamentos de caixa).",
+          "Dados de terceiros que você registra: nomes, telefones, e-mails, números de documento e observações sobre seus clientes e fornecedores.",
+          "Dados técnicos: identificadores de sessão, o agente de usuário do navegador e os endereços IP usados para proteger o Serviço contra abusos (por exemplo, limitar tentativas de login)."
+        ]
+      },
+      {
+        "title": "3. Finalidades",
+        "body": [
+          "Usamos os dados para: criar e administrar sua conta; oferecer as funcionalidades do Serviço; enviar e-mails transacionais (verificação de e-mail, redefinição de senha, avisos de segurança); manter a segurança do Serviço e prevenir fraudes; prestar suporte; cumprir obrigações legais; e, somente se você autorizar separadamente, enviar novidades do Serviço.",
+          "Não vendemos seus dados pessoais nem usamos os registros do seu negócio para publicidade."
+        ]
+      },
+      {
+        "title": "4. Autorização",
+        "body": [
+          "Ao criar uma conta, você dá sua autorização prévia, expressa e informada para o tratamento descrito aqui. Você pode revogá-la a qualquer momento, exceto quando um dever legal ou contratual nos obrigue a manter os dados."
+        ]
+      },
+      {
+        "title": "5. Seus direitos como titular",
+        "body": [
+          "Segundo o artigo 8 da Lei 1581 de 2012, você tem direito a: conhecer, atualizar e retificar seus dados pessoais; solicitar prova da autorização concedida; ser informado, mediante solicitação, sobre o uso dado aos seus dados; apresentar reclamações à Superintendencia de Industria y Comercio (SIC) por infrações à lei; revogar a autorização e/ou solicitar a exclusão dos seus dados quando os princípios, direitos e garantias constitucionais e legais não forem respeitados; e acessar seus dados gratuitamente."
+        ]
+      },
+      {
+        "title": "6. Como exercer seus direitos",
+        "body": [
+          "No app: você pode atualizar seu nome e sua senha em Configurações › Minha conta, baixar todos os dados do seu negócio (proprietários) e excluir sua conta definitivamente.",
+          "Por e-mail: escreva para [privacidade@seudominio.com] a partir do e-mail da sua conta, informando seu nome completo, sua solicitação e, se for o caso, os documentos que a comprovem.",
+          "Respondemos consultas em até dez (10) dias úteis, prorrogáveis uma vez por cinco (5) dias úteis, e reclamações (correção, atualização, exclusão ou revogação) em até quinze (15) dias úteis, prorrogáveis uma vez por oito (8) dias úteis, conforme os artigos 14 e 15 da Lei 1581 de 2012. Você deve concluir este procedimento antes de apresentar uma reclamação à SIC."
+        ]
+      },
+      {
+        "title": "7. Retenção",
+        "body": [
+          "Mantemos seus dados enquanto sua conta estiver ativa. Quando você exclui sua conta, apagamos imediatamente seu perfil e cada negócio em que você é o único membro. Os backups são sobrescritos em até [número] dias. Os registros que você criou em negócios de outras pessoas continuam com esse negócio, sem sua conta vinculada.",
+          "Só podemos manter certos dados por mais tempo quando uma lei exigir (por exemplo, obrigações contábeis ou fiscais) e apenas pelo prazo exigido."
+        ]
+      },
+      {
+        "title": "8. Segurança",
+        "body": [
+          "Aplicamos medidas técnicas e organizacionais razoáveis: conexões criptografadas (HTTPS), senhas armazenadas com hash forte de mão única, links de uso único que expiram, dados isolados por negócio, acesso por funções, limites contra ataques de força bruta e um registro de atividades das alterações. Nenhum sistema é perfeitamente seguro; se um incidente afetar seus dados, avisaremos você e a SIC conforme exigido por lei."
+        ]
+      },
+      {
+        "title": "9. Operadores e transferências internacionais",
+        "body": [
+          "Para prestar o Serviço, usamos fornecedores que tratam dados em nosso nome, com obrigações de confidencialidade e segurança: hospedagem e banco de dados ([fornecedor, país]), envio de e-mails ([fornecedor, país]) e armazenamento de arquivos ([fornecedor, país]).",
+          "Alguns desses fornecedores podem estar fora da Colômbia. Nesse caso, só transferimos dados para países com nível adequado de proteção ou com as garantias exigidas pela regulamentação colombiana."
+        ]
+      },
+      {
+        "title": "10. Cookies",
+        "body": [
+          "Usamos apenas cookies essenciais: um para manter sua sessão iniciada e outro para lembrar seu idioma. Não usamos cookies de publicidade nem de rastreamento de terceiros."
+        ]
+      },
+      {
+        "title": "11. Menores de idade",
+        "body": [
+          "O Serviço é destinado a adultos que administram um negócio. Não coletamos intencionalmente dados de crianças ou adolescentes."
+        ]
+      },
+      {
+        "title": "12. Mudanças nesta política",
+        "body": [
+          "Se fizermos mudanças substanciais nesta política, avisaremos por e-mail ou no app antes de serem aplicadas e, quando necessário, pediremos uma nova autorização."
+        ]
+      }
+    ]
+  }
+}

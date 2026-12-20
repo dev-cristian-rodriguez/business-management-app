@@ -15,14 +15,18 @@
     "quotes": "Orçamentos",
     "cash": "Fechamento de caixa",
     "settings": "Configurações",
-    "more": "Mais"
+    "more": "Mais",
+    "activity": "Atividade",
+    "reports": "Relatórios"
   },
   "navDesc": {
     "customers": "Contatos, dívidas e histórico de compras",
     "suppliers": "Quem vende para você e quanto você deve",
     "quotes": "Crie, compartilhe e transforme em venda",
     "cash": "Confira o dinheiro do dia",
-    "settings": "Negócio, equipe, categorias e conta"
+    "settings": "Negócio, equipe, categorias e conta",
+    "activity": "Quem fez o quê: vendas, edições e exclusões",
+    "reports": "Vendas, lucro e tendências por período"
   },
   "sidebar": {
     "general": "Geral",
@@ -44,9 +48,18 @@
   "saleChooser": {
     "title": "Nova venda",
     "subtitle": "Selecione o tipo de venda que você quer registrar.",
-    "products": { "title": "Venda de produtos", "body": "Registre uma venda selecionando os produtos do seu estoque." },
-    "free": { "title": "Venda avulsa", "body": "Registre uma entrada sem selecionar produtos do seu estoque." },
-    "quotes": { "title": "Orçamentos", "body": "Crie orçamentos para seus clientes e compartilhe com eles." }
+    "products": {
+      "title": "Venda de produtos",
+      "body": "Registre uma venda selecionando os produtos do seu estoque."
+    },
+    "free": {
+      "title": "Venda avulsa",
+      "body": "Registre uma entrada sem selecionar produtos do seu estoque."
+    },
+    "quotes": {
+      "title": "Orçamentos",
+      "body": "Crie orçamentos para seus clientes e compartilhe com eles."
+    }
   },
   "more": {
     "metaTitle": "Mais",

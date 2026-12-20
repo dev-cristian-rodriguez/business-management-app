@@ -27,7 +27,43 @@
     "creditNeedsClient": "Selecione o cliente para registrar uma dívida",
     "creditNeedsSupplier": "Selecione o fornecedor para registrar uma dívida",
     "duplicateProduct": "Produto repetido",
-    "describeExpense": "Descreva a despesa"
+    "describeExpense": "Descreva a despesa",
+    "zod": {
+      "thisField": "este campo",
+      "required": "“{field}” é obrigatório",
+      "tooSmall": {
+        "string": "“{field}” deve ter pelo menos {minimum, plural, one {# caractere} other {# caracteres}}",
+        "number": "“{field}” deve ser no mínimo {minimum}",
+        "numberExclusive": "“{field}” deve ser maior que {minimum}",
+        "array": "Adicione pelo menos {minimum, plural, one {# item} other {# itens}} em “{field}”"
+      },
+      "tooBig": {
+        "string": "“{field}” pode ter no máximo {maximum, plural, one {# caractere} other {# caracteres}}",
+        "number": "“{field}” pode ser no máximo {maximum}",
+        "numberExclusive": "“{field}” deve ser menor que {maximum}",
+        "array": "“{field}” pode ter no máximo {maximum, plural, one {# item} other {# itens}}"
+      },
+      "invalidType": {
+        "number": "“{field}” deve ser um número",
+        "string": "“{field}” deve ser texto",
+        "boolean": "“{field}” deve ser sim ou não",
+        "array": "“{field}” deve ser uma lista",
+        "date": "“{field}” deve ser uma data",
+        "other": "“{field}” tem um valor inválido"
+      },
+      "invalidValue": "Escolha uma opção válida para “{field}”",
+      "invalidFormat": {
+        "email": "“{field}” deve ser um e-mail válido",
+        "uuid": "“{field}” não é um identificador válido",
+        "url": "“{field}” deve ser um link válido",
+        "date": "“{field}” deve ser uma data válida",
+        "time": "“{field}” deve ser um horário válido",
+        "regex": "“{field}” tem um formato inválido",
+        "other": "“{field}” tem um formato inválido"
+      },
+      "notMultipleOf": "“{field}” deve ser múltiplo de {step}",
+      "unrecognizedKeys": "Campos desconhecidos: {keys}"
+    }
   },
   "auth": {
     "signInRequired": "Entre para continuar",
@@ -80,7 +116,8 @@
   "sale": {
     "discountExceedsSubtotal": "O desconto não pode ser maior que o subtotal",
     "totalPositive": "O total da venda deve ser maior que $0",
-    "paymentsMismatch": "Os pagamentos ({amountPaid}) devem somar o total ({amountTotal})"
+    "paymentsMismatch": "Os pagamentos ({amountPaid}) devem somar o total ({amountTotal})",
+    "creditLimitExceeded": "Esta venda a prazo ultrapassa o limite de crédito do cliente de {amountLimit}. Ele deve {amountOutstanding}; crédito disponível: {amountAvailable}."
   },
   "quote": {
     "alreadyConverted": "O orçamento já foi convertido ou não existe"
@@ -111,5 +148,17 @@
   "export": {
     "invalidDateRange": "Intervalo de datas inválido"
   },
-  "invalidField": "Verifique o campo “{field}”"
+  "invalidField": "Verifique o campo “{field}”",
+  "account": {
+    "termsRequired": "Você precisa aceitar os Termos de Serviço e a Política de Privacidade",
+    "invalidResetLink": "Este link de redefinição é inválido, já foi usado ou expirou. Peça um novo.",
+    "ownerWithMembers": "Você é proprietário de “{business}”, que tem outros membros. Remova-os da equipe primeiro e depois exclua sua conta."
+  },
+  "debts": {
+    "notFound": "Dívida não encontrada",
+    "invalidDueDate": "Informe uma data de vencimento válida"
+  },
+  "reports": {
+    "invalidRange": "Intervalo de datas inválido"
+  }
 }

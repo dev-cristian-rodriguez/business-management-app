@@ -17,6 +17,14 @@ export default defineConfig({
     env: { DATABASE_URL: TEST_DATABASE_URL },
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    // `npm run test:coverage`. No thresholds yet: the numbers are reported, not enforced.
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "html", "json-summary"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.d.ts"],
+    },
     projects: [
       { extends: true, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
       { extends: true, test: { name: "integration", include: ["tests/integration/**/*.test.ts"], globalSetup: ["tests/integration/setup.ts"] } },

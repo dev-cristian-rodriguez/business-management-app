@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { AppError, ok, readJson, route } from "@/lib/http";
 import { memberSchema } from "@/lib/validators";
 import { hashPassword, requireApi } from "@/server/auth";
+import { audit } from "@/server/ledger";
 
 /** Add a team member. Existing account → just linked; new email → account created with the given password. */
 export const POST = route(async (req) => {
@@ -15,5 +16,10 @@ export const POST = route(async (req) => {
   }
   const exists = await prisma.membership.findUnique({ where: { userId_businessId: { userId: user.id, businessId: ctx.business.id } } });
   if (exists) throw new AppError("team.alreadyMember", 409);
-  return ok(await prisma.membership.create({ data: { userId: user.id, businessId: ctx.business.id, role: input.role } }), 201);
+  const member = await prisma.$transaction(async (tx) => {
+    const m = await tx.membership.create({ data: { userId: user.id, businessId: ctx.business.id, role: input.role } });
+    await audit(tx, { businessId: ctx.business.id, userId: ctx.user.id }, "member.add", m.id, { name: user.name, email: user.email, role: m.role });
+    return m;
+  });
+  return ok(member, 201);
 });

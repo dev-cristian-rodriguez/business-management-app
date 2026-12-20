@@ -27,7 +27,43 @@
     "creditNeedsClient": "Para registrar una deuda selecciona el cliente",
     "creditNeedsSupplier": "Para registrar una deuda selecciona el proveedor",
     "duplicateProduct": "Producto repetido",
-    "describeExpense": "Describe el gasto"
+    "describeExpense": "Describe el gasto",
+    "zod": {
+      "thisField": "este campo",
+      "required": "“{field}” es obligatorio",
+      "tooSmall": {
+        "string": "“{field}” debe tener al menos {minimum, plural, one {# carácter} other {# caracteres}}",
+        "number": "“{field}” debe ser como mínimo {minimum}",
+        "numberExclusive": "“{field}” debe ser mayor que {minimum}",
+        "array": "Agrega al menos {minimum, plural, one {# elemento} other {# elementos}} en “{field}”"
+      },
+      "tooBig": {
+        "string": "“{field}” puede tener máximo {maximum, plural, one {# carácter} other {# caracteres}}",
+        "number": "“{field}” puede ser como máximo {maximum}",
+        "numberExclusive": "“{field}” debe ser menor que {maximum}",
+        "array": "“{field}” puede tener máximo {maximum, plural, one {# elemento} other {# elementos}}"
+      },
+      "invalidType": {
+        "number": "“{field}” debe ser un número",
+        "string": "“{field}” debe ser texto",
+        "boolean": "“{field}” debe ser sí o no",
+        "array": "“{field}” debe ser una lista",
+        "date": "“{field}” debe ser una fecha",
+        "other": "“{field}” tiene un valor no válido"
+      },
+      "invalidValue": "Elige una opción válida para “{field}”",
+      "invalidFormat": {
+        "email": "“{field}” debe ser un correo válido",
+        "uuid": "“{field}” no es un identificador válido",
+        "url": "“{field}” debe ser un enlace válido",
+        "date": "“{field}” debe ser una fecha válida",
+        "time": "“{field}” debe ser una hora válida",
+        "regex": "“{field}” tiene un formato no válido",
+        "other": "“{field}” tiene un formato no válido"
+      },
+      "notMultipleOf": "“{field}” debe ser múltiplo de {step}",
+      "unrecognizedKeys": "Campos desconocidos: {keys}"
+    }
   },
   "auth": {
     "signInRequired": "Inicia sesión para continuar",
@@ -80,7 +116,8 @@
   "sale": {
     "discountExceedsSubtotal": "El descuento no puede superar el subtotal",
     "totalPositive": "El total de la venta debe ser mayor a $0",
-    "paymentsMismatch": "Los pagos ({amountPaid}) deben sumar el total ({amountTotal})"
+    "paymentsMismatch": "Los pagos ({amountPaid}) deben sumar el total ({amountTotal})",
+    "creditLimitExceeded": "Esta venta a crédito supera el cupo del cliente de {amountLimit}. Debe {amountOutstanding}; cupo disponible: {amountAvailable}."
   },
   "quote": {
     "alreadyConverted": "La cotización ya fue convertida o no existe"
@@ -111,5 +148,17 @@
   "export": {
     "invalidDateRange": "Rango de fechas inválido"
   },
-  "invalidField": "Revisa el campo “{field}”"
+  "invalidField": "Revisa el campo “{field}”",
+  "account": {
+    "termsRequired": "Debes aceptar los Términos del servicio y la Política de privacidad",
+    "invalidResetLink": "Este enlace para restablecer no es válido, ya se usó o venció. Pide uno nuevo.",
+    "ownerWithMembers": "Eres propietario de “{business}”, que tiene otros miembros. Primero quítalos del equipo y luego elimina tu cuenta."
+  },
+  "debts": {
+    "notFound": "No se encontró la deuda",
+    "invalidDueDate": "Ingresa una fecha de vencimiento válida"
+  },
+  "reports": {
+    "invalidRange": "Rango de fechas no válido"
+  }
 }

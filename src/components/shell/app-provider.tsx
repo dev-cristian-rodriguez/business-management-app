@@ -3,6 +3,7 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AppContext } from "@/server/auth";
+import { OutboxSync } from "../outbox/outbox-sync";
 import { SaleChooser } from "./sale-chooser";
 import { cn } from "../ui/core";
 
@@ -37,6 +38,7 @@ export function AppProvider({ session, today, children }: { session: AppContext;
     <C.Provider value={value}>
       {children}
       <SaleChooser open={chooser !== null} opts={chooser ?? {}} onClose={() => setChooser(null)} />
+      <OutboxSync />
       {toastState ? (
         <div className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex justify-center px-4 print:hidden">
           <div
