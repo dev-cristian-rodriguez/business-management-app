@@ -3,7 +3,8 @@
  * - Page navigations: network-first; offline → cached /offline.html.
  * - API calls and everything else: always network (financial data must never be stale).
  */
-const VERSION = "bm-v1";
+// Bump on every change to this file: the new worker deletes caches of older versions.
+const VERSION = "bm-v2";
 const STATIC = `${VERSION}-static`;
 const OFFLINE_URL = "/offline.html";
 
@@ -13,10 +14,17 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      const stale = (await caches.keys()).filter((k) => !k.startsWith(VERSION));
+      await Promise.all(stale.map((k) => caches.delete(k)));
+      await self.clients.claim();
+      // Upgrading from an older version: open tabs are still running JS/CSS from the old cache,
+      // which no longer matches the server's HTML. Reload them so they pick up the new assets.
+      if (stale.length) {
+        const tabs = await self.clients.matchAll({ type: "window" });
+        await Promise.all(tabs.map((tab) => tab.navigate(tab.url).catch(() => {})));
+      }
+    })(),
   );
 });
 
@@ -30,6 +38,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
+  // Cache-first is safe only because production asset URLs are content-hashed. The worker is never
+  // registered in development (ServiceWorkerRegister removes a leftover one there).
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(
       caches.match(request).then(
