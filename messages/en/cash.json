@@ -1,0 +1,32 @@
+{
+  "title": "Cash closing",
+  "emptyDay": {
+    "title": "No paid activity this day",
+    "message": "Paid sales and expenses show up here by payment method."
+  },
+  "countTitle": "Cash count",
+  "recentTitle": "Recent closings",
+  "balanced": "Balanced",
+  "over": "{amount} over",
+  "short": "{amount} short",
+  "noClosings": {
+    "title": "No closings yet",
+    "message": "Count the cash at the end of the day and save the closing."
+  },
+  "form": {
+    "opening": "Opening cash",
+    "openingHint": "Cash in the drawer when you opened.",
+    "counted": "Counted cash",
+    "received": "+ Cash received",
+    "paid": "− Cash paid out",
+    "expected": "Expected in drawer",
+    "matches": "The drawer balances",
+    "over": "{amount} over",
+    "short": "{amount} short",
+    "note": "Note",
+    "notePlaceholder": "Optional: explain the difference",
+    "save": "Save closing",
+    "saved": "Cash closing saved",
+    "errorCounted": "Enter the counted cash"
+  }
+}

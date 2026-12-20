@@ -1,4 +1,6 @@
 import { z } from "zod";
+
+// Custom messages are keys of the `errors` namespace (translated in src/lib/http.ts).
 import { CATEGORY_ICONS, PAYMENT_METHODS, UNITS } from "./catalog";
 import { isDateKey, isTime } from "./dates";
 
@@ -19,39 +21,39 @@ const text = (max: number) =>
     .optional()
     .nullable()
     .transform((v) => v || null);
-const name = z.string().trim().min(1, "El nombre es obligatorio").max(120);
-const cop = z.number().int("El valor debe ser entero").positive("El valor debe ser mayor a 0").max(MAX_COP);
+const name = z.string().trim().min(1, "validation.nameRequired").max(120);
+const cop = z.number().int("validation.amountInteger").positive("validation.amountPositive").max(MAX_COP);
 const cop0 = z.number().int().min(0).max(MAX_COP);
 /** Quantity with up to 3 decimals. */
 const qty = z
   .number()
-  .positive("La cantidad debe ser mayor a 0")
+  .positive("validation.quantityPositive")
   .max(10_000_000)
-  .refine((n) => Math.abs(Math.round(n * 1000) - n * 1000) < 1e-6, "Máximo 3 decimales");
-const qty0 = z.number().min(0).max(10_000_000).refine((n) => Math.abs(Math.round(n * 1000) - n * 1000) < 1e-6, "Máximo 3 decimales");
-const dateKey = z.string().refine(isDateKey, "Fecha inválida");
-const time = z.string().refine(isTime, "Hora inválida").optional().nullable();
+  .refine((n) => Math.abs(Math.round(n * 1000) - n * 1000) < 1e-6, "validation.maxDecimals");
+const qty0 = z.number().min(0).max(10_000_000).refine((n) => Math.abs(Math.round(n * 1000) - n * 1000) < 1e-6, "validation.maxDecimals");
+const dateKey = z.string().refine(isDateKey, "validation.invalidDate");
+const time = z.string().refine(isTime, "validation.invalidTime").optional().nullable();
 const method = z.enum(PAYMENT_METHODS);
 const payments = z.array(z.object({ method, amount: cop })).min(1).max(8);
 
 // ── Auth / account ─────────────────────────────────────
-export const email = z.string().trim().toLowerCase().email("Correo inválido").max(160);
-export const password = z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(200);
+export const email = z.string().trim().toLowerCase().email("validation.invalidEmail").max(160);
+export const password = z.string().min(8, "validation.passwordMin").max(200);
 
 export const registerSchema = z.object({
   name,
   email,
   password,
-  businessName: z.string().trim().min(1, "El nombre del negocio es obligatorio").max(120),
-  businessCategory: z.string().trim().min(1, "Elige el tipo de negocio").max(80),
+  businessName: z.string().trim().min(1, "validation.businessNameRequired").max(120),
+  businessCategory: z.string().trim().min(1, "validation.businessTypeRequired").max(80),
 });
-export const loginSchema = z.object({ email, password: z.string().min(1, "Ingresa tu contraseña").max(200) });
+export const loginSchema = z.object({ email, password: z.string().min(1, "validation.passwordRequired").max(200) });
 export const accountSchema = z
   .object({ name: name.optional(), currentPassword: z.string().max(200).optional(), newPassword: password.optional() })
-  .refine((v) => !v.newPassword || !!v.currentPassword, { message: "Ingresa tu contraseña actual", path: ["currentPassword"] });
+  .refine((v) => !v.newPassword || !!v.currentPassword, { message: "validation.currentPasswordRequired", path: ["currentPassword"] });
 
 export const businessSchema = z.object({
-  name: z.string().trim().min(1, "El nombre del negocio es obligatorio").max(120),
+  name: z.string().trim().min(1, "validation.businessNameRequired").max(120),
   category: z.string().trim().min(1).max(80),
   phone: text(40),
   address: text(200),
@@ -64,7 +66,7 @@ export const memberSchema = z.object({
   role: z.enum(["ADMIN", "EMPLOYEE"]),
 });
 export const categorySchema = z.object({
-  name: z.string().trim().min(1, "El nombre es obligatorio").max(80),
+  name: z.string().trim().min(1, "validation.nameRequired").max(80),
   icon: z.enum(CATEGORY_ICONS).default("receipt"),
   isPurchase: z.boolean().default(false),
   archived: z.boolean().optional(),
@@ -114,11 +116,11 @@ export const saleSchema = z
     quoteId: optId,
   })
   .superRefine((v, ctx) => {
-    if (v.mode === "products" && v.items.length === 0) ctx.addIssue({ code: "custom", message: "Agrega al menos un producto", path: ["items"] });
-    if (v.mode === "free" && !v.amount) ctx.addIssue({ code: "custom", message: "Ingresa el valor de la venta", path: ["amount"] });
-    if (v.status === "CREDIT" && !v.clientId) ctx.addIssue({ code: "custom", message: "Para registrar una deuda selecciona el cliente", path: ["clientId"] });
+    if (v.mode === "products" && v.items.length === 0) ctx.addIssue({ code: "custom", message: "validation.addProduct", path: ["items"] });
+    if (v.mode === "free" && !v.amount) ctx.addIssue({ code: "custom", message: "validation.saleAmountRequired", path: ["amount"] });
+    if (v.status === "CREDIT" && !v.clientId) ctx.addIssue({ code: "custom", message: "validation.creditNeedsClient", path: ["clientId"] });
     const ids = v.items.map((i) => i.productId);
-    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "Producto repetido", path: ["items"] });
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "validation.duplicateProduct", path: ["items"] });
   });
 export type SaleInput = z.infer<typeof saleSchema>;
 
@@ -138,9 +140,9 @@ export const expenseSchema = z
     repeat: z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]).nullable().optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.status === "CREDIT" && !v.supplierId) ctx.addIssue({ code: "custom", message: "Para registrar una deuda selecciona el proveedor", path: ["supplierId"] });
+    if (v.status === "CREDIT" && !v.supplierId) ctx.addIssue({ code: "custom", message: "validation.creditNeedsSupplier", path: ["supplierId"] });
     const ids = v.restock.map((i) => i.productId);
-    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "Producto repetido", path: ["restock"] });
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "validation.duplicateProduct", path: ["restock"] });
   });
 export type ExpenseInput = z.infer<typeof expenseSchema>;
 
@@ -174,7 +176,7 @@ export type TransactionUpdateInput = z.input<typeof transactionUpdateSchema>;
 
 export const quoteSchema = z.object({
   clientId: optId,
-  items: z.array(line).min(1, "Agrega al menos un producto").max(200),
+  items: z.array(line).min(1, "validation.addProduct").max(200),
   discount: cop0.default(0),
   notes: text(500),
   validUntil: dateKey.optional().nullable(),
@@ -184,7 +186,7 @@ export type QuoteInput = z.infer<typeof quoteSchema>;
 // ── Recurring expenses / cash closing ──────────────────
 export const frequency = z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]);
 export const recurringSchema = z.object({
-  description: z.string().trim().min(1, "Describe el gasto").max(200),
+  description: z.string().trim().min(1, "validation.describeExpense").max(200),
   amount: cop,
   method: method.default("CASH"),
   categoryId: id,

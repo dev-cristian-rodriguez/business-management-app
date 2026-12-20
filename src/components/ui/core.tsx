@@ -1,6 +1,8 @@
 import { ArrowLeft, Info } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { formatCOP, initials } from "@/lib/format";
 
 export function cn(...c: (string | false | null | undefined)[]) {
@@ -118,16 +120,18 @@ export function Avatar({ name, size = "md", className }: { name: string; size?: 
 }
 
 export function Money({ value, tone, className, signed }: { value: number; tone?: "income" | "expense" | "auto" | "muted"; className?: string; signed?: boolean }) {
+  const l = useLocale();
   const color = tone === "income" ? "text-income" : tone === "expense" ? "text-expense" : tone === "muted" ? "text-subtle" : tone === "auto" ? (value < 0 ? "text-expense" : "text-income") : "";
-  return <span className={cn("tnum", color, className)}>{signed && value > 0 ? "+" : ""}{formatCOP(value)}</span>;
+  return <span className={cn("tnum", color, className)}>{signed && value > 0 ? "+" : ""}{formatCOP(value, isLocale(l) ? l : DEFAULT_LOCALE)}</span>;
 }
 
 /** Back-arrow page header used by flow/detail screens (yellow bar on mobile). */
 export function FlowHeader({ title, back, action }: { title: string; back: string; action?: ReactNode }) {
+  const t = useTranslations("common");
   return (
     <header className="sticky top-0 z-30 bg-brand md:static md:bg-transparent print:hidden">
       <div className="flex h-16 items-center gap-2 px-2 md:h-auto md:px-0 md:pb-2 md:pt-7">
-        <Link href={back} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-black/5 md:h-9 md:w-9 md:border md:border-line md:bg-white" aria-label="Volver">
+        <Link href={back} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-black/5 md:h-9 md:w-9 md:border md:border-line md:bg-white" aria-label={t("back")}>
           <ArrowLeft size={22} className="md:size-[18px]" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-lg font-bold md:text-2xl md:tracking-tight">{title}</h1>
@@ -150,8 +154,9 @@ export function StickyFooter({ children, withNav }: { children: ReactNode; withN
   );
 }
 
-/** "[N] Confirmar   $15.000 >" — the dark summary button from the sale flow. */
+/** "[N] Confirm   $15,000 >" — the dark summary button from the sale flow. */
 export function SummaryButton({ count, label, amount, disabled, busy, onClick, type = "button" }: { count?: number; label: string; amount: string; disabled?: boolean; busy?: boolean; onClick?: () => void; type?: "button" | "submit" }) {
+  const t = useTranslations("common");
   return (
     <button
       type={type}
@@ -160,7 +165,7 @@ export function SummaryButton({ count, label, amount, disabled, busy, onClick, t
       className="flex h-14 w-full items-center gap-3 rounded-xl bg-ink px-3 text-white shadow-float transition hover:bg-ink-soft active:scale-[0.995] disabled:bg-line disabled:text-subtle disabled:shadow-none"
     >
       {count !== undefined ? <span className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-white/15 px-2 text-base font-bold tnum">{count}</span> : null}
-      <span className="flex-1 text-left text-[17px] font-semibold">{busy ? "Guardando..." : label}</span>
+      <span className="flex-1 text-left text-[17px] font-semibold">{busy ? t("saving") : label}</span>
       <span className="text-[17px] font-bold tnum">{amount}</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
         <path d="m9 18 6-6-6-6" />

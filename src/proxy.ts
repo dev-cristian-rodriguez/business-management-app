@@ -1,10 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Locale } from "@/i18n/config";
 
 /**
  * Optimistic auth gate (cookie presence only). Real session validation happens
  * server-side in requirePage()/requireApi() on every request.
  */
 const PUBLIC = ["/login", "/registro"];
+
+/** Runs as middleware (no next-intl here): tiny inline copy of `errors.auth.signInRequired`. */
+const SIGN_IN_REQUIRED: Record<Locale, string> = { en: "Sign in to continue", es: "Inicia sesión para continuar", pt: "Entre para continuar" };
+
+/** bm_locale cookie, then Accept-Language, then English. */
+function requestLocale(req: NextRequest): Locale {
+  const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
+  return isLocale(cookie) ? cookie : (matchAcceptLanguage(req.headers.get("accept-language")) ?? DEFAULT_LOCALE);
+}
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -13,7 +23,7 @@ export function proxy(req: NextRequest) {
 
   if (pathname.startsWith("/api/")) {
     if (pathname.startsWith("/api/auth/") || hasSession) return NextResponse.next();
-    return NextResponse.json({ error: "Inicia sesión para continuar" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_REQUIRED[requestLocale(req)] }, { status: 401 });
   }
   if (!hasSession && !isPublic) {
     const url = new URL("/login", req.url);

@@ -1,0 +1,104 @@
+{
+  "title": {
+    "client": "Clientes",
+    "supplier": "Fornecedores"
+  },
+  "kind": {
+    "client": "Cliente",
+    "supplier": "Fornecedor"
+  },
+  "list": {
+    "searchPlaceholder": "Buscar por nome, celular ou nota",
+    "total": {
+      "client": "Total de clientes <b>{total}</b>",
+      "supplier": "Total de fornecedores <b>{total}</b>"
+    },
+    "add": {
+      "client": "Adicionar cliente",
+      "supplier": "Adicionar fornecedor"
+    },
+    "noMatches": "Não encontramos resultados para “{q}”.",
+    "emptyTitle": {
+      "client": "Você ainda não tem clientes",
+      "supplier": "Você ainda não tem fornecedores"
+    },
+    "emptyMessage": {
+      "client": "Adicione seus clientes para vender fiado e ver o histórico deles.",
+      "supplier": "Adicione quem vende para você e controle suas contas a pagar."
+    },
+    "noContactInfo": "Sem dados de contato",
+    "balance": {
+      "client": "Deve {amount}",
+      "supplier": "Você deve {amount}"
+    }
+  },
+  "header": {
+    "document": "Doc. {document}",
+    "call": "Ligar",
+    "addPhone": "Adicionar celular",
+    "delete": "Excluir contato",
+    "editTitle": "Editar contato",
+    "deleteTitle": "Excluir {name}?",
+    "deleteBody": "As transações são mantidas sem contato associado. Não é possível excluir se houver dívidas pendentes.",
+    "deleted": "Contato excluído"
+  },
+  "detail": {
+    "balance": {
+      "client": "Deve a você",
+      "supplier": "Você deve"
+    },
+    "volume": {
+      "client": "Total comprado",
+      "supplier": "Total comprado dele"
+    },
+    "transactionCount": "{count, plural, one {# transação} other {# transações}}",
+    "newSale": "Nova venda",
+    "sellOnCredit": "Vender fiado",
+    "newExpense": "Nova despesa",
+    "creditPurchase": "Compra a prazo",
+    "history": "Histórico de transações",
+    "emptyTitle": "Sem transações",
+    "emptyMessage": "As vendas, despesas e pagamentos com este contato aparecerão aqui."
+  },
+  "form": {
+    "namePlaceholder": {
+      "client": "Ex.: Maria Souza",
+      "supplier": "Ex.: Distribuidora Central"
+    },
+    "document": "Documento / NIT",
+    "note": "Nota",
+    "notePlaceholder": "Ex.: Compra às segundas",
+    "created": {
+      "client": "Cliente criado",
+      "supplier": "Fornecedor criado"
+    },
+    "saved": "Alterações salvas"
+  },
+  "picker": {
+    "placeholder": {
+      "client": "Selecione um cliente",
+      "supplier": "Selecione um fornecedor"
+    },
+    "title": {
+      "client": "Selecione um cliente",
+      "supplier": "Escolha seu fornecedor"
+    },
+    "newTitle": {
+      "client": "Novo cliente",
+      "supplier": "Novo fornecedor"
+    },
+    "searchPlaceholder": "Buscar por nome ou celular",
+    "create": {
+      "client": "Criar cliente",
+      "supplier": "Criar fornecedor"
+    },
+    "none": {
+      "client": "Sem cliente",
+      "supplier": "Sem fornecedor"
+    },
+    "empty": {
+      "client": "Você ainda não tem clientes",
+      "supplier": "Você ainda não tem fornecedores"
+    }
+  }
+}

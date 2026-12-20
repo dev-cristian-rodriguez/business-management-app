@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "newExpense": "Nuevo gasto"
+  },
+  "flow": {
+    "title": "Nuevo gasto",
+    "paid": "Pagado",
+    "debt": "Deuda",
+    "debtBanner": "Al finalizar te llevaremos a la sección \"Deudas\".",
+    "date": "Fecha del gasto",
+    "todayDate": "Hoy, {date}",
+    "category": "Categoría del gasto",
+    "selectOption": "Selecciona una opción",
+    "value": "Valor",
+    "totalValue": "Valor total",
+    "method": "Método de pago",
+    "supplier": "Proveedor",
+    "supplierPlaceholder": "Escoge tu proveedor",
+    "concept": "Concepto",
+    "conceptPlaceholder": "Dale un nombre a este gasto",
+    "repeat": "Repetir este gasto",
+    "repeatHint": "Te lo recordaremos en Inicio en la próxima fecha para que lo confirmes.",
+    "noRepeat": "No repetir",
+    "restockTitle": "Sumar unidades a tu inventario",
+    "restockHint": "Opcional. Las unidades se agregan al crear el gasto y el costo de cada producto se actualiza con el valor de esta compra (costo promedio).",
+    "product": "Producto",
+    "addProduct": "Agregar producto",
+    "estimatedCost": "Costo estimado <b>{amount}</b> · <u>usar</u>",
+    "create": "Crear gasto"
+  },
+  "errors": {
+    "selectCategory": "Selecciona la categoría del gasto",
+    "enterValue": "Ingresa el valor del gasto",
+    "selectSupplier": "Selecciona el proveedor"
+  },
+  "toast": {
+    "created": "Gasto #{number} por {amount} creado",
+    "createdRecurring": "Gasto #{number} por {amount} creado · se repetirá"
+  }
+}

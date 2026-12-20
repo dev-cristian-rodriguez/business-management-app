@@ -1,0 +1,92 @@
+{
+  "method": {
+    "CASH": "Dinheiro",
+    "CARD": "Cartão",
+    "TRANSFER": "Transferência bancária",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Outro"
+  },
+  "methodShort": {
+    "CASH": "Dinheiro",
+    "CARD": "Cartão",
+    "TRANSFER": "Transferência",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Outro"
+  },
+  "unit": {
+    "UNIT": "Unidade",
+    "KG": "Quilograma",
+    "G": "Grama",
+    "LB": "Libra",
+    "L": "Litro",
+    "ML": "Mililitro",
+    "M": "Metro",
+    "BOX": "Caixa",
+    "PACK": "Pacote",
+    "SERVICE": "Serviço"
+  },
+  "unitShort": {
+    "UNIT": "un",
+    "KG": "kg",
+    "G": "g",
+    "LB": "lb",
+    "L": "L",
+    "ML": "ml",
+    "M": "m",
+    "BOX": "cx",
+    "PACK": "pct",
+    "SERVICE": "serv"
+  },
+  "role": {
+    "OWNER": "Proprietário",
+    "ADMIN": "Administrador",
+    "EMPLOYEE": "Funcionário"
+  },
+  "movement": {
+    "INITIAL": "Estoque inicial",
+    "SALE": "Venda",
+    "SALE_REVERSAL": "Venda excluída",
+    "PURCHASE": "Compra",
+    "PURCHASE_REVERSAL": "Compra excluída",
+    "ADJUSTMENT": "Ajuste manual"
+  },
+  "frequency": {
+    "WEEKLY": "Toda semana",
+    "BIWEEKLY": "A cada 15 dias",
+    "MONTHLY": "Todo mês"
+  },
+  "defaultCategory": {
+    "purchases": "Compra de produtos e insumos",
+    "rent": "Aluguel",
+    "payroll": "Folha de pagamento",
+    "utilities": "Contas de consumo",
+    "transport": "Transporte e entregas",
+    "maintenance": "Manutenção e reparos",
+    "marketing": "Marketing e publicidade",
+    "equipment": "Móveis, equipamentos ou máquinas",
+    "admin": "Despesas administrativas",
+    "taxes": "Impostos",
+    "other": "Outros"
+  },
+  "businessType": {
+    "corner_store": "Mercearia",
+    "minimarket": "Minimercado",
+    "butcher": "Açougue",
+    "poultry": "Avicultura / ovos",
+    "restaurant": "Restaurante",
+    "bakery": "Padaria",
+    "clothing": "Roupas e acessórios",
+    "pharmacy": "Farmácia",
+    "hardware": "Loja de ferragens",
+    "beauty": "Beleza e estética",
+    "services": "Serviços",
+    "other": "Outro"
+  },
+  "txStatus": {
+    "paid": "Pago",
+    "debt": "Dívida",
+    "settled": "Quitada"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "today": {
+    "title": "Today's balance · {date}",
+    "see": "View",
+    "income": "Income",
+    "expense": "Expenses",
+    "last7Days": "Last 7 days"
+  },
+  "shortcuts": {
+    "newSale": "New sale",
+    "newExpense": "New expense",
+    "product": "Product",
+    "client": "Customer",
+    "quote": "Quote"
+  },
+  "receivable": "To collect",
+  "payable": "To pay",
+  "pendingDebts": "{count, plural, one {# open debt} other {# open debts}}",
+  "monthBalance": "This month's balance",
+  "monthSummary": "{income} income · {expense} expenses",
+  "lowStock": {
+    "title": "Running low",
+    "seeAll": "See all",
+    "outOfStock": "Out of stock",
+    "left": "{qty} left"
+  },
+  "recent": {
+    "title": "Recent activity",
+    "emptyTitle": "No activity this week",
+    "emptyNoProducts": "Start by adding your products in Inventory, or record a quick sale.",
+    "empty": "Record your first sale or expense."
+  },
+  "dueRecurring": {
+    "title": "Recurring expenses to record",
+    "skip": "Skip",
+    "book": "Record",
+    "skipped": "Skipped until the next date",
+    "booked": "Expense recorded (#{number})"
+  }
+}

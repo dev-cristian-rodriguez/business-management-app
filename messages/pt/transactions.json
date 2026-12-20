@@ -1,0 +1,75 @@
+{
+  "status": {
+    "paidExpense": "Paga",
+    "credit": "A prazo"
+  },
+  "detail": {
+    "metaTitle": "Detalhes da transação",
+    "title": {
+      "payment": "Detalhes do pagamento",
+      "sale": "Detalhes da venda",
+      "expense": "Detalhes da despesa"
+    },
+    "summary": {
+      "payment": "Resumo do pagamento",
+      "sale": "Resumo da venda",
+      "expense": "Resumo da despesa"
+    },
+    "number": "Transação #{number}",
+    "concept": "Descrição",
+    "debt": "Dívida",
+    "ofPaid": "de {total} · pago {paid}",
+    "subtotalDiscount": "Subtotal {subtotal} · desconto {discount}",
+    "dateTime": "Data e hora",
+    "client": "Cliente",
+    "supplier": "Fornecedor",
+    "category": "Categoria",
+    "method": "Forma de pagamento",
+    "employee": "Funcionário",
+    "lineItems": "Itens",
+    "profit": "Lucro",
+    "quote": "Orçamento",
+    "products": "Lista de produtos",
+    "payments": "Pagamentos",
+    "appliedTo": "Aplicado a"
+  },
+  "receipt": {
+    "metaTitle": "Comprovante",
+    "title": {
+      "payment": "Comprovante de pagamento",
+      "sale": "Comprovante de venda",
+      "expense": "Comprovante de despesa"
+    },
+    "heading": "{title} #{number}",
+    "taxId": "CNPJ/Doc: {taxId}",
+    "phone": "Tel: {phone}",
+    "client": "Cliente: {name}",
+    "supplier": "Fornecedor: {name}",
+    "servedBy": "Atendido por: {name}",
+    "total": "TOTAL",
+    "balanceDue": "Saldo pendente",
+    "thanks": "Obrigado pela sua compra!",
+    "text": {
+      "discount": "Desconto: -{amount}",
+      "total": "*Total: {amount}*",
+      "balanceDue": "Saldo pendente: {amount}",
+      "paidWith": "Pago com: {methods}"
+    }
+  },
+  "actions": {
+    "receipt": "Comprovante",
+    "saved": "Alterações salvas",
+    "deleted": "Transação #{number} excluída",
+    "editTitle": "Editar transação",
+    "concept": "Descrição",
+    "amountHint": "A dívida é ajustada mantendo o que já foi pago.",
+    "method": "Forma de pagamento",
+    "client": "Cliente",
+    "supplier": "Fornecedor",
+    "unassigned": "Sem atribuição",
+    "category": "Categoria",
+    "amountLocked": "O valor de uma venda com produtos, com pagamento dividido ou de um pagamento de dívida não pode ser editado aqui: exclua a transação e crie-a novamente.",
+    "deleteTitle": "Excluir a transação #{number}?",
+    "deleteBody": "Os efeitos serão revertidos: as unidades voltam ao estoque, os pagamentos são descontados da dívida e o balanço é atualizado. Esta ação não pode ser desfeita."
+  }
+}

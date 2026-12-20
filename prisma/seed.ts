@@ -37,7 +37,7 @@ async function main() {
   const employee = await prisma.user.create({ data: { name: "Santiago", email: EMPLOYEE_EMAIL, passwordHash } });
 
   // ─────────────── Business 1: egg / poultry ───────────────
-  const gallinas = await createBusiness(owner.id, { name: "Gallinas", category: "Avícola / huevos", phone: "310 555 1234", address: "Vereda El Rosal, Finca La Esperanza" });
+  const gallinas = await createBusiness(owner.id, { name: "Gallinas", category: "Avícola / huevos", phone: "310 555 1234", address: "Vereda El Rosal, Finca La Esperanza" }, undefined, "es");
   await prisma.membership.create({ data: { userId: employee.id, businessId: gallinas.id, role: "EMPLOYEE" } });
   await prisma.user.update({ where: { id: employee.id }, data: { activeBusinessId: gallinas.id } });
   const A: Actor = { businessId: gallinas.id, userId: owner.id };
@@ -155,7 +155,7 @@ async function main() {
   );
 
   // ─────────────── Business 2: butcher shop (sold by kg) ───────────────
-  const corral = await createBusiness(owner.id, { name: "Carnes El Corral", category: "Carnicería", phone: "604 321 0099", address: "Cra 45 #12-30, Local 3" });
+  const corral = await createBusiness(owner.id, { name: "Carnes El Corral", category: "Carnicería", phone: "604 321 0099", address: "Cra 45 #12-30, Local 3" }, undefined, "es");
   const B: Actor = { businessId: corral.id, userId: owner.id };
   const bcats = Object.fromEntries((await prisma.expenseCategory.findMany({ where: { businessId: corral.id } })).map((c) => [c.name, c.id]));
   const meat = (name: string, salePrice: number, costPrice: number, stockQty: number, unit: "KG" | "LB" | "PACK" | "SERVICE", low = 3) =>

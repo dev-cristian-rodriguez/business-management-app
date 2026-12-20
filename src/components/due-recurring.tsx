@@ -2,19 +2,22 @@
 
 import { CalendarClock } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FREQUENCY_LABEL } from "@/lib/catalog";
+import { useFmt } from "@/i18n/client";
 import { send } from "@/lib/client-api";
-import { formatCOP, formatDayMonthLong } from "@/lib/format";
 import type { RecurringRow } from "@/server/queries";
 import { useApp } from "./shell/app-provider";
 import { Button, Card, SectionTitle } from "./ui/core";
 import { CategoryIcon } from "./ui/icons";
 
-/** Inicio: recurring expenses whose date arrived — confirm (books a PAID expense) or skip. */
+/** Home: recurring expenses whose date arrived — confirm (books a PAID expense) or skip. */
 export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSkip: boolean }) {
   const router = useRouter();
   const { toast } = useApp();
+  const t = useTranslations("home");
+  const tc = useTranslations("catalog");
+  const fmt = useFmt();
   const [busy, setBusy] = useState<string | null>(null);
   if (!items.length) return null;
 
@@ -23,7 +26,7 @@ export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSki
     const res = await send<{ number: number | null }>("POST", `/api/recurring/${r.id}/book`, { skip });
     setBusy(null);
     if (res.error) return toast(res.error, "error");
-    toast(skip ? "Omitido hasta la próxima fecha" : `Gasto registrado (#${res.data?.number})`);
+    toast(skip ? t("dueRecurring.skipped") : t("dueRecurring.booked", { number: String(res.data?.number ?? "") }));
     router.refresh();
   }
 
@@ -31,7 +34,7 @@ export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSki
     <>
       <SectionTitle>
         <span className="flex items-center gap-2">
-          <CalendarClock size={18} className="text-warn" /> Gastos recurrentes por registrar
+          <CalendarClock size={18} className="text-warn" /> {t("dueRecurring.title")}
         </span>
       </SectionTitle>
       <Card className="divide-y divide-line overflow-hidden">
@@ -43,17 +46,17 @@ export function DueRecurring({ items, canSkip }: { items: RecurringRow[]; canSki
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{r.description}</p>
               <p className="text-xs text-muted">
-                {formatDayMonthLong(r.nextDate)} · {FREQUENCY_LABEL[r.frequency]} · {formatCOP(r.amount)}
+                {fmt.dayMonthLong(r.nextDate)} · {tc(`frequency.${r.frequency}`)} · {fmt.cop(r.amount)}
               </p>
             </div>
             <div className="flex gap-2">
               {canSkip ? (
                 <Button size="sm" variant="ghost" disabled={busy === r.id} onClick={() => act(r, true)}>
-                  Omitir
+                  {t("dueRecurring.skip")}
                 </Button>
               ) : null}
               <Button size="sm" variant="expense" disabled={busy === r.id} onClick={() => act(r, false)}>
-                Registrar
+                {t("dueRecurring.book")}
               </Button>
             </div>
           </div>

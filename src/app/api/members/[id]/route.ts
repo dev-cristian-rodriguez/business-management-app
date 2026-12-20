@@ -8,8 +8,8 @@ type Ctx = { params: Promise<{ id: string }> };
 
 async function load(id: string, businessId: string) {
   const m = await prisma.membership.findFirst({ where: { id, businessId } });
-  if (!m) throw new AppError("Miembro no encontrado", 404);
-  if (m.role === "OWNER") throw new AppError("No puedes modificar al propietario", 403);
+  if (!m) throw new AppError("team.memberNotFound", 404);
+  if (m.role === "OWNER") throw new AppError("team.cannotEditOwner", 403);
   return m;
 }
 

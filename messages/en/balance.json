@@ -1,0 +1,52 @@
+{
+  "title": "Balance",
+  "balance": "Balance",
+  "income": "Income",
+  "expense": "Expenses",
+  "downloadReports": "Download reports",
+  "seeBalance": "View balance",
+  "loadMore": "Show more activity",
+  "showing": "Showing {shown} of {total}",
+  "empty": {
+    "incomeTitle": "No income in this period",
+    "incomeMessage": "Record a sale with the “New sale” button.",
+    "expenseTitle": "No expenses in this period",
+    "expenseMessage": "Record an expense with the “New expense” button."
+  },
+  "period": {
+    "options": {
+      "dia": "Daily",
+      "semana": "Weekly",
+      "mes": "Monthly",
+      "anio": "Yearly",
+      "rango": "Custom range"
+    },
+    "filter": "Filter by date",
+    "apply": "Apply",
+    "from": "From",
+    "to": "To",
+    "weekSameMonth": "{fromDayMonth} - {toDay}",
+    "weekSpan": "{fromDayMonth} - {toDayMonth}",
+    "range": "{from} — {to}"
+  },
+  "summary": {
+    "metaTitle": "Balance summary",
+    "title": {
+      "dia": "Daily balance",
+      "semana": "Weekly balance",
+      "mes": "Monthly balance",
+      "anio": "Yearly balance",
+      "rango": "Balance for the period"
+    },
+    "salesProfit": "Sales profit",
+    "margin": "{margin}% margin",
+    "byMethod": "Income by payment method",
+    "noMethod": "No paid income in this period.",
+    "byCategory": "Expenses by category",
+    "noCategory": "No paid expenses in this period.",
+    "topProducts": "Best-selling products",
+    "noProducts": "No product sales in this period yet.",
+    "productLine": "{qty} {unit} · profit {profit}",
+    "footnote": "Balance = paid income − paid expenses. Sales and expenses on credit count as their payments are recorded. Sales profit uses each product's cost at the time of the sale."
+  }
+}

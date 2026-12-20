@@ -1,11 +1,13 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button, cn, ErrorText, Field, inputClass } from "@/components/ui/core";
 import { send } from "@/lib/client-api";
 
 export function LoginForm({ next }: { next: string }) {
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -26,20 +28,20 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-4">
-      <Field label="Correo electrónico">
-        <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="tu@correo.com" />
+      <Field label={t("fields.email")}>
+        <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t("fields.emailPlaceholder")} />
       </Field>
-      <Field label="Contraseña">
+      <Field label={t("fields.password")}>
         <div className="relative">
           <input className={cn(inputClass, "pr-12")} type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface" aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}>
+          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface" aria-label={show ? t("fields.hidePassword") : t("fields.showPassword")}>
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
       </Field>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? "Ingresando..." : "Iniciar sesión"}
+        {busy ? t("login.submitting") : t("login.submit")}
       </Button>
     </form>
   );

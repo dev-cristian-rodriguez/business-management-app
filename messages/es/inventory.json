@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Inventario",
+    "newProduct": "Nuevo producto",
+    "editProduct": "Editar producto",
+    "history": "Historial del producto"
+  },
+  "page": {
+    "title": "Inventario",
+    "export": "Exportar",
+    "totalRefs": "Total de referencias",
+    "totalCost": "Costo total"
+  },
+  "qtyUnit": "{qty} {unit}",
+  "list": {
+    "searchPlaceholder": "Buscar productos",
+    "sortAria": "Ordenar",
+    "sortTitle": "Ordenar por",
+    "sort": {
+      "name": "Nombre (A-Z)",
+      "stock": "Menos unidades primero",
+      "price": "Mayor precio primero",
+      "recent": "Actualizados recientemente"
+    },
+    "filterAll": "Todas",
+    "filterLow": "Unidades bajas",
+    "empty": {
+      "noResultsTitle": "Sin resultados",
+      "noResultsBody": "Prueba con otro nombre o código.",
+      "allStockedTitle": "Todo está bien surtido",
+      "allStockedBody": "Ningún producto está en unidades bajas.",
+      "firstTitle": "Crea tu primer producto",
+      "firstBody": "Agrega lo que vendes: productos por unidad, por kilo o servicios."
+    },
+    "createProduct": "Crear producto",
+    "seeMore": "Ver más productos",
+    "showing": "Mostrando {shown} de {total}"
+  },
+  "badge": {
+    "service": "Servicio",
+    "soldOut": "Agotado",
+    "available": "{count, plural, one {{qty} disponible} other {{qty} disponibles}}"
+  },
+  "detail": {
+    "unitsUpdated": "Unidades actualizadas",
+    "updating": "Actualizando...",
+    "updateUnits": "Actualizar unidades",
+    "editProduct": "Editar producto",
+    "copied": "Copiado",
+    "copyDescription": "Copiar descripción",
+    "cost": "Costo",
+    "profit": "Ganancia",
+    "code": "Código",
+    "availableQty": "Cantidad disponible",
+    "seeHistory": "Ver historial",
+    "seeHistoryHint": "Revisa todos los movimientos"
+  },
+  "history": {
+    "title": "Historial",
+    "available": "Disponibles",
+    "emptyTitle": "Sin movimientos",
+    "emptyBody": "Las ventas, compras y ajustes de este producto aparecerán aquí.",
+    "remaining": "Quedan {qty}"
+  },
+  "form": {
+    "createTitle": "Crear producto",
+    "editTitle": "Editar producto",
+    "imageProcessError": "No se pudo procesar la imagen",
+    "uploadError": "Error al subir la imagen",
+    "nameRequired": "El nombre es obligatorio",
+    "salePriceRequired": "Ingresa el precio de venta",
+    "created": "Producto creado",
+    "updated": "Producto actualizado",
+    "deleted": "Producto eliminado",
+    "photo": "Foto del producto",
+    "photoComingSoon": "Podrás agregar fotos cuando se active el almacenamiento de archivos.",
+    "photoHint": "Ayuda a encontrarlo rápido al vender.",
+    "uploadPhoto": "Subir foto",
+    "changePhoto": "Cambiar",
+    "uploading": "Subiendo...",
+    "name": "Nombre del producto",
+    "namePlaceholder": "Ej: Carne molida, Cubeta de huevos, Corte de cabello",
+    "salePrice": "Precio de venta",
+    "unitCost": "Costo unitario",
+    "profitPer": "Ganancia por {unit}: {amount}",
+    "soldBy": "Se vende por",
+    "category": "Categoría",
+    "categoryPlaceholder": "Ej: Carnes",
+    "trackStock": "Controlar inventario",
+    "trackStockHint": "Descuenta unidades al vender y avisa cuando queden pocas.",
+    "initialQty": "Cantidad inicial ({unit})",
+    "available": "Disponibles",
+    "adjustHint": "Ajusta desde “Actualizar unidades”.",
+    "lowAlert": "Alerta de unidades bajas",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Detalles para ti o para compartir con clientes",
+    "sku": "Código o código de barras",
+    "deleteAria": "Eliminar producto",
+    "create": "Crear producto",
+    "deleteTitle": "¿Eliminar este producto?",
+    "deleteBody": "Se eliminará de tu inventario. Las ventas registradas conservan su historial."
+  }
+}

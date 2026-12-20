@@ -1,0 +1,75 @@
+{
+  "status": {
+    "paidExpense": "Pagada",
+    "credit": "A crédito"
+  },
+  "detail": {
+    "metaTitle": "Detalle de la transacción",
+    "title": {
+      "payment": "Detalle del abono",
+      "sale": "Detalle de la venta",
+      "expense": "Detalle del gasto"
+    },
+    "summary": {
+      "payment": "Resumen del abono",
+      "sale": "Resumen de la venta",
+      "expense": "Resumen del gasto"
+    },
+    "number": "Transacción #{number}",
+    "concept": "Concepto",
+    "debt": "Deuda",
+    "ofPaid": "de {total} · abonado {paid}",
+    "subtotalDiscount": "Subtotal {subtotal} · descuento {discount}",
+    "dateTime": "Fecha y hora",
+    "client": "Cliente",
+    "supplier": "Proveedor",
+    "category": "Categoría",
+    "method": "Método de pago",
+    "employee": "Empleado",
+    "lineItems": "Referencias totales",
+    "profit": "Ganancia",
+    "quote": "Cotización",
+    "products": "Listado de productos",
+    "payments": "Abonos",
+    "appliedTo": "Aplicado a"
+  },
+  "receipt": {
+    "metaTitle": "Comprobante",
+    "title": {
+      "payment": "Comprobante de abono",
+      "sale": "Comprobante de venta",
+      "expense": "Comprobante de gasto"
+    },
+    "heading": "{title} #{number}",
+    "taxId": "NIT/Doc: {taxId}",
+    "phone": "Tel: {phone}",
+    "client": "Cliente: {name}",
+    "supplier": "Proveedor: {name}",
+    "servedBy": "Atendió: {name}",
+    "total": "TOTAL",
+    "balanceDue": "Saldo pendiente",
+    "thanks": "¡Gracias por tu compra!",
+    "text": {
+      "discount": "Descuento: -{amount}",
+      "total": "*Total: {amount}*",
+      "balanceDue": "Saldo pendiente: {amount}",
+      "paidWith": "Pagado con: {methods}"
+    }
+  },
+  "actions": {
+    "receipt": "Comprobante",
+    "saved": "Cambios guardados",
+    "deleted": "Transacción #{number} eliminada",
+    "editTitle": "Editar transacción",
+    "concept": "Concepto",
+    "amountHint": "La deuda se ajusta conservando lo ya abonado.",
+    "method": "Método de pago",
+    "client": "Cliente",
+    "supplier": "Proveedor",
+    "unassigned": "Sin asignar",
+    "category": "Categoría",
+    "amountLocked": "El valor de una venta con productos, con pagos divididos o de un abono no se edita aquí: elimina la transacción y créala de nuevo.",
+    "deleteTitle": "¿Eliminar la transacción #{number}?",
+    "deleteBody": "Se revertirán sus efectos: las unidades vuelven al inventario, los abonos se restan de la deuda y el balance se actualiza. Esta acción no se puede deshacer."
+  }
+}

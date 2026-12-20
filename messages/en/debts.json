@@ -1,0 +1,49 @@
+{
+  "title": "Debts",
+  "tabs": {
+    "cobrar": "To collect",
+    "pagar": "To pay"
+  },
+  "clients": "{count, plural, one {# customer} other {# customers}}",
+  "suppliers": "{count, plural, one {# supplier} other {# suppliers}}",
+  "reports": "Reports",
+  "newDebt": "New debt",
+  "empty": {
+    "receivableTitle": "Nobody owes you money",
+    "receivableMessage": "When you sell on credit, your customers will show up here.",
+    "payableTitle": "You have nothing to pay",
+    "payableMessage": "Expenses on credit with suppliers will show up here."
+  },
+  "lastMovement": "Last activity {date}",
+  "upToDate": "Paid up",
+  "detail": {
+    "tabs": {
+      "deudas": "Debts",
+      "abonos": "Payments"
+    },
+    "reminderReceivable": "Hi {name}, this is {business}. Just a friendly reminder that you have an outstanding balance of {amount}. Thank you!",
+    "reminderPayable": "Hi {name}, this is {business}. We'd like to arrange payment of the outstanding balance of {amount}.",
+    "sendReminder": "Send reminder",
+    "noPhone": "Add a phone number to the contact to send reminders directly.",
+    "ofAmount": "of {amount}",
+    "noDebts": "No debts recorded",
+    "noPaymentsTitle": "No payments yet",
+    "noPaymentsMessage": "Payments you record will show up here."
+  },
+  "payment": {
+    "title": "Record payment",
+    "submitAmount": "Record payment of {amount}",
+    "settle": "Settle {amount}",
+    "errorAmount": "Enter the payment amount",
+    "errorTooMuch": "The payment can't be more than {amount}",
+    "settled": "Debt settled",
+    "registered": "Payment of {amount} recorded",
+    "outstanding": "Outstanding debt",
+    "remaining": "Remaining",
+    "amount": "Payment amount",
+    "fullAmount": "Full amount",
+    "percent": "{pct}%",
+    "method": "Payment method",
+    "note": "Note"
+  }
+}

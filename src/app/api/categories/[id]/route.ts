@@ -9,6 +9,6 @@ export const PATCH = route(async (req, { params }: { params: Promise<{ id: strin
   const { id } = await params;
   const data = categorySchema.partial().parse(await readJson(req));
   const r = await prisma.expenseCategory.updateMany({ where: { id, businessId: ctx.business.id }, data });
-  if (!r.count) throw new AppError("Categoría no encontrada", 404);
+  if (!r.count) throw new AppError("notFound.categoryNotFound", 404);
   return ok({ ok: true });
 });

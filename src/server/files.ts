@@ -7,11 +7,12 @@ import { AppError } from "@/lib/http";
 import type { Actor } from "./ledger";
 import { getStorage, StorageError } from "./storage";
 
-const FEATURE_LABEL: Record<Feature, string> = { fileUploads: "La subida de archivos", pdf: "La descarga en PDF" };
+/** `errors` keys shown while a feature is switched off. */
+const FEATURE_UNAVAILABLE: Record<Feature, string> = { fileUploads: "files.uploadsUnavailable", pdf: "files.pdfUnavailable" };
 
 /** Throws 503 FEATURE_UNAVAILABLE while a storage-backed feature is switched off. */
 export function requireFeature(f: Feature) {
-  if (!FEATURES[f]) throw new AppError(`${FEATURE_LABEL[f]} estará disponible pronto.`, 503, "FEATURE_UNAVAILABLE");
+  if (!FEATURES[f]) throw new AppError(FEATURE_UNAVAILABLE[f], 503, "FEATURE_UNAVAILABLE");
 }
 
 const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
@@ -33,17 +34,17 @@ export function objectKey(businessId: string, kind: FileKind, ext: string) {
 }
 
 function storageFailure(e: unknown): never {
-  if (e instanceof StorageError) throw new AppError("El almacenamiento de archivos no está disponible en este momento.", 503, "STORAGE_UNAVAILABLE");
+  if (e instanceof StorageError) throw new AppError("files.storageUnavailable", 503, "STORAGE_UNAVAILABLE");
   throw e;
 }
 
 /** Validates and stores a product photo: PutObject first, then the metadata row (rolled back on failure). */
 export async function uploadProductImage(actor: Actor, file: File) {
   requireFeature("fileUploads");
-  if (file.size > MAX_IMAGE_BYTES) throw new AppError("La imagen es demasiado grande (máx. 1,5 MB)");
+  if (file.size > MAX_IMAGE_BYTES) throw new AppError("files.imageTooLarge");
   const body = new Uint8Array(await file.arrayBuffer());
   const mime = sniffImage(body);
-  if (!mime) throw new AppError("Formato no soportado (usa JPG, PNG o WebP)");
+  if (!mime) throw new AppError("files.unsupportedFormat");
   const storage = getStorage();
   const key = objectKey(actor.businessId, "PRODUCT_IMAGE", IMAGE_TYPES[mime]);
   await storage.put(key, body, { contentType: mime, cacheControl: "private, max-age=31536000, immutable" }).catch(storageFailure);

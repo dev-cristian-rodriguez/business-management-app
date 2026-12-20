@@ -1,28 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { toCsv } from "@/lib/csv";
 import { addDays, addMonths, atBogota, dayEnd, dayStart, keyOf, periodRange } from "@/lib/dates";
-import { formatCOP, formatQty, parseCOP, plural } from "@/lib/format";
+import { formatCOP, formatQty, parseCOP } from "@/lib/format";
 
 describe("money & quantity formatting", () => {
-  it("formats COP with dot thousands and no decimals", () => {
-    expect(formatCOP(201000)).toBe("$201.000");
-    expect(formatCOP(0)).toBe("$0");
-    expect(formatCOP(-25000)).toBe("-$25.000");
-    expect(formatCOP(1234567)).toBe("$1.234.567");
+  it("formats COP with dot thousands (es, pt) and no decimals", () => {
+    expect(formatCOP(201000, "es")).toBe("$201.000");
+    expect(formatCOP(0, "es")).toBe("$0");
+    expect(formatCOP(-25000, "es")).toBe("-$25.000");
+    expect(formatCOP(1234567, "pt")).toBe("$1.234.567");
+  });
+  it("formats COP with comma thousands in English (the default)", () => {
+    expect(formatCOP(201000)).toBe("$201,000");
+    expect(formatCOP(-25000, "en")).toBe("-$25,000");
   });
   it("parses user-typed COP", () => {
     expect(parseCOP("$1.500")).toBe(1500);
     expect(parseCOP("12000")).toBe(12000);
     expect(parseCOP("")).toBeNull();
   });
-  it("formats decimal quantities with comma", () => {
-    expect(formatQty(2.5)).toBe("2,5");
-    expect(formatQty(3)).toBe("3");
-    expect(formatQty(1.25)).toBe("1,25");
+  it("formats decimal quantities with comma (es, pt)", () => {
+    expect(formatQty(2.5, "es")).toBe("2,5");
+    expect(formatQty(3, "es")).toBe("3");
+    expect(formatQty(1.25, "pt")).toBe("1,25");
   });
-  it("pluralizes", () => {
-    expect(plural(1, "deuda", "deudas")).toBe("1 deuda");
-    expect(plural(3, "deuda", "deudas")).toBe("3 deudas");
+  it("formats decimal quantities with a point in English (the default)", () => {
+    expect(formatQty(2.5)).toBe("2.5");
+    expect(formatQty(1234.5, "en")).toBe("1,234.5");
   });
 });
 

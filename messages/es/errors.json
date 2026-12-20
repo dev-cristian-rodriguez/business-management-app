@@ -1,0 +1,115 @@
+{
+  "contentTypeJson": "Content-Type debe ser application/json",
+  "invalidJson": "El cuerpo de la petición no es JSON válido",
+  "invalidData": "Datos inválidos",
+  "recordChanged": "El registro no existe o cambió. Recarga e intenta de nuevo.",
+  "duplicate": "Ya existe un registro con esos datos",
+  "invalidReference": "Referencia inválida",
+  "concurrentWrite": "Otro movimiento se registró al mismo tiempo. Intenta de nuevo.",
+  "databaseUnavailable": "No hay conexión con la base de datos",
+  "unexpected": "Error inesperado del servidor",
+  "validation": {
+    "nameRequired": "El nombre es obligatorio",
+    "amountInteger": "El valor debe ser entero",
+    "amountPositive": "El valor debe ser mayor a 0",
+    "quantityPositive": "La cantidad debe ser mayor a 0",
+    "maxDecimals": "Máximo 3 decimales",
+    "invalidDate": "Fecha inválida",
+    "invalidTime": "Hora inválida",
+    "invalidEmail": "Correo inválido",
+    "passwordMin": "La contraseña debe tener al menos 8 caracteres",
+    "businessNameRequired": "El nombre del negocio es obligatorio",
+    "businessTypeRequired": "Elige el tipo de negocio",
+    "passwordRequired": "Ingresa tu contraseña",
+    "currentPasswordRequired": "Ingresa tu contraseña actual",
+    "addProduct": "Agrega al menos un producto",
+    "saleAmountRequired": "Ingresa el valor de la venta",
+    "creditNeedsClient": "Para registrar una deuda selecciona el cliente",
+    "creditNeedsSupplier": "Para registrar una deuda selecciona el proveedor",
+    "duplicateProduct": "Producto repetido",
+    "describeExpense": "Describe el gasto"
+  },
+  "auth": {
+    "signInRequired": "Inicia sesión para continuar",
+    "passwordChangeRequired": "Debes cambiar tu contraseña antes de continuar",
+    "businessRequired": "Crea o únete a un negocio primero",
+    "forbidden": "Tu rol no tiene permiso para esta acción",
+    "tooManyAttempts": "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+    "invalidCredentials": "Correo o contraseña incorrectos",
+    "emailTaken": "Ya existe una cuenta con ese correo",
+    "wrongCurrentPassword": "La contraseña actual no es correcta",
+    "samePassword": "La nueva contraseña debe ser distinta a la actual",
+    "notMember": "No perteneces a ese negocio"
+  },
+  "team": {
+    "newMemberNeedsDetails": "Para un correo nuevo indica nombre y contraseña inicial",
+    "alreadyMember": "Esa persona ya hace parte del equipo",
+    "memberNotFound": "Miembro no encontrado",
+    "cannotEditOwner": "No puedes modificar al propietario"
+  },
+  "files": {
+    "uploadsUnavailable": "La subida de archivos estará disponible pronto.",
+    "pdfUnavailable": "La descarga en PDF estará disponible pronto.",
+    "pdfNotImplemented": "La generación de PDF aún no está implementada.",
+    "storageUnavailable": "El almacenamiento de archivos no está disponible en este momento.",
+    "imageTooLarge": "La imagen es demasiado grande (máx. 1,5 MB)",
+    "unsupportedFormat": "Formato no soportado (usa JPG, PNG o WebP)",
+    "imageRequired": "Adjunta una imagen",
+    "invalidImage": "Imagen inválida",
+    "fileNotFound": "Archivo no encontrado"
+  },
+  "notFound": {
+    "client": "El cliente no existe",
+    "supplier": "El proveedor no existe",
+    "contact": "Contacto no encontrado",
+    "productGone": "Uno de los productos ya no existe",
+    "product": "El producto no existe",
+    "productNotFound": "Producto no encontrado",
+    "category": "La categoría no existe",
+    "categoryNotFound": "Categoría no encontrada",
+    "transaction": "La transacción no existe",
+    "recurring": "Gasto recurrente no encontrado",
+    "quote": "Cotización no encontrada"
+  },
+  "stock": {
+    "insufficient": "Unidades insuficientes de {product}",
+    "insufficientLeft": "Unidades insuficientes de {product}: quedan {qty}",
+    "changed": "Las unidades cambiaron (ahora hay {qty}). Revisa e intenta de nuevo.",
+    "notTracked": "Este producto no maneja inventario"
+  },
+  "sale": {
+    "discountExceedsSubtotal": "El descuento no puede superar el subtotal",
+    "totalPositive": "El total de la venta debe ser mayor a $0",
+    "paymentsMismatch": "Los pagos ({amountPaid}) deben sumar el total ({amountTotal})"
+  },
+  "quote": {
+    "alreadyConverted": "La cotización ya fue convertida o no existe"
+  },
+  "debt": {
+    "noneOpen": "No hay deudas pendientes",
+    "paymentExceeds": "El abono ({amount}) supera la deuda ({amountOutstanding})",
+    "changedDuringPayment": "La deuda cambió mientras se registraba el abono. Intenta de nuevo.",
+    "hasPayments": "Esta deuda tiene abonos registrados. Elimina primero los abonos.",
+    "contactHasOpenDebts": "Tiene deudas pendientes. Sáldalas antes de eliminar el contacto."
+  },
+  "transaction": {
+    "paymentAmountLocked": "Para cambiar el valor de un abono, elimínalo y regístralo de nuevo",
+    "amountFromProducts": "El valor de esta transacción depende de sus productos. Para cambiarlo, elimínala y créala de nuevo.",
+    "splitAmount": "Esta transacción tiene pagos divididos. Para cambiar el valor, elimínala y créala de nuevo.",
+    "splitMethod": "Esta transacción tiene pagos divididos. Para cambiarlos, elimínala y créala de nuevo.",
+    "alreadyPaidMin": "Ya se abonaron {amount}: el valor no puede ser menor",
+    "debtHasNoMethod": "Una deuda no tiene método de pago: se define en cada abono",
+    "paymentContactLocked": "El contacto de un abono no se puede cambiar",
+    "debtContactLocked": "La deuda ya tiene abonos: no se puede cambiar el contacto",
+    "creditSaleNeedsClient": "Una venta a crédito necesita un cliente",
+    "debtNeedsSupplier": "Una deuda necesita un proveedor",
+    "categoryOnlyExpenses": "Solo los gastos tienen categoría"
+  },
+  "recurring": {
+    "alreadyBooked": "Este gasto ya fue registrado"
+  },
+  "export": {
+    "invalidDateRange": "Rango de fechas inválido"
+  },
+  "invalidField": "Revisa el campo “{field}”"
+}

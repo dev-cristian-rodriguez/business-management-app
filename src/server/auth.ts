@@ -109,10 +109,10 @@ export async function requirePage(): Promise<AppContext> {
 /** For route handlers: throws 401/403 AppErrors. */
 export async function requireApi(check?: (role: Role) => boolean): Promise<AppContext> {
   const ctx = await getContext();
-  if (ctx === null) throw new AppError("Inicia sesión para continuar", 401);
-  if ((await getSessionUser())?.mustChangePassword) throw new AppError("Debes cambiar tu contraseña antes de continuar", 403, "PASSWORD_CHANGE_REQUIRED");
-  if (ctx === "no-business") throw new AppError("Crea o únete a un negocio primero", 403);
-  if (check && !check(ctx.role)) throw new AppError("Tu rol no tiene permiso para esta acción", 403);
+  if (ctx === null) throw new AppError("auth.signInRequired", 401);
+  if ((await getSessionUser())?.mustChangePassword) throw new AppError("auth.passwordChangeRequired", 403, "PASSWORD_CHANGE_REQUIRED");
+  if (ctx === "no-business") throw new AppError("auth.businessRequired", 403);
+  if (check && !check(ctx.role)) throw new AppError("auth.forbidden", 403);
   return ctx;
 }
 
@@ -158,7 +158,7 @@ export async function rateLimit(scope: string, opts: { account?: string; max?: n
   const ip = await clientIp();
   const okIp = hit(`${scope}:ip:${ip}:${account ?? ""}`, max, windowMs, now);
   const okAccount = account ? hit(`${scope}:acct:${account}`, accountMax, windowMs, now) : true;
-  if (!okIp || !okAccount) throw new AppError("Demasiados intentos. Espera unos minutos e intenta de nuevo.", 429);
+  if (!okIp || !okAccount) throw new AppError("auth.tooManyAttempts", 429);
 }
 
 /** Clears an account's failed-attempt budget after a successful login. */

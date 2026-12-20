@@ -1,11 +1,13 @@
 "use client";
 
 import type { PaymentMethod } from "@prisma/client";
-import { PAYMENT_METHOD_LABEL, PAYMENT_METHODS } from "@/lib/catalog";
+import { useTranslations } from "next-intl";
+import { PAYMENT_METHODS } from "@/lib/catalog";
 import { cn } from "../ui/core";
 import { MethodIcon } from "../ui/icons";
 
 export function MethodGrid({ value, onChange }: { value: PaymentMethod; onChange: (m: PaymentMethod) => void }) {
+  const tc = useTranslations("catalog");
   return (
     <div className="grid grid-cols-3 gap-2.5">
       {PAYMENT_METHODS.map((m) => (
@@ -20,7 +22,7 @@ export function MethodGrid({ value, onChange }: { value: PaymentMethod; onChange
           )}
         >
           <MethodIcon method={m} size={26} />
-          {PAYMENT_METHOD_LABEL[m]}
+          {tc(`method.${m}`)}
         </button>
       ))}
     </div>

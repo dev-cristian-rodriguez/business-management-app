@@ -1,30 +1,34 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuoteActions } from "@/components/quote-actions";
 import { Badge, FlowHeader } from "@/components/ui/core";
-import { UNIT_LABEL } from "@/lib/catalog";
-import { formatCOP, formatDate, formatQty } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { getQuote } from "@/server/queries";
 
-export const metadata: Metadata = { title: "Cotización" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("quotes");
+  return { title: t("meta.quote") };
+}
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { business } = await requirePage();
   const q = await getQuote(business.id, id);
   if (!q) notFound();
+  const [t, tc, tCommon, fmt] = await Promise.all([getTranslations("quotes"), getTranslations("catalog"), getTranslations("common"), getFmt()]);
   const text = [
     `*${business.name}*`,
-    `Cotización #${q.number} · ${formatDate(q.createdAt)}`,
-    q.client ? `Para: ${q.client.name}` : "",
+    t("share.header", { number: q.number, date: fmt.date(q.createdAt) }),
+    q.client ? t("share.for", { name: q.client.name }) : "",
     "",
-    ...q.items.map((i) => `• ${formatQty(i.quantity)} ${UNIT_LABEL[i.unit].short} ${i.name} — ${formatCOP(i.subtotal)}`),
+    ...q.items.map((i) => `• ${fmt.qty(i.quantity)} ${tc(`unitShort.${i.unit}`)} ${i.name} — ${fmt.cop(i.subtotal)}`),
     "",
-    q.discount ? `Descuento: -${formatCOP(q.discount)}` : "",
-    `*Total: ${formatCOP(q.total)}*`,
-    q.validUntil ? `Válida hasta: ${formatDate(q.validUntil)}` : "",
+    q.discount ? t("share.discount", { amount: fmt.cop(q.discount) }) : "",
+    t("share.total", { amount: fmt.cop(q.total) }),
+    q.validUntil ? t("share.validUntil", { date: fmt.date(q.validUntil) }) : "",
     q.notes ?? "",
   ]
     .filter(Boolean)
@@ -34,39 +38,39 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <FlowHeader title={`Cotización #${q.number}`} back="/cotizaciones" />
+      <FlowHeader title={t("detail.title", { number: q.number })} back="/cotizaciones" />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <article className="rounded-2xl border border-line bg-white p-6 shadow-card print:border-0 print:shadow-none">
           <header className="flex items-start justify-between gap-4 border-b border-line pb-5">
             <div>
               <p className="text-xl font-bold">{business.name}</p>
-              <p className="text-sm text-muted">{[business.taxId && `NIT ${business.taxId}`, business.phone, business.address].filter(Boolean).join(" · ")}</p>
+              <p className="text-sm text-muted">{[business.taxId && t("detail.taxId", { id: business.taxId }), business.phone, business.address].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-semibold uppercase tracking-wider text-muted">Cotización</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-muted">{t("detail.label")}</p>
               <p className="text-2xl font-bold">#{q.number}</p>
-              <Badge tone={q.status === "CONVERTED" ? "income" : "info"}>{q.status === "CONVERTED" ? "Vendida" : "Abierta"}</Badge>
+              <Badge tone={q.status === "CONVERTED" ? "income" : "info"}>{q.status === "CONVERTED" ? t("status.converted") : t("status.open")}</Badge>
             </div>
           </header>
           <div className="grid grid-cols-2 gap-4 py-5 text-sm">
             <div>
-              <p className="text-muted">Cliente</p>
-              <p className="font-semibold">{q.client?.name ?? "Sin cliente"}</p>
+              <p className="text-muted">{t("detail.client")}</p>
+              <p className="font-semibold">{q.client?.name ?? t("detail.noClient")}</p>
               {q.client?.phone ? <p className="text-muted">{q.client.phone}</p> : null}
             </div>
             <div className="text-right">
-              <p className="text-muted">Fecha</p>
-              <p className="font-semibold">{formatDate(q.createdAt)}</p>
-              {q.validUntil ? <p className="text-muted">Válida hasta {formatDate(q.validUntil)}</p> : null}
+              <p className="text-muted">{tCommon("date")}</p>
+              <p className="font-semibold">{fmt.date(q.createdAt)}</p>
+              {q.validUntil ? <p className="text-muted">{t("detail.validUntil", { date: fmt.date(q.validUntil) })}</p> : null}
             </div>
           </div>
           <table className="w-full text-[15px]">
             <thead>
               <tr className="border-y border-line text-left text-xs uppercase tracking-wider text-muted">
-                <th className="py-2 font-semibold">Producto</th>
-                <th className="py-2 text-right font-semibold">Cant.</th>
-                <th className="hidden py-2 text-right font-semibold sm:table-cell">Precio</th>
-                <th className="py-2 text-right font-semibold">Total</th>
+                <th className="py-2 font-semibold">{t("detail.product")}</th>
+                <th className="py-2 text-right font-semibold">{t("detail.qtyShort")}</th>
+                <th className="hidden py-2 text-right font-semibold sm:table-cell">{t("detail.price")}</th>
+                <th className="py-2 text-right font-semibold">{tCommon("total")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -74,10 +78,10 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
                 <tr key={i.id}>
                   <td className="py-2.5 pr-2">{i.name}</td>
                   <td className="py-2.5 text-right tnum">
-                    {formatQty(i.quantity)} {UNIT_LABEL[i.unit].short}
+                    {fmt.qty(i.quantity)} {tc(`unitShort.${i.unit}`)}
                   </td>
-                  <td className="hidden py-2.5 text-right tnum sm:table-cell">{formatCOP(i.unitPrice)}</td>
-                  <td className="py-2.5 text-right font-semibold tnum">{formatCOP(i.subtotal)}</td>
+                  <td className="hidden py-2.5 text-right tnum sm:table-cell">{fmt.cop(i.unitPrice)}</td>
+                  <td className="py-2.5 text-right font-semibold tnum">{fmt.cop(i.subtotal)}</td>
                 </tr>
               ))}
             </tbody>
@@ -86,28 +90,31 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             {q.discount ? (
               <>
                 <p className="flex justify-between text-muted">
-                  <span>Subtotal</span>
-                  <span className="tnum">{formatCOP(q.subtotal)}</span>
+                  <span>{tCommon("subtotal")}</span>
+                  <span className="tnum">{fmt.cop(q.subtotal)}</span>
                 </p>
                 <p className="flex justify-between text-muted">
-                  <span>Descuento</span>
-                  <span className="tnum">-{formatCOP(q.discount)}</span>
+                  <span>{tCommon("discount")}</span>
+                  <span className="tnum">-{fmt.cop(q.discount)}</span>
                 </p>
               </>
             ) : null}
             <p className="flex justify-between border-t border-line pt-2 text-lg font-bold">
-              <span>Total</span>
-              <span className="tnum">{formatCOP(q.total)}</span>
+              <span>{tCommon("total")}</span>
+              <span className="tnum">{fmt.cop(q.total)}</span>
             </p>
           </div>
           {q.notes ? <p className="mt-5 rounded-xl bg-surface p-4 text-sm text-ink-soft">{q.notes}</p> : null}
           {q.sale ? (
             <p className="mt-4 text-sm print:hidden">
-              Convertida en la{" "}
-              <Link href={`/transacciones/${q.sale.id}`} className="font-semibold underline">
-                venta #{q.sale.number}
-              </Link>
-              .
+              {t.rich("detail.convertedTo", {
+                number: q.sale.number,
+                link: (c) => (
+                  <Link href={`/transacciones/${q.sale!.id}`} className="font-semibold underline">
+                    {c}
+                  </Link>
+                ),
+              })}
             </p>
           ) : null}
         </article>

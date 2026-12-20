@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/core";
-import { BUSINESS_CATEGORIES } from "@/lib/catalog";
+import { BUSINESS_TYPES } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 
 export function CreateBusinessForm({ onCreated }: { onCreated?: () => void }) {
+  const t = useTranslations("auth");
+  const tc = useTranslations("catalog");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -23,22 +26,22 @@ export function CreateBusinessForm({ onCreated }: { onCreated?: () => void }) {
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
-      <Field label="Nombre del negocio" required>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} placeholder="Ej: Carnes El Corral" />
+      <Field label={t("fields.businessName")} required>
+        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} placeholder={t("createBusiness.namePlaceholder")} />
       </Field>
-      <Field label="Tipo de negocio" required>
+      <Field label={t("fields.businessType")} required>
         <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} required>
           <option value="" disabled>
-            Selecciona una opción
+            {t("fields.selectOption")}
           </option>
-          {BUSINESS_CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
+          {BUSINESS_TYPES.map((k) => (
+            <option key={k}>{tc(`businessType.${k}`)}</option>
           ))}
         </select>
       </Field>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? "Creando..." : "Crear negocio"}
+        {busy ? t("createBusiness.submitting") : t("createBusiness.submit")}
       </Button>
     </form>
   );

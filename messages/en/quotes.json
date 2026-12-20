@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Quotes",
+    "quote": "Quote",
+    "newQuote": "New quote"
+  },
+  "list": {
+    "title": "Quotes",
+    "newQuote": "New quote",
+    "emptyTitle": "You don't have any quotes yet",
+    "emptyBody": "Create quotes with your products, share them on WhatsApp, and turn them into a sale with one tap.",
+    "item": "Quote #{number}",
+    "products": "{count, plural, one {{qty} product} other {{qty} products}}"
+  },
+  "status": {
+    "converted": "Sold",
+    "open": "Open"
+  },
+  "detail": {
+    "title": "Quote #{number}",
+    "label": "Quote",
+    "taxId": "NIT {id}",
+    "client": "Customer",
+    "noClient": "No customer",
+    "validUntil": "Valid until {date}",
+    "product": "Product",
+    "qtyShort": "Qty",
+    "price": "Price",
+    "convertedTo": "Converted into <link>sale #{number}</link>."
+  },
+  "share": {
+    "header": "Quote #{number} · {date}",
+    "for": "For: {name}",
+    "discount": "Discount: -{amount}",
+    "total": "*Total: {amount}*",
+    "validUntil": "Valid until: {date}"
+  },
+  "actions": {
+    "deleted": "Quote #{number} deleted",
+    "convert": "Convert to sale",
+    "send": "Send",
+    "print": "Print",
+    "confirmTitle": "Delete quote #{number}?",
+    "confirmBody": "This doesn't affect your inventory or your balance."
+  }
+}

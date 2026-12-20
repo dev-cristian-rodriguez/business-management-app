@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Estoque",
+    "newProduct": "Novo produto",
+    "editProduct": "Editar produto",
+    "history": "Histórico do produto"
+  },
+  "page": {
+    "title": "Estoque",
+    "export": "Exportar",
+    "totalRefs": "Total de produtos",
+    "totalCost": "Custo total"
+  },
+  "qtyUnit": "{qty} {unit}",
+  "list": {
+    "searchPlaceholder": "Buscar produtos",
+    "sortAria": "Ordenar",
+    "sortTitle": "Ordenar por",
+    "sort": {
+      "name": "Nome (A-Z)",
+      "stock": "Menor estoque primeiro",
+      "price": "Maior preço primeiro",
+      "recent": "Atualizados recentemente"
+    },
+    "filterAll": "Todos",
+    "filterLow": "Estoque baixo",
+    "empty": {
+      "noResultsTitle": "Nenhum resultado",
+      "noResultsBody": "Tente outro nome ou código.",
+      "allStockedTitle": "Tudo bem abastecido",
+      "allStockedBody": "Nenhum produto está com estoque baixo.",
+      "firstTitle": "Crie seu primeiro produto",
+      "firstBody": "Adicione o que você vende: produtos por unidade, por quilo ou serviços."
+    },
+    "createProduct": "Criar produto",
+    "seeMore": "Ver mais produtos",
+    "showing": "Mostrando {shown} de {total}"
+  },
+  "badge": {
+    "service": "Serviço",
+    "soldOut": "Esgotado",
+    "available": "{count, plural, one {{qty} disponível} other {{qty} disponíveis}}"
+  },
+  "detail": {
+    "unitsUpdated": "Estoque atualizado",
+    "updating": "Atualizando...",
+    "updateUnits": "Atualizar estoque",
+    "editProduct": "Editar produto",
+    "copied": "Copiado",
+    "copyDescription": "Copiar descrição",
+    "cost": "Custo",
+    "profit": "Lucro",
+    "code": "Código",
+    "availableQty": "Quantidade disponível",
+    "seeHistory": "Ver histórico",
+    "seeHistoryHint": "Confira todas as movimentações"
+  },
+  "history": {
+    "title": "Histórico",
+    "available": "Disponíveis",
+    "emptyTitle": "Sem movimentações",
+    "emptyBody": "As vendas, compras e ajustes deste produto aparecerão aqui.",
+    "remaining": "Restam {qty}"
+  },
+  "form": {
+    "createTitle": "Criar produto",
+    "editTitle": "Editar produto",
+    "imageProcessError": "Não foi possível processar a imagem",
+    "uploadError": "Erro ao enviar a imagem",
+    "nameRequired": "O nome é obrigatório",
+    "salePriceRequired": "Informe o preço de venda",
+    "created": "Produto criado",
+    "updated": "Produto atualizado",
+    "deleted": "Produto excluído",
+    "photo": "Foto do produto",
+    "photoComingSoon": "Você poderá adicionar fotos quando o armazenamento de arquivos for ativado.",
+    "photoHint": "Ajuda a encontrá-lo rápido na hora de vender.",
+    "uploadPhoto": "Enviar foto",
+    "changePhoto": "Trocar",
+    "uploading": "Enviando...",
+    "name": "Nome do produto",
+    "namePlaceholder": "Ex: Carne moída, Bandeja de ovos, Corte de cabelo",
+    "salePrice": "Preço de venda",
+    "unitCost": "Custo unitário",
+    "profitPer": "Lucro por {unit}: {amount}",
+    "soldBy": "Vendido por",
+    "category": "Categoria",
+    "categoryPlaceholder": "Ex: Carnes",
+    "trackStock": "Controlar estoque",
+    "trackStockHint": "Desconta unidades ao vender e avisa quando estiver acabando.",
+    "initialQty": "Quantidade inicial ({unit})",
+    "available": "Disponíveis",
+    "adjustHint": "Ajuste em “Atualizar estoque”.",
+    "lowAlert": "Alerta de estoque baixo",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Detalhes para você ou para compartilhar com clientes",
+    "sku": "Código ou código de barras",
+    "deleteAria": "Excluir produto",
+    "create": "Criar produto",
+    "deleteTitle": "Excluir este produto?",
+    "deleteBody": "Ele será removido do seu estoque. As vendas registradas mantêm o histórico."
+  }
+}

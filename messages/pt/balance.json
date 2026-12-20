@@ -1,0 +1,52 @@
+{
+  "title": "Balanço",
+  "balance": "Balanço",
+  "income": "Entradas",
+  "expense": "Saídas",
+  "downloadReports": "Baixar relatórios",
+  "seeBalance": "Ver balanço",
+  "loadMore": "Ver mais movimentações",
+  "showing": "Mostrando {shown} de {total}",
+  "empty": {
+    "incomeTitle": "Você não tem entradas neste período",
+    "incomeMessage": "Registre uma venda com o botão “Nova venda”.",
+    "expenseTitle": "Você não tem saídas neste período",
+    "expenseMessage": "Registre uma despesa com o botão “Nova despesa”."
+  },
+  "period": {
+    "options": {
+      "dia": "Diário",
+      "semana": "Semanal",
+      "mes": "Mensal",
+      "anio": "Anual",
+      "rango": "Período personalizado"
+    },
+    "filter": "Filtrar por datas",
+    "apply": "Aplicar",
+    "from": "De",
+    "to": "Até",
+    "weekSameMonth": "{fromDay} - {toDayMonth}",
+    "weekSpan": "{fromDayMonth} - {toDayMonth}",
+    "range": "{from} — {to}"
+  },
+  "summary": {
+    "metaTitle": "Resumo do balanço",
+    "title": {
+      "dia": "Balanço do dia",
+      "semana": "Balanço da semana",
+      "mes": "Balanço do mês",
+      "anio": "Balanço do ano",
+      "rango": "Balanço do período"
+    },
+    "salesProfit": "Lucro nas vendas",
+    "margin": "{margin}% de margem",
+    "byMethod": "Entradas por forma de pagamento",
+    "noMethod": "Nenhuma entrada paga neste período.",
+    "byCategory": "Saídas por categoria",
+    "noCategory": "Nenhuma saída paga neste período.",
+    "topProducts": "Produtos mais vendidos",
+    "noProducts": "Ainda não há vendas de produtos neste período.",
+    "productLine": "{qty} {unit} · lucro {profit}",
+    "footnote": "Balanço = entradas pagas − saídas pagas. Vendas e despesas a prazo entram quando seus pagamentos são registrados. O lucro nas vendas usa o custo de cada produto no momento da venda."
+  }
+}

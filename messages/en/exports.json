@@ -1,0 +1,54 @@
+{
+  "uncategorized": "Uncategorized",
+  "total": "Total",
+  "balance": {
+    "filename": "balance",
+    "businessFallback": "business",
+    "columns": {
+      "number": "#",
+      "date": "Date",
+      "time": "Time",
+      "type": "Type",
+      "concept": "Description",
+      "category": "Category",
+      "method": "Payment method",
+      "party": "Customer / Supplier",
+      "amount": "Amount (COP)",
+      "countsInBalance": "Counts toward balance"
+    },
+    "income": "Income",
+    "expense": "Expense",
+    "debt": "Debt",
+    "yes": "Yes",
+    "noDebt": "No (debt)",
+    "totalIncome": "Total income",
+    "totalExpense": "Total expenses",
+    "balance": "Balance"
+  },
+  "debts": {
+    "filenameReceivable": "debts_to_collect",
+    "filenamePayable": "debts_to_pay",
+    "columns": {
+      "client": "Customer",
+      "supplier": "Supplier",
+      "phone": "Phone",
+      "balance": "Balance owed (COP)",
+      "openDebts": "Open debts",
+      "lastMovement": "Last activity"
+    }
+  },
+  "inventory": {
+    "filename": "inventory",
+    "notTracked": "N/A",
+    "columns": {
+      "product": "Product",
+      "sku": "SKU",
+      "category": "Category",
+      "unit": "Unit",
+      "available": "In stock",
+      "salePrice": "Sale price",
+      "unitCost": "Unit cost",
+      "totalCost": "Total cost"
+    }
+  }
+}

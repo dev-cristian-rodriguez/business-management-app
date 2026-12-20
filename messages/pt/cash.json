@@ -1,0 +1,32 @@
+{
+  "title": "Fechamento de caixa",
+  "emptyDay": {
+    "title": "Nenhuma movimentação paga neste dia",
+    "message": "As vendas e despesas pagas aparecem aqui por forma de pagamento."
+  },
+  "countTitle": "Conferência do dinheiro",
+  "recentTitle": "Fechamentos recentes",
+  "balanced": "Bateu",
+  "over": "Sobrou {amount}",
+  "short": "Faltou {amount}",
+  "noClosings": {
+    "title": "Ainda não há fechamentos",
+    "message": "Conte o dinheiro no fim do dia e salve o fechamento."
+  },
+  "form": {
+    "opening": "Fundo de caixa",
+    "openingHint": "Dinheiro com que você abriu o caixa.",
+    "counted": "Dinheiro contado",
+    "received": "+ Dinheiro recebido",
+    "paid": "− Dinheiro pago",
+    "expected": "Deveria haver",
+    "matches": "O caixa bateu",
+    "over": "Sobram {amount}",
+    "short": "Faltam {amount}",
+    "note": "Observação",
+    "notePlaceholder": "Opcional: explique a diferença",
+    "save": "Salvar fechamento",
+    "saved": "Fechamento de caixa salvo",
+    "errorCounted": "Informe o dinheiro contado"
+  }
+}

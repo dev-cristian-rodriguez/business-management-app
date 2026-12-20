@@ -1,0 +1,75 @@
+{
+  "tagline": "Ventas, gastos, deudas e inventario de tu negocio en un solo lugar.",
+  "manifest": {
+    "shortName": "Negocio",
+    "newSale": "Nueva venta",
+    "newExpense": "Nuevo gasto"
+  },
+  "nav": {
+    "home": "Inicio",
+    "balance": "Balance",
+    "debts": "Deudas",
+    "inventory": "Inventario",
+    "customers": "Clientes",
+    "suppliers": "Proveedores",
+    "quotes": "Cotizaciones",
+    "cash": "Cierre de caja",
+    "settings": "Configuración",
+    "more": "Más"
+  },
+  "navDesc": {
+    "customers": "Contactos, deudas e historial de compras",
+    "suppliers": "Quién te vende y cuánto le debes",
+    "quotes": "Crea, comparte y convierte en venta",
+    "cash": "Cuadra el efectivo del día",
+    "settings": "Negocio, equipo, categorías y cuenta"
+  },
+  "sidebar": {
+    "general": "General",
+    "management": "Gestión",
+    "sale": "Venta",
+    "expense": "Gasto"
+  },
+  "switcher": {
+    "title": "Tus negocios",
+    "createAnother": "Crear otro negocio"
+  },
+  "header": {
+    "searchPlaceholder": "Buscar en tu negocio..."
+  },
+  "quickActions": {
+    "newSale": "Nueva venta",
+    "newExpense": "Nuevo gasto"
+  },
+  "saleChooser": {
+    "title": "Nueva venta",
+    "subtitle": "Selecciona el tipo de venta que quieres hacer.",
+    "products": { "title": "Venta de productos", "body": "Registra una venta seleccionando los productos de tu inventario." },
+    "free": { "title": "Venta libre", "body": "Registra un ingreso sin seleccionar productos de tu inventario." },
+    "quotes": { "title": "Cotizaciones", "body": "Crea cotizaciones para tus clientes y compártelas con ellos." }
+  },
+  "more": {
+    "metaTitle": "Más",
+    "roleAt": "{role} en {business}"
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "message": "Puede que el registro haya sido eliminado o pertenezca a otro negocio.",
+    "goHome": "Ir al inicio"
+  },
+  "error": {
+    "dbTitle": "No hay conexión con la base de datos",
+    "dbBody": "Arranca Postgres con npm run db:up y vuelve a intentar.",
+    "title": "Algo salió mal",
+    "body": "Intenta de nuevo. Si el problema continúa, recarga la página.",
+    "retry": "Reintentar"
+  },
+  "loading": "Cargando",
+  "ui": {
+    "decrease": "Disminuir",
+    "increase": "Aumentar"
+  },
+  "pdf": {
+    "unavailable": "Disponible cuando se configure el almacenamiento de archivos"
+  }
+}

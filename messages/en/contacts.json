@@ -1,0 +1,104 @@
+{
+  "title": {
+    "client": "Customers",
+    "supplier": "Suppliers"
+  },
+  "kind": {
+    "client": "Customer",
+    "supplier": "Supplier"
+  },
+  "list": {
+    "searchPlaceholder": "Search by name, phone or note",
+    "total": {
+      "client": "Total customers <b>{total}</b>",
+      "supplier": "Total suppliers <b>{total}</b>"
+    },
+    "add": {
+      "client": "Add customer",
+      "supplier": "Add supplier"
+    },
+    "noMatches": "We couldn't find any matches for “{q}”.",
+    "emptyTitle": {
+      "client": "No customers yet",
+      "supplier": "No suppliers yet"
+    },
+    "emptyMessage": {
+      "client": "Add your customers to sell on credit and see their history.",
+      "supplier": "Add the people you buy from to keep track of what you owe."
+    },
+    "noContactInfo": "No contact info",
+    "balance": {
+      "client": "Owes {amount}",
+      "supplier": "You owe {amount}"
+    }
+  },
+  "header": {
+    "document": "ID {document}",
+    "call": "Call",
+    "addPhone": "Add phone",
+    "delete": "Delete contact",
+    "editTitle": "Edit contact",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "Their transactions are kept without a linked contact. You can't delete a contact with outstanding debts.",
+    "deleted": "Contact deleted"
+  },
+  "detail": {
+    "balance": {
+      "client": "Owes you",
+      "supplier": "You owe"
+    },
+    "volume": {
+      "client": "Total purchased",
+      "supplier": "Total bought from them"
+    },
+    "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
+    "newSale": "New sale",
+    "sellOnCredit": "Sell on credit",
+    "newExpense": "New expense",
+    "creditPurchase": "Buy on credit",
+    "history": "Transaction history",
+    "emptyTitle": "No transactions",
+    "emptyMessage": "Sales, expenses and payments with this contact will show up here."
+  },
+  "form": {
+    "namePlaceholder": {
+      "client": "e.g. Mary Smith",
+      "supplier": "e.g. Central Distributors"
+    },
+    "document": "ID / Tax ID (NIT)",
+    "note": "Note",
+    "notePlaceholder": "e.g. Buys on Mondays",
+    "created": {
+      "client": "Customer created",
+      "supplier": "Supplier created"
+    },
+    "saved": "Changes saved"
+  },
+  "picker": {
+    "placeholder": {
+      "client": "Select a customer",
+      "supplier": "Select a supplier"
+    },
+    "title": {
+      "client": "Select a customer",
+      "supplier": "Choose your supplier"
+    },
+    "newTitle": {
+      "client": "New customer",
+      "supplier": "New supplier"
+    },
+    "searchPlaceholder": "Search by name or phone",
+    "create": {
+      "client": "Create customer",
+      "supplier": "Create supplier"
+    },
+    "none": {
+      "client": "No customer",
+      "supplier": "No supplier"
+    },
+    "empty": {
+      "client": "No customers yet",
+      "supplier": "No suppliers yet"
+    }
+  }
+}

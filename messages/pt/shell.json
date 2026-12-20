@@ -1,0 +1,75 @@
+{
+  "tagline": "Vendas, despesas, dívidas e estoque do seu negócio em um só lugar.",
+  "manifest": {
+    "shortName": "Negócio",
+    "newSale": "Nova venda",
+    "newExpense": "Nova despesa"
+  },
+  "nav": {
+    "home": "Início",
+    "balance": "Balanço",
+    "debts": "Dívidas",
+    "inventory": "Estoque",
+    "customers": "Clientes",
+    "suppliers": "Fornecedores",
+    "quotes": "Orçamentos",
+    "cash": "Fechamento de caixa",
+    "settings": "Configurações",
+    "more": "Mais"
+  },
+  "navDesc": {
+    "customers": "Contatos, dívidas e histórico de compras",
+    "suppliers": "Quem vende para você e quanto você deve",
+    "quotes": "Crie, compartilhe e transforme em venda",
+    "cash": "Confira o dinheiro do dia",
+    "settings": "Negócio, equipe, categorias e conta"
+  },
+  "sidebar": {
+    "general": "Geral",
+    "management": "Gestão",
+    "sale": "Venda",
+    "expense": "Despesa"
+  },
+  "switcher": {
+    "title": "Seus negócios",
+    "createAnother": "Criar outro negócio"
+  },
+  "header": {
+    "searchPlaceholder": "Buscar no seu negócio..."
+  },
+  "quickActions": {
+    "newSale": "Nova venda",
+    "newExpense": "Nova despesa"
+  },
+  "saleChooser": {
+    "title": "Nova venda",
+    "subtitle": "Selecione o tipo de venda que você quer registrar.",
+    "products": { "title": "Venda de produtos", "body": "Registre uma venda selecionando os produtos do seu estoque." },
+    "free": { "title": "Venda avulsa", "body": "Registre uma entrada sem selecionar produtos do seu estoque." },
+    "quotes": { "title": "Orçamentos", "body": "Crie orçamentos para seus clientes e compartilhe com eles." }
+  },
+  "more": {
+    "metaTitle": "Mais",
+    "roleAt": "{role} em {business}"
+  },
+  "notFound": {
+    "title": "Não encontramos esta página",
+    "message": "O registro pode ter sido excluído ou pertencer a outro negócio.",
+    "goHome": "Ir para o início"
+  },
+  "error": {
+    "dbTitle": "Sem conexão com o banco de dados",
+    "dbBody": "Inicie o Postgres com npm run db:up e tente novamente.",
+    "title": "Algo deu errado",
+    "body": "Tente novamente. Se o problema continuar, recarregue a página.",
+    "retry": "Tentar novamente"
+  },
+  "loading": "Carregando",
+  "ui": {
+    "decrease": "Diminuir",
+    "increase": "Aumentar"
+  },
+  "pdf": {
+    "unavailable": "Disponível quando o armazenamento de arquivos for configurado"
+  }
+}

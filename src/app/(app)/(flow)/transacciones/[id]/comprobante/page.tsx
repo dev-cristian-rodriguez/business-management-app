@@ -1,33 +1,40 @@
 import { MessageCircle, Printer } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { PdfButton } from "@/components/pdf-button";
 import { PrintButton } from "@/components/print-button";
 import { buttonClass, FlowHeader } from "@/components/ui/core";
-import { PAYMENT_METHOD_SHORT, UNIT_LABEL } from "@/lib/catalog";
-import { formatCOP, formatLongDateTime, formatQty } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { getTransaction } from "@/server/queries";
 
-export const metadata: Metadata = { title: "Comprobante" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("transactions");
+  return { title: t("receipt.metaTitle") };
+}
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { business } = await requirePage();
+  const [tr, tc, tcommon, fmt] = await Promise.all([getTranslations("transactions"), getTranslations("catalog"), getTranslations("common"), getFmt()]);
   const t = await getTransaction(business.id, id);
   if (!t) notFound();
   const party = t.client ?? t.supplier;
-  const title = t.type === "INCOME" ? (t.origin === "DEBT_PAYMENT" ? "Comprobante de abono" : "Comprobante de venta") : "Comprobante de gasto";
+  const title = tr(`receipt.title.${t.type === "INCOME" ? (t.origin === "DEBT_PAYMENT" ? "payment" : "sale") : "expense"}`);
+  const heading = tr("receipt.heading", { title, number: String(t.number) });
+  const unitShort = (u: string) => tc(`unitShort.${u}`);
+  const methodShort = (m: string) => tc(`methodShort.${m}`);
   const text = [
     `*${business.name}*`,
-    `${title} #${t.number}`,
-    formatLongDateTime(t.occurredAt),
+    heading,
+    fmt.longDateTime(t.occurredAt),
     "",
-    ...t.items.map((i) => `${formatQty(i.quantity)} ${UNIT_LABEL[i.unit].short} ${i.name} — ${formatCOP(i.subtotal)}`),
+    ...t.items.map((i) => `${fmt.qty(i.quantity)} ${unitShort(i.unit)} ${i.name} — ${fmt.cop(i.subtotal)}`),
     t.items.length ? "" : t.description,
-    t.discount ? `Descuento: -${formatCOP(t.discount)}` : "",
-    `*Total: ${formatCOP(t.amount)}*`,
-    t.status === "CREDIT" ? `Saldo pendiente: ${formatCOP(t.debt?.balance ?? t.amount)}` : `Pagado con: ${t.payments.map((p) => PAYMENT_METHOD_SHORT[p.method]).join(" + ")}`,
+    t.discount ? tr("receipt.text.discount", { amount: fmt.cop(t.discount) }) : "",
+    tr("receipt.text.total", { amount: fmt.cop(t.amount) }),
+    t.status === "CREDIT" ? tr("receipt.text.balanceDue", { amount: fmt.cop(t.debt?.balance ?? t.amount) }) : tr("receipt.text.paidWith", { methods: t.payments.map((p) => methodShort(p.method)).join(" + ") }),
   ]
     .filter((l) => l !== undefined)
     .join("\n");
@@ -36,22 +43,20 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <FlowHeader title="Comprobante" back={`/transacciones/${t.id}`} />
+      <FlowHeader title={tr("receipt.metaTitle")} back={`/transacciones/${t.id}`} />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <article className="mx-auto max-w-sm rounded-2xl border border-line bg-white p-6 font-mono text-[13px] shadow-card print:max-w-none print:border-0 print:shadow-none">
           <header className="text-center">
             <p className="font-sans text-lg font-bold">{business.name}</p>
-            {business.taxId ? <p>NIT/Doc: {business.taxId}</p> : null}
+            {business.taxId ? <p>{tr("receipt.taxId", { taxId: business.taxId })}</p> : null}
             {business.address ? <p>{business.address}</p> : null}
-            {business.phone ? <p>Tel: {business.phone}</p> : null}
+            {business.phone ? <p>{tr("receipt.phone", { phone: business.phone })}</p> : null}
           </header>
           <div className="my-4 border-t border-dashed border-line-strong" />
-          <p className="font-sans font-semibold">
-            {title} #{t.number}
-          </p>
-          <p>{formatLongDateTime(t.occurredAt)}</p>
-          {party ? <p>{t.client ? "Cliente" : "Proveedor"}: {party.name}</p> : null}
-          {t.createdBy ? <p>Atendió: {t.createdBy.name}</p> : null}
+          <p className="font-sans font-semibold">{heading}</p>
+          <p>{fmt.longDateTime(t.occurredAt)}</p>
+          {party ? <p>{tr(t.client ? "receipt.client" : "receipt.supplier", { name: party.name })}</p> : null}
+          {t.createdBy ? <p>{tr("receipt.servedBy", { name: t.createdBy.name })}</p> : null}
           <div className="my-4 border-t border-dashed border-line-strong" />
           {t.items.length ? (
             <table className="w-full">
@@ -62,10 +67,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                       {i.name}
                       <br />
                       <span className="text-muted">
-                        {formatQty(i.quantity)} {UNIT_LABEL[i.unit].short} × {formatCOP(i.unitPrice)}
+                        {fmt.qty(i.quantity)} {unitShort(i.unit)} × {fmt.cop(i.unitPrice)}
                       </span>
                     </td>
-                    <td className="pb-1.5 text-right">{formatCOP(i.subtotal)}</td>
+                    <td className="pb-1.5 text-right">{fmt.cop(i.subtotal)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -77,39 +82,39 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           {t.discount ? (
             <>
               <p className="flex justify-between">
-                <span>Subtotal</span>
-                <span>{formatCOP(t.subtotal)}</span>
+                <span>{tcommon("subtotal")}</span>
+                <span>{fmt.cop(t.subtotal)}</span>
               </p>
               <p className="flex justify-between">
-                <span>Descuento</span>
-                <span>-{formatCOP(t.discount)}</span>
+                <span>{tcommon("discount")}</span>
+                <span>-{fmt.cop(t.discount)}</span>
               </p>
             </>
           ) : null}
           <p className="flex justify-between font-sans text-base font-bold">
-            <span>TOTAL</span>
-            <span>{formatCOP(t.amount)}</span>
+            <span>{tr("receipt.total")}</span>
+            <span>{fmt.cop(t.amount)}</span>
           </p>
           {t.status === "CREDIT" ? (
             <p className="flex justify-between">
-              <span>Saldo pendiente</span>
-              <span>{formatCOP(t.debt?.balance ?? t.amount)}</span>
+              <span>{tr("receipt.balanceDue")}</span>
+              <span>{fmt.cop(t.debt?.balance ?? t.amount)}</span>
             </p>
           ) : (
             t.payments.map((p) => (
               <p key={p.id} className="flex justify-between">
-                <span>{PAYMENT_METHOD_SHORT[p.method]}</span>
-                <span>{formatCOP(p.amount)}</span>
+                <span>{methodShort(p.method)}</span>
+                <span>{fmt.cop(p.amount)}</span>
               </p>
             ))
           )}
           <div className="my-4 border-t border-dashed border-line-strong" />
-          <p className="text-center">¡Gracias por tu compra!</p>
+          <p className="text-center">{tr("receipt.thanks")}</p>
         </article>
         <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-2 print:hidden">
           <PdfButton href={`/api/transactions/${t.id}/pdf`} />
           <PrintButton className={buttonClass("outline", "lg")}>
-            <Printer size={18} /> Imprimir
+            <Printer size={18} /> {tcommon("print")}
           </PrintButton>
           <a href={wa} target="_blank" rel="noreferrer" className={buttonClass("income", "lg")}>
             <MessageCircle size={18} /> WhatsApp

@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "newSale": "Nova venda"
+  },
+  "select": {
+    "title": "Selecionar produtos",
+    "searchPlaceholder": "Buscar por nome ou código",
+    "noProductsTitle": "Você ainda não tem produtos",
+    "noProductsBody": "Cadastre seu estoque para vender selecionando produtos.",
+    "addProducts": "Adicionar produtos"
+  },
+  "confirm": {
+    "title": "Confirme preços e quantidades",
+    "quoteNoStock": "Os orçamentos não descontam unidades do seu estoque.",
+    "saleDeductsStock": "Ao criar a venda, as unidades selecionadas serão descontadas do seu estoque.",
+    "removeItem": "Remover {name}",
+    "unitPrice": "Preço unitário",
+    "priceForUnits": "{count, plural, one {Preço por {qty} unidade:} other {Preço por {qty} unidades:}}",
+    "priceForMeasure": "Preço por {qty} {unit}:",
+    "emptyTitle": "Nenhum produto",
+    "emptyBody": "Volte e selecione pelo menos um."
+  },
+  "checkout": {
+    "newSale": "Nova venda",
+    "newQuote": "Novo orçamento",
+    "paid": "Pago",
+    "debt": "Dívida",
+    "debtBanner": "Ao finalizar, vamos levar você para a seção \"Dívidas\".",
+    "saleDate": "Data da venda:",
+    "todayDate": "Hoje, {date}",
+    "value": "Valor",
+    "totalValue": "Valor total",
+    "paymentsTitle": "Selecione o número de pagamentos e a forma de cada um",
+    "paymentMethodAria": "Forma do pagamento {n}",
+    "paymentsComplete": "Pagamentos completos",
+    "paymentsMissing": "Faltam {amount}",
+    "paymentsOver": "Sobram {amount}",
+    "client": "Cliente",
+    "validUntil": "Válido até",
+    "quoteNotes": "Observações para o cliente",
+    "quoteNotesPlaceholder": "Condições, prazos de entrega...",
+    "moreOptions": "Mais opções",
+    "concept": "Descrição",
+    "conceptFreePlaceholder": "Dê um nome a esta venda",
+    "conceptProductsPlaceholder": "Gerado a partir dos produtos",
+    "createQuote": "Criar orçamento",
+    "createSale": "Criar venda"
+  },
+  "errors": {
+    "enterValue": "Informe o valor da venda",
+    "totalPositive": "O total deve ser maior que $0",
+    "selectDebtor": "Selecione o cliente que ficou devendo",
+    "paymentsMismatch": "Os pagamentos somam {sum} e o total é {total}"
+  },
+  "toast": {
+    "quoteCreated": "Orçamento #{number} criado",
+    "saleCreated": "Venda #{number} de {amount} criada"
+  }
+}

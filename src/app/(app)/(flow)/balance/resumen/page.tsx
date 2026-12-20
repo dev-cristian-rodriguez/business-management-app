@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Card, cn, FlowHeader, SectionTitle } from "@/components/ui/core";
 import { CategoryIcon, MethodIcon } from "@/components/ui/icons";
-import { PAYMENT_METHOD_LABEL, UNIT_LABEL } from "@/lib/catalog";
-import { formatCOP, formatDate, formatQty } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
+import { UNITS } from "@/lib/catalog";
 import { periodTitle, resolvePeriod } from "@/lib/period";
 import { requirePage } from "@/server/auth";
 import { getBalanceReport, getBalanceTotals } from "@/server/queries";
 
-export const metadata: Metadata = { title: "Resumen del balance" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("balance");
+  return { title: t("summary.metaTitle") };
+}
 
 function Bar({ value, max, tone }: { value: number; max: number; tone: "income" | "expense" | "ink" }) {
   return (
@@ -20,6 +24,8 @@ function Bar({ value, max, tone }: { value: number; max: number; tone: "income" 
 export default async function BalanceReportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const { business } = await requirePage();
+  const [t, tc, fmt] = await Promise.all([getTranslations("balance"), getTranslations("catalog"), getFmt()]);
+  const unitShort = (u: string) => ((UNITS as readonly string[]).includes(u) ? tc(`unitShort.${u}`) : "");
   const { period, from, to } = resolvePeriod(sp);
   const [b, r] = await Promise.all([getBalanceTotals(business.id, from, to), getBalanceReport(business.id, from, to)]);
   const back = `/balance?${new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : []))).toString()}`;
@@ -30,17 +36,17 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
 
   return (
     <>
-      <FlowHeader title={`Balance ${periodTitle(period)}`} back={back} />
+      <FlowHeader title={t(periodTitle(period))} back={back} />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <p className="mb-3 text-sm text-muted">
-          {formatDate(from)} — {formatDate(to)}
+          {t("period.range", { from: fmt.date(from), to: fmt.date(to) })}
         </p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
-            { label: "Balance", value: formatCOP(b.balance), cls: b.balance < 0 ? "text-expense" : "text-income" },
-            { label: "Ingresos", value: formatCOP(b.totalIncome), cls: "" },
-            { label: "Egresos", value: formatCOP(b.totalExpense), cls: "" },
-            { label: "Ganancia en ventas", value: formatCOP(r.grossProfit), cls: "", hint: `${margin}% margen` },
+            { label: t("balance"), value: fmt.cop(b.balance), cls: b.balance < 0 ? "text-expense" : "text-income" },
+            { label: t("income"), value: fmt.cop(b.totalIncome), cls: "" },
+            { label: t("expense"), value: fmt.cop(b.totalExpense), cls: "" },
+            { label: t("summary.salesProfit"), value: fmt.cop(r.grossProfit), cls: "", hint: t("summary.margin", { margin }) },
           ].map((k) => (
             <Card key={k.label} className="p-4">
               <p className="text-[13px] font-medium text-muted">{k.label}</p>
@@ -52,9 +58,9 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
 
         <div className="grid gap-x-6 md:grid-cols-2">
           <div>
-            <SectionTitle>Ingresos por método de pago</SectionTitle>
+            <SectionTitle>{t("summary.byMethod")}</SectionTitle>
             <Card className="divide-y divide-line">
-              {r.byMethod.length === 0 ? <p className="p-5 text-sm text-muted">Sin ingresos pagados en este periodo.</p> : null}
+              {r.byMethod.length === 0 ? <p className="p-5 text-sm text-muted">{t("summary.noMethod")}</p> : null}
               {r.byMethod.map((m) => (
                 <div key={m.method} className="flex items-center gap-3 p-4">
                   <span className="text-ink-soft">
@@ -62,8 +68,8 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between text-[15px]">
-                      <span className="font-medium">{PAYMENT_METHOD_LABEL[m.method]}</span>
-                      <span className="font-semibold tnum">{formatCOP(m.amount)}</span>
+                      <span className="font-medium">{tc(`method.${m.method}`)}</span>
+                      <span className="font-semibold tnum">{fmt.cop(m.amount)}</span>
                     </div>
                     <Bar value={m.amount} max={maxM} tone="income" />
                   </div>
@@ -72,9 +78,9 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
             </Card>
           </div>
           <div>
-            <SectionTitle>Egresos por categoría</SectionTitle>
+            <SectionTitle>{t("summary.byCategory")}</SectionTitle>
             <Card className="divide-y divide-line">
-              {r.byCategory.length === 0 ? <p className="p-5 text-sm text-muted">Sin egresos pagados en este periodo.</p> : null}
+              {r.byCategory.length === 0 ? <p className="p-5 text-sm text-muted">{t("summary.noCategory")}</p> : null}
               {r.byCategory.map((c) => (
                 <div key={c.name} className="flex items-center gap-3 p-4">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-expense-soft text-expense">
@@ -83,7 +89,7 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-2 text-[15px]">
                       <span className="truncate font-medium">{c.name}</span>
-                      <span className="font-semibold tnum">{formatCOP(c.amount)}</span>
+                      <span className="font-semibold tnum">{fmt.cop(c.amount)}</span>
                     </div>
                     <Bar value={c.amount} max={maxC} tone="expense" />
                   </div>
@@ -93,19 +99,19 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
           </div>
         </div>
 
-        <SectionTitle>Productos más vendidos</SectionTitle>
+        <SectionTitle>{t("summary.topProducts")}</SectionTitle>
         <Card className="divide-y divide-line">
-          {r.topProducts.length === 0 ? <p className="p-5 text-sm text-muted">Aún no hay ventas de productos en este periodo.</p> : null}
+          {r.topProducts.length === 0 ? <p className="p-5 text-sm text-muted">{t("summary.noProducts")}</p> : null}
           {r.topProducts.map((p, i) => (
             <div key={p.name} className="flex items-center gap-3 p-4">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-sm font-bold text-muted">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2 text-[15px]">
                   <span className="truncate font-medium">{p.name}</span>
-                  <span className="font-semibold tnum">{formatCOP(p.revenue)}</span>
+                  <span className="font-semibold tnum">{fmt.cop(p.revenue)}</span>
                 </div>
                 <p className="text-xs text-muted">
-                  {formatQty(p.qty)} {UNIT_LABEL[p.unit as keyof typeof UNIT_LABEL]?.short ?? ""} · ganancia {formatCOP(p.revenue - p.cost)}
+                  {t("summary.productLine", { qty: fmt.qty(p.qty), unit: unitShort(p.unit), profit: fmt.cop(p.revenue - p.cost) })}
                 </p>
                 <Bar value={p.revenue} max={maxP} tone="ink" />
               </div>
@@ -113,7 +119,7 @@ export default async function BalanceReportPage({ searchParams }: { searchParams
           ))}
         </Card>
         <p className="mt-4 text-xs text-subtle">
-          Balance = ingresos pagados − egresos pagados. Las ventas y gastos a crédito suman cuando se registran sus abonos. La ganancia en ventas usa el costo de cada producto al momento de la venta.
+          {t("summary.footnote")}
         </p>
       </div>
     </>

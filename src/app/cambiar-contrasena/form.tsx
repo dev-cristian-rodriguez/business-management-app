@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { logout } from "@/components/shell/business-switcher";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/core";
 import { send } from "@/lib/client-api";
 
 export function ChangePasswordForm() {
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -14,7 +17,7 @@ export function ChangePasswordForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (next !== confirm) return setError("Las contraseñas no coinciden");
+    if (next !== confirm) return setError(t("changePassword.mismatch"));
     setBusy(true);
     setError(null);
     const r = await send("PATCH", "/api/account", { currentPassword: current, newPassword: next });
@@ -25,21 +28,21 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-4">
-      <Field label="Contraseña actual (la que te dieron)">
+      <Field label={t("changePassword.current")}>
         <input className={inputClass} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
       </Field>
-      <Field label="Nueva contraseña" hint="Mínimo 8 caracteres.">
+      <Field label={t("changePassword.new")} hint={t("fields.passwordHint")}>
         <input className={inputClass} type="password" autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required />
       </Field>
-      <Field label="Repite la nueva contraseña">
+      <Field label={t("changePassword.repeat")}>
         <input className={inputClass} type="password" autoComplete="new-password" minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
       </Field>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? "Guardando..." : "Guardar y continuar"}
+        {busy ? t("changePassword.submitting") : t("changePassword.submit")}
       </Button>
       <button type="button" onClick={logout} className="w-full text-center text-sm font-medium text-muted hover:text-ink">
-        Cerrar sesión
+        {tCommon("logout")}
       </button>
     </form>
   );

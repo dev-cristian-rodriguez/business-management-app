@@ -5,11 +5,12 @@ import { abono, client, expense, newBusiness, openBalance, prisma, product, sale
 
 afterAll(() => prisma.$disconnect());
 
-const rejectsWith = async (p: Promise<unknown>, status: number, msg?: RegExp) => {
+/** `key` is the `errors` message key carried by the AppError. */
+const rejectsWith = async (p: Promise<unknown>, status: number, key?: string) => {
   const e = await p.then(() => null, (err) => err);
   expect(e, "expected the call to fail").toBeInstanceOf(AppError);
   expect((e as AppError).status).toBe(status);
-  if (msg) expect((e as AppError).message).toMatch(msg);
+  if (key) expect((e as AppError).message).toBe(key);
 };
 
 describe("sales", () => {
@@ -38,8 +39,8 @@ describe("sales", () => {
   it("rejects payments that don't add up, and rolls everything back on insufficient stock", async () => {
     const { actor, business } = await newBusiness();
     const p = await product(actor, { stockQty: 2 });
-    await rejectsWith(createSale(actor, sale({ items: [{ productId: p.id, quantity: 1, unitPrice: 10_000 }], payments: [{ method: "CASH", amount: 1_000 }, { method: "CARD", amount: 1_000 }] })), 400, /deben sumar/);
-    await rejectsWith(createSale(actor, sale({ items: [{ productId: p.id, quantity: 3, unitPrice: 10_000 }] })), 409, /insuficientes/);
+    await rejectsWith(createSale(actor, sale({ items: [{ productId: p.id, quantity: 1, unitPrice: 10_000 }], payments: [{ method: "CASH", amount: 1_000 }, { method: "CARD", amount: 1_000 }] })), 400, "sale.paymentsMismatch");
+    await rejectsWith(createSale(actor, sale({ items: [{ productId: p.id, quantity: 3, unitPrice: 10_000 }] })), 409, "stock.insufficientLeft");
     expect(await stockOf(p.id)).toBe(2);
     expect(await prisma.transaction.count({ where: { businessId: business.id } })).toBe(0);
     expect((await prisma.business.findUniqueOrThrow({ where: { id: business.id } })).txCounter).toBe(0);
@@ -103,7 +104,7 @@ describe("debts and abonos", () => {
     const debt2 = await prisma.debt.findUniqueOrThrow({ where: { transactionId: d2.id } });
     await recordDebtPayment(actor, abono({ partyId: c.id, debtId: debt2.id, amount: 10_000 }));
     expect((await prisma.debt.findUniqueOrThrow({ where: { id: debt2.id } })).balance).toBe(40_000);
-    await rejectsWith(recordDebtPayment(actor, abono({ partyId: c.id, amount: 999_999 })), 409, /supera/);
+    await rejectsWith(recordDebtPayment(actor, abono({ partyId: c.id, amount: 999_999 })), 409, "debt.paymentExceeds");
     await recordDebtPayment(actor, abono({ partyId: c.id, amount: 1, settle: true }));
     expect(await openBalance(c.id)).toBe(0);
   });
@@ -111,7 +112,7 @@ describe("debts and abonos", () => {
   it("won't delete a credit sale that already has abonos", async () => {
     const { actor, c, d1 } = await twoCreditSales();
     await recordDebtPayment(actor, abono({ partyId: c.id, amount: 5_000 }));
-    await rejectsWith(deleteTransaction(actor, d1.id), 409, /abonos/);
+    await rejectsWith(deleteTransaction(actor, d1.id), 409, "debt.hasPayments");
   });
 
   it("concurrent abonos never over-pay (serializable + automatic retry)", async () => {
@@ -152,7 +153,7 @@ describe("expenses and inventory", () => {
   it("stock adjustment detects stale reads", async () => {
     const { actor } = await newBusiness();
     const p = await product(actor, { stockQty: 5 });
-    await rejectsWith(adjustStock(actor, p.id, { quantity: 8, expected: 4, note: null }), 409, /cambiaron/);
+    await rejectsWith(adjustStock(actor, p.id, { quantity: 8, expected: 4, note: null }), 409, "stock.changed");
     expect((await adjustStock(actor, p.id, { quantity: 8, expected: 5, note: "conteo" })).stockQty).toBe(8);
   });
 });
@@ -179,7 +180,7 @@ describe("quotes", () => {
     expect(q.total).toBe(18_000);
     const input = sale({ quoteId: q.id, items: [{ productId: p.id, quantity: 2, unitPrice: 9_000 }] });
     await createSale(actor, input);
-    await rejectsWith(createSale(actor, input), 409, /convertida/);
+    await rejectsWith(createSale(actor, input), 409, "quote.alreadyConverted");
     expect(await stockOf(p.id)).toBe(8); // second attempt rolled back
   });
 });

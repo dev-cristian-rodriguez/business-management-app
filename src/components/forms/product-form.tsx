@@ -3,12 +3,13 @@
 import type { ProductUnit } from "@prisma/client";
 import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { UNIT_LABEL, UNITS } from "@/lib/catalog";
+import { useFmt } from "@/i18n/client";
+import { UNIT_DECIMALS, UNITS } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
 import { FEATURES } from "@/lib/features";
 import { ComingSoon } from "../ui/coming-soon";
-import { formatCOP } from "@/lib/format";
 import type { ProductDTO } from "@/server/queries";
 import { useApp } from "../shell/app-provider";
 import { Button, Card, cn, ErrorText, Field, inputClass, StickyFooter } from "../ui/core";
@@ -16,19 +17,23 @@ import { MoneyInput, parseQty, Toggle } from "../ui/inputs";
 import { Sheet } from "../ui/sheet";
 
 /** Resize to max 800px and encode as WebP in the browser before upload. */
-async function resize(file: File): Promise<Blob> {
+async function resize(file: File, errorMessage: string): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
   canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("No se pudo procesar la imagen"))), "image/webp", 0.85));
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(errorMessage))), "image/webp", 0.85));
 }
 
 export function ProductForm({ product }: { product?: ProductDTO }) {
   const router = useRouter();
   const { toast } = useApp();
+  const t = useTranslations("inventory");
+  const tc = useTranslations("catalog");
+  const tCommon = useTranslations("common");
+  const fmt = useFmt();
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -39,13 +44,17 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
   const [salePrice, setSalePrice] = useState<number | null>(product?.salePrice ?? null);
   const [costPrice, setCostPrice] = useState<number | null>(product?.costPrice ?? null);
   const [stock, setStock] = useState(product ? "" : "0");
-  const [threshold, setThreshold] = useState(String(product?.lowStockThreshold ?? 5).replace(".", ","));
+  const [threshold, setThreshold] = useState(() => {
+    const v = String(product?.lowStockThreshold ?? 5);
+    return fmt.locale === "en" ? v : v.replace(".", ",");
+  });
   const [imageId, setImageId] = useState<string | null>(product?.imageId ?? null);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const decimals = UNIT_LABEL[unit].decimals;
+  const decimals = UNIT_DECIMALS[unit];
+  const unitShort = tc(`unitShort.${unit}`);
   const service = unit === "SERVICE";
   const margin = salePrice && costPrice !== null ? salePrice - costPrice : null;
 
@@ -54,15 +63,15 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
     setUploading(true);
     setError(null);
     try {
-      const blob = await resize(f);
+      const blob = await resize(f, t("form.imageProcessError"));
       const fd = new FormData();
       fd.append("file", new File([blob], "producto.webp", { type: "image/webp" }));
       const res = await fetch("/api/files", { method: "POST", body: fd });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Error al subir la imagen");
+      if (!res.ok) throw new Error(json.error ?? t("form.uploadError"));
       setImageId(json.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al subir la imagen");
+      setError(e instanceof Error ? e.message : t("form.uploadError"));
     } finally {
       setUploading(false);
     }
@@ -70,8 +79,8 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
 
   async function submit() {
     setError(null);
-    if (!name.trim()) return setError("El nombre es obligatorio");
-    if (salePrice === null) return setError("Ingresa el precio de venta");
+    if (!name.trim()) return setError(t("form.nameRequired"));
+    if (salePrice === null) return setError(t("form.salePriceRequired"));
     setBusy(true);
     const body = {
       name,
@@ -88,7 +97,7 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
     const res = product ? await send("PATCH", `/api/products/${product.id}`, body) : await send("POST", "/api/products", { ...body, stockQty: parseQty(stock, decimals) ?? 0 });
     setBusy(false);
     if (res.error) return setError(res.error);
-    toast(product ? "Producto actualizado" : "Producto creado");
+    toast(product ? t("form.updated") : t("form.created"));
     router.push("/inventario");
     router.refresh();
   }
@@ -99,7 +108,7 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
     const { error } = await send("DELETE", `/api/products/${product.id}`);
     setBusy(false);
     if (error) return setError(error);
-    toast("Producto eliminado");
+    toast(t("form.deleted"));
     router.push("/inventario");
     router.refresh();
   }
@@ -118,11 +127,11 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
           </span>
           <div className="flex-1">
             <p className="flex flex-wrap items-center gap-2 font-semibold">
-              Foto del producto <ComingSoon />
+              {t("form.photo")} <ComingSoon label={tCommon("comingSoon")} />
             </p>
-            <p className="text-sm text-muted">Podrás agregar fotos cuando se active el almacenamiento de archivos.</p>
-            <Button size="sm" variant="soft" className="mt-2 cursor-not-allowed opacity-50" disabled title="Próximamente">
-              <Camera size={16} /> Subir foto
+            <p className="text-sm text-muted">{t("form.photoComingSoon")}</p>
+            <Button size="sm" variant="soft" className="mt-2 cursor-not-allowed opacity-50" disabled title={tCommon("comingSoon")}>
+              <Camera size={16} /> {t("form.uploadPhoto")}
             </Button>
           </div>
         </Card>
@@ -135,18 +144,18 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
           ) : (
             <ImagePlus size={28} />
           )}
-          {uploading ? <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-xs font-semibold">Subiendo...</span> : null}
+          {uploading ? <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-xs font-semibold">{t("form.uploading")}</span> : null}
         </button>
         <div className="flex-1">
-          <p className="font-semibold">Foto del producto</p>
-          <p className="text-sm text-muted">Ayuda a encontrarlo rápido al vender.</p>
+          <p className="font-semibold">{t("form.photo")}</p>
+          <p className="text-sm text-muted">{t("form.photoHint")}</p>
           <div className="mt-2 flex gap-2">
             <Button size="sm" variant="soft" onClick={() => file.current?.click()}>
-              <Camera size={16} /> {imageId ? "Cambiar" : "Subir foto"}
+              <Camera size={16} /> {imageId ? t("form.changePhoto") : t("form.uploadPhoto")}
             </Button>
             {imageId ? (
               <Button size="sm" variant="ghost" onClick={() => setImageId(null)}>
-                Quitar
+                {tCommon("remove")}
               </Button>
             ) : null}
           </div>
@@ -155,49 +164,49 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
       </Card>
       )}
 
-      <Field label="Nombre del producto" required>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Ej: Carne molida, Cubeta de huevos, Corte de cabello" />
+      <Field label={t("form.name")} required>
+        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t("form.namePlaceholder")} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Precio de venta" required>
+        <Field label={t("form.salePrice")} required>
           <MoneyInput value={salePrice} onChange={setSalePrice} />
         </Field>
-        <Field label="Costo unitario" hint={margin !== null ? `Ganancia por ${UNIT_LABEL[unit].short}: ${formatCOP(margin)}` : undefined}>
+        <Field label={t("form.unitCost")} hint={margin !== null ? t("form.profitPer", { unit: unitShort, amount: fmt.cop(margin) }) : undefined}>
           <MoneyInput value={costPrice} onChange={setCostPrice} />
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Se vende por">
+        <Field label={t("form.soldBy")}>
           <select className={inputClass} value={unit} onChange={(e) => setUnit(e.target.value as ProductUnit)}>
             {UNITS.map((u) => (
               <option key={u} value={u}>
-                {UNIT_LABEL[u].name}
+                {tc(`unit.${u}`)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Categoría">
-          <input className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={60} placeholder="Ej: Carnes" />
+        <Field label={t("form.category")}>
+          <input className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={60} placeholder={t("form.categoryPlaceholder")} />
         </Field>
       </div>
 
       {!service ? (
         <Card className="space-y-4 p-4">
-          <Toggle checked={trackStock} onChange={setTrackStock} label="Controlar inventario" description="Descuenta unidades al vender y avisa cuando queden pocas." />
+          <Toggle checked={trackStock} onChange={setTrackStock} label={t("form.trackStock")} description={t("form.trackStockHint")} />
           {trackStock ? (
             <div className="grid grid-cols-2 gap-3">
               {!product ? (
-                <Field label={`Cantidad inicial (${UNIT_LABEL[unit].short})`}>
+                <Field label={t("form.initialQty", { unit: unitShort })}>
                   <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={stock} onChange={(e) => setStock(e.target.value)} />
                 </Field>
               ) : (
                 <div className="rounded-xl bg-surface p-3 text-sm">
-                  <p className="text-muted">Disponibles</p>
-                  <p className="text-lg font-bold">{String(product.stockQty).replace(".", ",")}</p>
-                  <p className="text-xs text-muted">Ajusta desde “Actualizar unidades”.</p>
+                  <p className="text-muted">{t("form.available")}</p>
+                  <p className="text-lg font-bold">{fmt.qty(product.stockQty)}</p>
+                  <p className="text-xs text-muted">{t("form.adjustHint")}</p>
                 </div>
               )}
-              <Field label="Alerta de unidades bajas">
+              <Field label={t("form.lowAlert")}>
                 <input className={inputClass} inputMode={decimals ? "decimal" : "numeric"} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
               </Field>
             </div>
@@ -205,10 +214,10 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
         </Card>
       ) : null}
 
-      <Field label="Descripción">
-        <textarea className={cn(inputClass, "h-24 py-3")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder="Detalles para ti o para compartir con clientes" />
+      <Field label={t("form.description")}>
+        <textarea className={cn(inputClass, "h-24 py-3")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder={t("form.descriptionPlaceholder")} />
       </Field>
-      <Field label="Código o código de barras">
+      <Field label={t("form.sku")}>
         <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} maxLength={60} />
       </Field>
 
@@ -216,24 +225,24 @@ export function ProductForm({ product }: { product?: ProductDTO }) {
       <StickyFooter>
         <div className="flex gap-2">
           {product ? (
-            <Button variant="danger" size="lg" className="w-14 shrink-0 px-0" onClick={() => setConfirmDelete(true)} aria-label="Eliminar producto">
+            <Button variant="danger" size="lg" className="w-14 shrink-0 px-0" onClick={() => setConfirmDelete(true)} aria-label={t("form.deleteAria")}>
               <Trash2 size={20} />
             </Button>
           ) : null}
           <Button size="lg" className="flex-1" disabled={busy || uploading || !name.trim() || salePrice === null} onClick={submit}>
-            {busy ? "Guardando..." : product ? "Guardar cambios" : "Crear producto"}
+            {busy ? tCommon("saving") : product ? tCommon("saveChanges") : t("form.create")}
           </Button>
         </div>
       </StickyFooter>
 
-      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="¿Eliminar este producto?">
-        <p className="text-[15px] text-muted">Se eliminará de tu inventario. Las ventas registradas conservan su historial.</p>
+      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title={t("form.deleteTitle")}>
+        <p className="text-[15px] text-muted">{t("form.deleteBody")}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <Button variant="outline" size="lg" onClick={() => setConfirmDelete(false)}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
           <Button variant="expense" size="lg" disabled={busy} onClick={remove}>
-            Eliminar
+            {tCommon("delete")}
           </Button>
         </div>
       </Sheet>

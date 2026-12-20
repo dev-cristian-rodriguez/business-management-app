@@ -5,10 +5,10 @@ import { getUserOnly } from "@/server/auth";
 
 export const POST = route(async (req) => {
   const me = await getUserOnly();
-  if (!me) throw new AppError("Inicia sesión para continuar", 401);
+  if (!me) throw new AppError("auth.signInRequired", 401);
   const { businessId } = z.object({ businessId: z.string().min(1) }).parse(await readJson(req));
   const m = await prisma.membership.findUnique({ where: { userId_businessId: { userId: me.id, businessId } } });
-  if (!m) throw new AppError("No perteneces a ese negocio", 403);
+  if (!m) throw new AppError("auth.notMember", 403);
   await prisma.user.update({ where: { id: me.id }, data: { activeBusinessId: businessId } });
   return ok({ ok: true });
 });

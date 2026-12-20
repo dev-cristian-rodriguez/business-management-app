@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Cotizaciones",
+    "quote": "Cotización",
+    "newQuote": "Nueva cotización"
+  },
+  "list": {
+    "title": "Cotizaciones",
+    "newQuote": "Nueva cotización",
+    "emptyTitle": "Aún no tienes cotizaciones",
+    "emptyBody": "Crea cotizaciones con tus productos, compártelas por WhatsApp y conviértelas en venta con un toque.",
+    "item": "Cotización #{number}",
+    "products": "{count, plural, one {{qty} producto} other {{qty} productos}}"
+  },
+  "status": {
+    "converted": "Vendida",
+    "open": "Abierta"
+  },
+  "detail": {
+    "title": "Cotización #{number}",
+    "label": "Cotización",
+    "taxId": "NIT {id}",
+    "client": "Cliente",
+    "noClient": "Sin cliente",
+    "validUntil": "Válida hasta {date}",
+    "product": "Producto",
+    "qtyShort": "Cant.",
+    "price": "Precio",
+    "convertedTo": "Convertida en la <link>venta #{number}</link>."
+  },
+  "share": {
+    "header": "Cotización #{number} · {date}",
+    "for": "Para: {name}",
+    "discount": "Descuento: -{amount}",
+    "total": "*Total: {amount}*",
+    "validUntil": "Válida hasta: {date}"
+  },
+  "actions": {
+    "deleted": "Cotización #{number} eliminada",
+    "convert": "Convertir en venta",
+    "send": "Enviar",
+    "print": "Imprimir",
+    "confirmTitle": "¿Eliminar la cotización #{number}?",
+    "confirmBody": "No afecta tu inventario ni tu balance."
+  }
+}

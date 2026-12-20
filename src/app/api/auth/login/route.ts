@@ -8,7 +8,7 @@ export const POST = route(async (req) => {
   await rateLimit("login", { account: input.email });
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   const valid = await verifyPassword(input.password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !valid) throw new AppError("Correo o contraseña incorrectos", 401);
+  if (!user || !valid) throw new AppError("auth.invalidCredentials", 401);
   resetRateLimit("login", input.email);
   await createSession(user.id);
   if (Math.random() < 0.05) await purgeExpiredSessions();

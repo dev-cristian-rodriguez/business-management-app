@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SaleFlow } from "@/components/flows/sale-flow";
 import { isDateKey } from "@/lib/dates";
 import { requirePage } from "@/server/auth";
 import { getPartyBrief, getQuote, getSaleCatalog } from "@/server/queries";
 
-export const metadata: Metadata = { title: "Nueva venta" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("sales");
+  return { title: t("meta.newSale") };
+}
 
 export default async function NewSalePage({ searchParams }: { searchParams: Promise<{ tipo?: string; cliente?: string; deuda?: string; cotizacion?: string; fecha?: string }> }) {
   const sp = await searchParams;

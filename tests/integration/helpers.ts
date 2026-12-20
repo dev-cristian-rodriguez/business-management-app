@@ -10,7 +10,7 @@ export const today = todayKey();
 /** A fresh user + business per test, so tests are isolated without wiping the database. */
 export async function newBusiness(name = "Test") {
   const user = await prisma.user.create({ data: { name: "Tester", email: `t-${randomUUID()}@test.local`, passwordHash: "x" } });
-  const business = await createBusiness(user.id, { name, category: "Otro" });
+  const business = await createBusiness(user.id, { name, category: "Otro" }, undefined, "es");
   const actor: Actor = { businessId: business.id, userId: user.id };
   const categories = await prisma.expenseCategory.findMany({ where: { businessId: business.id } });
   const purchase = categories.find((c) => c.isPurchase)!;

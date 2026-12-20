@@ -1,0 +1,115 @@
+{
+  "contentTypeJson": "Content-Type must be application/json",
+  "invalidJson": "The request body is not valid JSON",
+  "invalidData": "Invalid data",
+  "recordChanged": "The record doesn't exist or has changed. Reload and try again.",
+  "duplicate": "A record with that data already exists",
+  "invalidReference": "Invalid reference",
+  "concurrentWrite": "Another entry was saved at the same time. Try again.",
+  "databaseUnavailable": "Can't connect to the database",
+  "unexpected": "Unexpected server error",
+  "validation": {
+    "nameRequired": "Name is required",
+    "amountInteger": "The amount must be a whole number",
+    "amountPositive": "The amount must be greater than 0",
+    "quantityPositive": "The quantity must be greater than 0",
+    "maxDecimals": "Up to 3 decimal places",
+    "invalidDate": "Invalid date",
+    "invalidTime": "Invalid time",
+    "invalidEmail": "Invalid email",
+    "passwordMin": "Password must be at least 8 characters",
+    "businessNameRequired": "Business name is required",
+    "businessTypeRequired": "Choose your business type",
+    "passwordRequired": "Enter your password",
+    "currentPasswordRequired": "Enter your current password",
+    "addProduct": "Add at least one product",
+    "saleAmountRequired": "Enter the sale amount",
+    "creditNeedsClient": "Select the customer to record a debt",
+    "creditNeedsSupplier": "Select the supplier to record a debt",
+    "duplicateProduct": "Duplicate product",
+    "describeExpense": "Describe the expense"
+  },
+  "auth": {
+    "signInRequired": "Sign in to continue",
+    "passwordChangeRequired": "You need to change your password before continuing",
+    "businessRequired": "Create or join a business first",
+    "forbidden": "Your role doesn't allow this action",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "invalidCredentials": "Incorrect email or password",
+    "emailTaken": "An account with that email already exists",
+    "wrongCurrentPassword": "Your current password is incorrect",
+    "samePassword": "The new password must be different from the current one",
+    "notMember": "You're not a member of that business"
+  },
+  "team": {
+    "newMemberNeedsDetails": "For a new email, enter a name and an initial password",
+    "alreadyMember": "That person is already on the team",
+    "memberNotFound": "Team member not found",
+    "cannotEditOwner": "You can't change the owner"
+  },
+  "files": {
+    "uploadsUnavailable": "File uploads are coming soon.",
+    "pdfUnavailable": "PDF downloads are coming soon.",
+    "pdfNotImplemented": "PDF generation isn't implemented yet.",
+    "storageUnavailable": "File storage isn't available right now.",
+    "imageTooLarge": "The image is too large (max. 1.5 MB)",
+    "unsupportedFormat": "Unsupported format (use JPG, PNG or WebP)",
+    "imageRequired": "Attach an image",
+    "invalidImage": "Invalid image",
+    "fileNotFound": "File not found"
+  },
+  "notFound": {
+    "client": "That customer doesn't exist",
+    "supplier": "That supplier doesn't exist",
+    "contact": "Contact not found",
+    "productGone": "One of the products no longer exists",
+    "product": "That product doesn't exist",
+    "productNotFound": "Product not found",
+    "category": "That category doesn't exist",
+    "categoryNotFound": "Category not found",
+    "transaction": "That transaction doesn't exist",
+    "recurring": "Recurring expense not found",
+    "quote": "Quote not found"
+  },
+  "stock": {
+    "insufficient": "Not enough stock of {product}",
+    "insufficientLeft": "Not enough stock of {product}: {qty} left",
+    "changed": "Stock changed (now {qty}). Check and try again.",
+    "notTracked": "This product doesn't track inventory"
+  },
+  "sale": {
+    "discountExceedsSubtotal": "The discount can't exceed the subtotal",
+    "totalPositive": "The sale total must be greater than $0",
+    "paymentsMismatch": "Payments ({amountPaid}) must add up to the total ({amountTotal})"
+  },
+  "quote": {
+    "alreadyConverted": "This quote was already converted or doesn't exist"
+  },
+  "debt": {
+    "noneOpen": "There are no open debts",
+    "paymentExceeds": "The payment ({amount}) is more than the debt ({amountOutstanding})",
+    "changedDuringPayment": "The debt changed while the payment was being saved. Try again.",
+    "hasPayments": "This debt has payments recorded. Delete the payments first.",
+    "contactHasOpenDebts": "This contact has open debts. Settle them before deleting the contact."
+  },
+  "transaction": {
+    "paymentAmountLocked": "To change a payment's amount, delete it and record it again",
+    "amountFromProducts": "This transaction's amount comes from its products. To change it, delete it and create it again.",
+    "splitAmount": "This transaction has split payments. To change the amount, delete it and create it again.",
+    "splitMethod": "This transaction has split payments. To change them, delete it and create it again.",
+    "alreadyPaidMin": "{amount} has already been paid: the amount can't be lower",
+    "debtHasNoMethod": "A debt has no payment method: it's set on each payment",
+    "paymentContactLocked": "A payment's contact can't be changed",
+    "debtContactLocked": "The debt already has payments: the contact can't be changed",
+    "creditSaleNeedsClient": "A credit sale needs a customer",
+    "debtNeedsSupplier": "A debt needs a supplier",
+    "categoryOnlyExpenses": "Only expenses have a category"
+  },
+  "recurring": {
+    "alreadyBooked": "This expense was already recorded"
+  },
+  "export": {
+    "invalidDateRange": "Invalid date range"
+  },
+  "invalidField": "Check the “{field}” field"
+}

@@ -3,10 +3,11 @@
 import type { PaymentMethod } from "@prisma/client";
 import { CalendarDays, Check, ChevronDown, PackagePlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FREQUENCY_LABEL, UNIT_LABEL } from "@/lib/catalog";
+import { useFmt } from "@/i18n/client";
+import { FREQUENCIES, UNIT_DECIMALS } from "@/lib/catalog";
 import { send } from "@/lib/client-api";
-import { formatCOP, formatDayMonthLong } from "@/lib/format";
 import { MethodGrid } from "../forms/method-grid";
 import type { ExpenseLookups, PartyBrief } from "@/server/queries";
 import { PartyPicker } from "../forms/party-picker";
@@ -19,6 +20,10 @@ import { Sheet } from "../ui/sheet";
 export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate }: { lookups: ExpenseLookups; initialSupplier?: PartyBrief | null; initialDebt?: boolean; defaultDate?: string }) {
   const router = useRouter();
   const { today, toast } = useApp();
+  const t = useTranslations("expenses");
+  const tc = useTranslations("catalog");
+  const tCommon = useTranslations("common");
+  const fmt = useFmt();
   const [status, setStatus] = useState<"PAID" | "CREDIT">(initialDebt ? "CREDIT" : "PAID");
   const [date, setDate] = useState(defaultDate ?? today);
   const [categoryId, setCategoryId] = useState("");
@@ -39,9 +44,9 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
 
   async function submit() {
     setError(null);
-    if (!categoryId) return setError("Selecciona la categoría del gasto");
-    if (!amount) return setError("Ingresa el valor del gasto");
-    if (status === "CREDIT" && !supplierId) return setError("Selecciona el proveedor");
+    if (!categoryId) return setError(t("errors.selectCategory"));
+    if (!amount) return setError(t("errors.enterValue"));
+    if (status === "CREDIT" && !supplierId) return setError(t("errors.selectSupplier"));
     setBusy(true);
     const { data, error } = await send<{ number: number }>("POST", "/api/expenses", {
       date,
@@ -55,40 +60,40 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
       repeat: repeat === "NONE" ? null : repeat,
     });
     setBusy(false);
-    if (error || !data) return setError(error ?? "Error");
-    toast(`Gasto #${data.number} por ${formatCOP(amount)} creado${repeat !== "NONE" ? " · se repetirá" : ""}`);
+    if (error || !data) return setError(error ?? tCommon("error"));
+    toast(t(repeat !== "NONE" ? "toast.createdRecurring" : "toast.created", { number: data.number, amount: fmt.cop(amount) }));
     router.push(status === "CREDIT" ? `/deudas/pagar/${supplierId}` : `/balance?periodo=dia&fecha=${date}&tab=egresos`);
     router.refresh();
   }
 
   return (
     <div className="flex min-h-dvh flex-col md:min-h-0">
-      <FlowHeader title="Nuevo gasto" back="/balance" />
+      <FlowHeader title={t("flow.title")} back="/balance" />
       <div className="flex flex-1 flex-col gap-5 px-4 pt-4 md:px-0">
         <PillToggle
           value={status}
           onChange={setStatus}
           options={[
-            { value: "PAID", label: "Pagado", tone: "expense" },
-            { value: "CREDIT", label: "Deuda", tone: "ink" },
+            { value: "PAID", label: t("flow.paid"), tone: "expense" },
+            { value: "CREDIT", label: t("flow.debt"), tone: "ink" },
           ]}
         />
-        {status === "CREDIT" ? <InfoBanner>Al finalizar te llevaremos a la sección &quot;Deudas&quot;.</InfoBanner> : null}
+        {status === "CREDIT" ? <InfoBanner>{t("flow.debtBanner")}</InfoBanner> : null}
 
-        <Field label="Fecha del gasto" required>
+        <Field label={t("flow.date")} required>
           <div className="relative">
-            <input type="date" className={cn(inputClass, "absolute inset-0 opacity-0")} value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Fecha del gasto" />
+            <input type="date" className={cn(inputClass, "absolute inset-0 opacity-0")} value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label={t("flow.date")} />
             <div className={cn(inputClass, "pointer-events-none flex items-center justify-between")}>
-              <span>{date === today ? `Hoy, ${formatDayMonthLong(date)}` : formatDayMonthLong(date)}</span>
+              <span>{date === today ? t("flow.todayDate", { date: fmt.dayMonthLong(date) }) : fmt.dayMonthLong(date)}</span>
               <CalendarDays size={20} />
             </div>
           </div>
         </Field>
 
-        <Field label="Categoría del gasto" required>
+        <Field label={t("flow.category")} required>
           <button type="button" onClick={() => setCatOpen(true)} className={cn(inputClass, "flex items-center gap-3 text-left")}>
             {category ? <CategoryIcon icon={category.icon} className="text-expense" /> : null}
-            <span className={cn("flex-1 truncate", !category && "text-subtle")}>{category?.name ?? "Selecciona una opción"}</span>
+            <span className={cn("flex-1 truncate", !category && "text-subtle")}>{category?.name ?? t("flow.selectOption")}</span>
             <ChevronDown size={20} />
           </button>
         </Field>
@@ -96,39 +101,37 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
           <label className="block px-4 pt-3">
             <span className="text-[15px] font-medium">
-              Valor <span className="text-expense">*</span>
+              {t("flow.value")} <span className="text-expense">*</span>
             </span>
             <MoneyInput value={amount} onChange={setAmount} large className="[&_input]:border-0 [&_input]:px-6 [&_input]:focus:ring-0 [&_span]:left-0" />
           </label>
           <div className="flex items-center justify-between bg-surface px-4 py-3 text-[16px] font-semibold">
-            <span>Valor total</span>
-            <span className="tnum">{formatCOP(amount ?? 0)}</span>
+            <span>{t("flow.totalValue")}</span>
+            <span className="tnum">{fmt.cop(amount ?? 0)}</span>
           </div>
         </div>
 
         {status === "PAID" ? (
-          <Field label="Método de pago" required>
+          <Field label={t("flow.method")} required>
             <MethodGrid value={method} onChange={setMethod} />
           </Field>
         ) : null}
 
-        <Field label="Proveedor" required={status === "CREDIT"}>
-          <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder="Escoge tu proveedor" />
+        <Field label={t("flow.supplier")} required={status === "CREDIT"}>
+          <PartyPicker kind="supplier" initial={initialSupplier} value={supplierId} onChange={setSupplierId} placeholder={t("flow.supplierPlaceholder")} />
         </Field>
 
-        <Field label="Concepto">
-          <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Dale un nombre a este gasto" />
+        <Field label={t("flow.concept")}>
+          <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder={t("flow.conceptPlaceholder")} />
         </Field>
 
-        <Field label="Repetir este gasto" hint={repeat === "NONE" ? undefined : "Te lo recordaremos en Inicio en la próxima fecha para que lo confirmes."}>
+        <Field label={t("flow.repeat")} hint={repeat === "NONE" ? undefined : t("flow.repeatHint")}>
           <Chips
             value={repeat}
             onChange={setRepeat}
             options={[
-              { value: "NONE", label: "No repetir" },
-              { value: "WEEKLY", label: FREQUENCY_LABEL.WEEKLY },
-              { value: "BIWEEKLY", label: FREQUENCY_LABEL.BIWEEKLY },
-              { value: "MONTHLY", label: FREQUENCY_LABEL.MONTHLY },
+              { value: "NONE", label: t("flow.noRepeat") },
+              ...FREQUENCIES.map((f) => ({ value: f, label: tc(`frequency.${f}`) })),
             ]}
           />
         </Field>
@@ -136,24 +139,24 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
         {category?.isPurchase && stockable.length > 0 ? (
           <div className="rounded-2xl border border-line bg-white p-4">
             <p className="flex items-center gap-2 text-[15px] font-semibold">
-              <PackagePlus size={19} /> Sumar unidades a tu inventario
+              <PackagePlus size={19} /> {t("flow.restockTitle")}
             </p>
-            <p className="mt-0.5 text-sm text-muted">Opcional. Las unidades se agregan al crear el gasto y el costo de cada producto se actualiza con el valor de esta compra (costo promedio).</p>
+            <p className="mt-0.5 text-sm text-muted">{t("flow.restockHint")}</p>
             <div className="mt-3 space-y-3">
               {restock.map((r, i) => {
                 const p = lookups.products.find((x) => x.id === r.productId);
                 return (
                   <div key={i} className="flex flex-wrap items-center gap-2">
                     <select className={cn(inputClass, "min-w-0 flex-1")} value={r.productId} onChange={(e) => setRestock((a) => a.map((x, j) => (j === i ? { ...x, productId: e.target.value } : x)))}>
-                      <option value="">Producto</option>
+                      <option value="">{t("flow.product")}</option>
                       {stockable.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
                         </option>
                       ))}
                     </select>
-                    <Stepper size="sm" value={r.quantity} min={0} decimals={p ? UNIT_LABEL[p.unit].decimals : false} onChange={(n) => setRestock((a) => a.map((x, j) => (j === i ? { ...x, quantity: n } : x)))} />
-                    <button type="button" onClick={() => setRestock((a) => a.filter((_, j) => j !== i))} className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-surface" aria-label="Quitar">
+                    <Stepper size="sm" value={r.quantity} min={0} decimals={p ? UNIT_DECIMALS[p.unit] : false} label={tCommon("quantity")} onChange={(n) => setRestock((a) => a.map((x, j) => (j === i ? { ...x, quantity: n } : x)))} />
+                    <button type="button" onClick={() => setRestock((a) => a.filter((_, j) => j !== i))} className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-surface" aria-label={tCommon("remove")}>
                       <Trash2 size={18} />
                     </button>
                   </div>
@@ -161,11 +164,15 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
               })}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button variant="soft" size="sm" onClick={() => setRestock((a) => [...a, { productId: "", quantity: 1 }])}>
-                  <Plus size={16} /> Agregar producto
+                  <Plus size={16} /> {t("flow.addProduct")}
                 </Button>
                 {estimated > 0 ? (
                   <button type="button" onClick={() => setAmount(estimated)} className="text-sm text-muted">
-                    Costo estimado <span className="font-semibold text-ink tnum">{formatCOP(estimated)}</span> · <span className="font-semibold text-ink underline">usar</span>
+                    {t.rich("flow.estimatedCost", {
+                      amount: fmt.cop(estimated),
+                      b: (c) => <span className="font-semibold text-ink tnum">{c}</span>,
+                      u: (c) => <span className="font-semibold text-ink underline">{c}</span>,
+                    })}
                   </button>
                 ) : null}
               </div>
@@ -176,12 +183,12 @@ export function ExpenseFlow({ lookups, initialSupplier, initialDebt, defaultDate
         <ErrorText>{error}</ErrorText>
         <StickyFooter>
           <Button size="lg" className="w-full" disabled={!valid || busy} onClick={submit}>
-            {busy ? "Guardando..." : "Crear gasto"}
+            {busy ? tCommon("saving") : t("flow.create")}
           </Button>
         </StickyFooter>
       </div>
 
-      <Sheet open={catOpen} onClose={() => setCatOpen(false)} title="Categoría del gasto">
+      <Sheet open={catOpen} onClose={() => setCatOpen(false)} title={t("flow.category")}>
         <ul className="grid gap-1">
           {lookups.categories.map((c) => (
             <li key={c.id}>

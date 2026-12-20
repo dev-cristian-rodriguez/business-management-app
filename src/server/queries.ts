@@ -1,4 +1,5 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
 import { Prisma, type DebtKind, type PaymentMethod, type TransactionType } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { cashSummary } from "./ledger";
@@ -150,7 +151,10 @@ export async function getBalanceReport(businessId: string, from: string, to: str
     }),
     prisma.transaction.aggregate({ where: { businessId, origin: { in: ["SALE", "FREE_SALE"] }, occurredAt: range }, _sum: { amount: true, discount: true }, _count: true }),
   ]);
-  const categories = await prisma.expenseCategory.findMany({ where: { businessId }, select: { id: true, name: true, icon: true } });
+  const [categories, t] = await Promise.all([
+    prisma.expenseCategory.findMany({ where: { businessId }, select: { id: true, name: true, icon: true } }),
+    getTranslations("exports"),
+  ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
 
   const top = new Map<string, { name: string; unit: string; qty: number; revenue: number; cost: number }>();
@@ -168,7 +172,7 @@ export async function getBalanceReport(businessId: string, from: string, to: str
   return {
     byMethod: payments.map((p) => ({ method: p.method, amount: p._sum.amount ?? 0 })).sort((a, b) => b.amount - a.amount),
     byCategory: expenses
-      .map((e) => ({ name: (e.categoryId && catById.get(e.categoryId)?.name) || "Sin categoría", icon: (e.categoryId && catById.get(e.categoryId)?.icon) || "receipt", amount: e._sum.amount ?? 0 }))
+      .map((e) => ({ name: (e.categoryId && catById.get(e.categoryId)?.name) || t("uncategorized"), icon: (e.categoryId && catById.get(e.categoryId)?.icon) || "receipt", amount: e._sum.amount ?? 0 }))
       .sort((a, b) => b.amount - a.amount),
     topProducts: products.slice(0, 8),
     salesCount: sales._count,

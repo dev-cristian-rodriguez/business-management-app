@@ -3,6 +3,7 @@
 import { Pencil, Printer, ReceiptText, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { send } from "@/lib/client-api";
 import { keyOf, timeOf } from "@/lib/dates";
@@ -40,11 +41,12 @@ type Props = {
 };
 
 export function RegisterAbonoButton({ abono, label }: { abono: NonNullable<Props["abono"]>; label: string }) {
+  const t = useTranslations("debts");
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button size="lg" className="w-full" onClick={() => setOpen(true)}>
-        Registrar abono
+        {t("payment.title")}
       </Button>
       <PaymentSheet open={open} onClose={() => setOpen(false)} kind={abono.kind} partyId={abono.partyId} debtId={abono.debtId} outstanding={abono.balance} label={label} />
     </>
@@ -53,6 +55,8 @@ export function RegisterAbonoButton({ abono, label }: { abono: NonNullable<Props
 
 export function TransactionActions(p: Props) {
   const router = useRouter();
+  const t = useTranslations("transactions");
+  const tc = useTranslations("common");
   const { toast } = useApp();
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
   const [desc, setDesc] = useState(p.description);
@@ -78,7 +82,7 @@ export function TransactionActions(p: Props) {
     const { error } = await send("PATCH", `/api/transactions/${p.id}`, body);
     setBusy(false);
     if (error) return setError(error);
-    toast("Cambios guardados");
+    toast(t("actions.saved"));
     setMode(null);
     router.refresh();
   }
@@ -88,18 +92,18 @@ export function TransactionActions(p: Props) {
     const { error } = await send("DELETE", `/api/transactions/${p.id}`);
     setBusy(false);
     if (error) return setError(error);
-    toast(`Transacción #${p.number} eliminada`);
+    toast(t("actions.deleted", { number: String(p.number) }));
     router.push(p.backHref);
     router.refresh();
   }
 
   const items = [
-    { label: "Imprimir", icon: Printer, onClick: () => window.print() },
-    { label: "Comprobante", icon: ReceiptText, href: `/transacciones/${p.id}/comprobante` },
+    { id: "print", label: tc("print"), icon: Printer, onClick: () => window.print() },
+    { id: "receipt", label: t("actions.receipt"), icon: ReceiptText, href: `/transacciones/${p.id}/comprobante` },
     ...(p.canManage
       ? [
-          { label: "Editar", icon: Pencil, onClick: () => setMode("edit") },
-          { label: "Eliminar", icon: Trash2, onClick: () => setMode("delete"), danger: true },
+          { id: "edit", label: tc("edit"), icon: Pencil, onClick: () => setMode("edit") },
+          { id: "delete", label: tc("delete"), icon: Trash2, onClick: () => setMode("delete"), danger: true },
         ]
       : []),
   ];
@@ -119,11 +123,11 @@ export function TransactionActions(p: Props) {
             );
             const cls = "flex flex-col items-center gap-1.5 rounded-xl py-1 transition hover:bg-surface";
             return "href" in it && it.href ? (
-              <Link key={it.label} href={it.href} className={cls}>
+              <Link key={it.id} href={it.href} className={cls}>
                 {inner}
               </Link>
             ) : (
-              <button key={it.label} type="button" onClick={"onClick" in it ? it.onClick : undefined} className={cls}>
+              <button key={it.id} type="button" onClick={"onClick" in it ? it.onClick : undefined} className={cls}>
                 {inner}
               </button>
             );
@@ -134,42 +138,42 @@ export function TransactionActions(p: Props) {
       <Sheet
         open={mode === "edit"}
         onClose={() => setMode(null)}
-        title="Editar transacción"
+        title={t("actions.editTitle")}
         footer={
           <Button size="lg" className="w-full" disabled={busy || !desc.trim()} onClick={save}>
-            {busy ? "Guardando..." : "Guardar cambios"}
+            {busy ? tc("saving") : tc("saveChanges")}
           </Button>
         }
       >
         <div className="space-y-4">
-          <Field label="Concepto" required>
+          <Field label={t("actions.concept")} required>
             <input className={inputClass} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Fecha">
+            <Field label={tc("date")}>
               <input type="date" className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
             </Field>
-            <Field label="Hora">
+            <Field label={tc("time")}>
               <input type="time" className={inputClass} value={time} onChange={(e) => setTime(e.target.value)} />
             </Field>
           </div>
           {e?.canEditAmount ? (
-            <Field label="Valor" hint={e.status === "CREDIT" ? "La deuda se ajusta conservando lo ya abonado." : undefined}>
+            <Field label={tc("amount")} hint={e.status === "CREDIT" ? t("actions.amountHint") : undefined}>
               <MoneyInput value={amount} onChange={setAmount} />
             </Field>
           ) : null}
           {e?.canEditMethod && method ? (
-            <Field label="Método de pago">
+            <Field label={t("actions.method")}>
               <MethodGrid value={method} onChange={setMethod} />
             </Field>
           ) : null}
           {e?.canEditParty ? (
-            <Field label={e.type === "INCOME" ? "Cliente" : "Proveedor"} required={e.partyRequired}>
-              <PartyPicker kind={e.type === "INCOME" ? "client" : "supplier"} initial={e.party} value={partyId} onChange={setPartyId} placeholder={e.partyRequired ? undefined : "Sin asignar"} />
+            <Field label={t(e.type === "INCOME" ? "actions.client" : "actions.supplier")} required={e.partyRequired}>
+              <PartyPicker kind={e.type === "INCOME" ? "client" : "supplier"} initial={e.party} value={partyId} onChange={setPartyId} placeholder={e.partyRequired ? undefined : t("actions.unassigned")} />
             </Field>
           ) : null}
           {e?.categories.length ? (
-            <Field label="Categoría">
+            <Field label={t("actions.category")}>
               <select className={inputClass} value={categoryId} onChange={(ev) => setCategoryId(ev.target.value)}>
                 {e.categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -179,25 +183,25 @@ export function TransactionActions(p: Props) {
               </select>
             </Field>
           ) : null}
-          <Field label="Notas">
+          <Field label={tc("notes")}>
             <textarea className={cn(inputClass, "h-24 py-3")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
           </Field>
-          {e && !e.canEditAmount ? <p className="text-xs text-muted">El valor de una venta con productos, con pagos divididos o de un abono no se edita aquí: elimina la transacción y créala de nuevo.</p> : null}
+          {e && !e.canEditAmount ? <p className="text-xs text-muted">{t("actions.amountLocked")}</p> : null}
           <ErrorText>{error}</ErrorText>
         </div>
       </Sheet>
 
-      <Sheet open={mode === "delete"} onClose={() => setMode(null)} title={`¿Eliminar la transacción #${p.number}?`}>
-        <p className="text-[15px] text-muted">Se revertirán sus efectos: las unidades vuelven al inventario, los abonos se restan de la deuda y el balance se actualiza. Esta acción no se puede deshacer.</p>
+      <Sheet open={mode === "delete"} onClose={() => setMode(null)} title={t("actions.deleteTitle", { number: String(p.number) })}>
+        <p className="text-[15px] text-muted">{t("actions.deleteBody")}</p>
         <div className="mt-4">
           <ErrorText>{error}</ErrorText>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <Button variant="outline" size="lg" onClick={() => setMode(null)}>
-            Cancelar
+            {tc("cancel")}
           </Button>
           <Button variant="expense" size="lg" disabled={busy} onClick={remove}>
-            {busy ? "Eliminando..." : "Eliminar"}
+            {busy ? tc("deleting") : tc("delete")}
           </Button>
         </div>
       </Sheet>

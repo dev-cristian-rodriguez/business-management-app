@@ -7,7 +7,7 @@ import { openStoredFile } from "@/server/files";
 export const GET = route(async (req, { params }: { params: Promise<{ id: string }> }) => {
   const ctx = await requireApi();
   const f = await openStoredFile(ctx.business.id, (await params).id);
-  if (!f) throw new AppError("Archivo no encontrado", 404);
+  if (!f) throw new AppError("files.fileNotFound", 404);
   if (f.kind === "redirect") return NextResponse.redirect(f.url, 302);
   if (req.headers.get("if-none-match") === f.etag) return new Response(null, { status: 304 });
   return new Response(new Uint8Array(f.body), {

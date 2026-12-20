@@ -1,0 +1,92 @@
+{
+  "method": {
+    "CASH": "Cash",
+    "CARD": "Card",
+    "TRANSFER": "Bank transfer",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Other"
+  },
+  "methodShort": {
+    "CASH": "Cash",
+    "CARD": "Card",
+    "TRANSFER": "Transfer",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Other"
+  },
+  "unit": {
+    "UNIT": "Unit",
+    "KG": "Kilogram",
+    "G": "Gram",
+    "LB": "Pound",
+    "L": "Liter",
+    "ML": "Milliliter",
+    "M": "Meter",
+    "BOX": "Box",
+    "PACK": "Pack",
+    "SERVICE": "Service"
+  },
+  "unitShort": {
+    "UNIT": "pcs",
+    "KG": "kg",
+    "G": "g",
+    "LB": "lb",
+    "L": "L",
+    "ML": "ml",
+    "M": "m",
+    "BOX": "box",
+    "PACK": "pack",
+    "SERVICE": "svc"
+  },
+  "role": {
+    "OWNER": "Owner",
+    "ADMIN": "Administrator",
+    "EMPLOYEE": "Employee"
+  },
+  "movement": {
+    "INITIAL": "Initial stock",
+    "SALE": "Sale",
+    "SALE_REVERSAL": "Sale deleted",
+    "PURCHASE": "Purchase",
+    "PURCHASE_REVERSAL": "Purchase deleted",
+    "ADJUSTMENT": "Manual adjustment"
+  },
+  "frequency": {
+    "WEEKLY": "Every week",
+    "BIWEEKLY": "Every 2 weeks",
+    "MONTHLY": "Every month"
+  },
+  "defaultCategory": {
+    "purchases": "Product and supply purchases",
+    "rent": "Rent",
+    "payroll": "Payroll",
+    "utilities": "Utilities",
+    "transport": "Transport and delivery",
+    "maintenance": "Maintenance and repairs",
+    "marketing": "Marketing and advertising",
+    "equipment": "Furniture, equipment or machinery",
+    "admin": "Administrative expenses",
+    "taxes": "Taxes",
+    "other": "Other"
+  },
+  "businessType": {
+    "corner_store": "Corner store",
+    "minimarket": "Minimarket",
+    "butcher": "Butcher shop",
+    "poultry": "Poultry / eggs",
+    "restaurant": "Restaurant",
+    "bakery": "Bakery",
+    "clothing": "Clothing and accessories",
+    "pharmacy": "Pharmacy",
+    "hardware": "Hardware store",
+    "beauty": "Beauty and wellness",
+    "services": "Services",
+    "other": "Other"
+  },
+  "txStatus": {
+    "paid": "Paid",
+    "debt": "Debt",
+    "settled": "Settled"
+  }
+}

@@ -5,11 +5,12 @@ import { abono, client, expense, newBusiness, openBalance, prisma, product, sale
 
 afterAll(() => prisma.$disconnect());
 
-const fails = async (p: Promise<unknown>, status: number, msg?: RegExp) => {
+/** `key` is the `errors` message key carried by the AppError. */
+const fails = async (p: Promise<unknown>, status: number, key?: string) => {
   const e = await p.then(() => null, (x) => x);
   expect(e).toBeInstanceOf(AppError);
   expect((e as AppError).status).toBe(status);
-  if (msg) expect((e as AppError).message).toMatch(msg);
+  if (key) expect((e as AppError).message).toBe(key);
 };
 
 describe("recurring expenses", () => {
@@ -19,6 +20,9 @@ describe("recurring expenses", () => {
     expect(r.anchorDay).toBe(31);
     const [a, b] = await Promise.allSettled([bookRecurring(actor, r.id), bookRecurring(actor, r.id)]);
     expect([a.status, b.status].sort()).toEqual(["fulfilled", "rejected"]); // double tap books once
+    const rejected = [a, b].find((x) => x.status === "rejected") as PromiseRejectedResult;
+    expect(rejected.reason).toBeInstanceOf(AppError);
+    expect((rejected.reason as AppError).message).toBe("recurring.alreadyBooked");
     const after = await prisma.recurringExpense.findUniqueOrThrow({ where: { id: r.id } });
     expect(after.nextDate).toBe("2027-02-28");
     const tx = await prisma.transaction.findMany({ where: { businessId: actor.businessId } });
@@ -65,20 +69,34 @@ describe("editing transactions", () => {
     const c = await client(actor);
     const t = await createSale(actor, sale({ mode: "free", items: [], amount: 50_000, status: "CREDIT", clientId: c.id }));
     await recordDebtPayment(actor, abono({ partyId: c.id, amount: 20_000 }));
-    await fails(updateTransaction(actor, t.id, { amount: 15_000 }), 409, /abonaron/);
+    await fails(updateTransaction(actor, t.id, { amount: 15_000 }), 409, "transaction.alreadyPaidMin");
     await updateTransaction(actor, t.id, { amount: 60_000 });
     expect(await openBalance(c.id)).toBe(40_000);
-    await fails(updateTransaction(actor, t.id, { clientId: (await client(actor, "Otro")).id }), 409, /abonos/);
+    await fails(updateTransaction(actor, t.id, { clientId: (await client(actor, "Otro")).id }), 409, "transaction.debtContactLocked");
   });
 
   it("refuses edits that would desync derived records", async () => {
     const { actor } = await newBusiness();
     const p = await product(actor);
     const withItems = await createSale(actor, sale({ items: [{ productId: p.id, quantity: 1, unitPrice: 10_000 }] }));
-    await fails(updateTransaction(actor, withItems.id, { amount: 1 }), 409, /productos/);
+    await fails(updateTransaction(actor, withItems.id, { amount: 1 }), 409, "transaction.amountFromProducts");
     const split = await createSale(actor, sale({ mode: "free", items: [], amount: 10_000, payments: [{ method: "CASH", amount: 5_000 }, { method: "CARD", amount: 5_000 }] }));
-    await fails(updateTransaction(actor, split.id, { method: "NEQUI" }), 409, /divididos/);
+    await fails(updateTransaction(actor, split.id, { method: "NEQUI" }), 409, "transaction.splitMethod");
     const foreign = await client((await newBusiness("Otro")).actor);
     await fails(updateTransaction(actor, split.id, { clientId: foreign.id }), 404);
+  });
+});
+
+describe("default text stored in records", () => {
+  it("uses the acting user's language (English when none is given)", async () => {
+    const { actor } = await newBusiness();
+    const c = await client(actor, "Ana");
+    await createSale(actor, sale({ mode: "free", items: [], amount: 10_000, status: "CREDIT", clientId: c.id }));
+    const free = await createSale({ ...actor, locale: "es" }, sale({ mode: "free", items: [], amount: 5_000 }));
+    expect(free.description).toBe("Venta libre");
+    const { transaction } = await recordDebtPayment({ ...actor, locale: "pt" }, abono({ partyId: c.id, amount: 5_000 }));
+    expect(transaction.description).toBe("(50%) Pagamento de Ana");
+    const en = await createSale(actor, sale({ mode: "free", items: [], amount: 1_000 }));
+    expect(en.description).toBe("Quick sale");
   });
 });

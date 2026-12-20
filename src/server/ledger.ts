@@ -1,15 +1,30 @@
 import "server-only";
+import catalogEn from "../../messages/en/catalog.json";
+import catalogEs from "../../messages/es/catalog.json";
+import catalogPt from "../../messages/pt/catalog.json";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { Prisma, type DebtKind, type PaymentMethod, type StockMovementType } from "@prisma/client";
 import { DEFAULT_EXPENSE_CATEGORIES } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { dayEnd, dayStart, nextOccurrence, resolveOccurredAt } from "@/lib/dates";
-import { formatCOP, formatQty } from "@/lib/format";
+import { formatQty } from "@/lib/format";
 import { AppError } from "@/lib/http";
 import type { CashClosingInput, DebtPaymentInput, ExpenseInput, QuoteInput, RecurringInput, SaleInput, TransactionUpdateInput } from "@/lib/validators";
 
 type Tx = Prisma.TransactionClient;
-/** Who is acting, and in which business. Every write is scoped by businessId. */
-export type Actor = { businessId: string; userId: string };
+/**
+ * Who is acting, and in which business. Every write is scoped by businessId.
+ * `locale` (the user's UI language) is used for default text stored in the database.
+ */
+export type Actor = { businessId: string; userId: string; locale?: Locale };
+
+/** Default text written into records (descriptions, stock notes), per language. */
+const RECORD_TEXT: Record<Locale, { freeSale: string; paymentFrom: (pct: number, name: string) => string; paymentTo: (pct: number, name: string) => string; txDeleted: (n: number) => string }> = {
+  en: { freeSale: "Quick sale", paymentFrom: (pct, name) => `(${pct}%) Payment from ${name}`, paymentTo: (pct, name) => `(${pct}%) Payment to ${name}`, txDeleted: (n) => `Transaction #${n} deleted` },
+  es: { freeSale: "Venta libre", paymentFrom: (pct, name) => `(${pct}%) Abono de ${name}`, paymentTo: (pct, name) => `(${pct}%) Abono a ${name}`, txDeleted: (n) => `Transacción #${n} eliminada` },
+  pt: { freeSale: "Venda avulsa", paymentFrom: (pct, name) => `(${pct}%) Pagamento de ${name}`, paymentTo: (pct, name) => `(${pct}%) Pagamento para ${name}`, txDeleted: (n) => `Transação #${n} excluída` },
+};
+const localeOf = (actor: Actor): Locale => actor.locale ?? DEFAULT_LOCALE;
 
 const TX = { maxWait: 5_000, timeout: 20_000 } as const;
 const SERIALIZABLE = { ...TX, isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
@@ -64,21 +79,21 @@ async function nextNumber(tx: Tx, businessId: string, field: "txCounter" | "quot
   return b[field];
 }
 
-function summarize(lines: { name: string; quantity: number }[]) {
-  const s = lines.map((l) => `${formatQty(l.quantity)} ${l.name}`).join(", ");
+function summarize(lines: { name: string; quantity: number }[], locale: Locale) {
+  const s = lines.map((l) => `${formatQty(l.quantity, locale)} ${l.name}`).join(", ");
   return s.length > 190 ? `${s.slice(0, 187)}...` : s;
 }
 
 async function assertClient(tx: Tx, businessId: string, id: string | null) {
   if (!id) return null;
   const c = await tx.client.findFirst({ where: { id, businessId }, select: { id: true, name: true } });
-  if (!c) throw new AppError("El cliente no existe", 404);
+  if (!c) throw new AppError("notFound.client", 404);
   return c;
 }
 async function assertSupplier(tx: Tx, businessId: string, id: string | null) {
   if (!id) return null;
   const s = await tx.supplier.findFirst({ where: { id, businessId }, select: { id: true, name: true } });
-  if (!s) throw new AppError("El proveedor no existe", 404);
+  if (!s) throw new AppError("notFound.supplier", 404);
   return s;
 }
 
@@ -100,7 +115,7 @@ async function moveStock(
       select: { stockQty: true },
     });
   } catch (e) {
-    if (isNotFound(e)) throw new AppError(`Unidades insuficientes de ${p.name}`, 409);
+    if (isNotFound(e)) throw new AppError("stock.insufficient", 409, undefined, { product: p.name });
     throw e;
   }
   await tx.stockMovement.create({
@@ -111,13 +126,15 @@ async function moveStock(
 
 // ─────────────────────────── Businesses ───────────────────────────
 
-export async function createBusiness(userId: string, data: { name: string; category: string; phone?: string | null; address?: string | null; taxId?: string | null }, tx?: Tx) {
+/** Creates a business owned by `userId`, with default expense categories named in `locale`. */
+export async function createBusiness(userId: string, data: { name: string; category: string; phone?: string | null; address?: string | null; taxId?: string | null }, tx?: Tx, locale: Locale = DEFAULT_LOCALE) {
+  const names = CATALOG_MESSAGES[locale].defaultCategory as Record<string, string>;
   const run = async (t: Tx) => {
     const business = await t.business.create({
       data: {
         ...data,
         members: { create: { userId, role: "OWNER" } },
-        expenseCategories: { create: DEFAULT_EXPENSE_CATEGORIES.map((c, i) => ({ name: c.name, icon: c.icon, isPurchase: !!c.isPurchase, sortOrder: i })) },
+        expenseCategories: { create: DEFAULT_EXPENSE_CATEGORIES.map((c, i) => ({ name: names[c.key] ?? c.key, icon: c.icon, isPurchase: !!c.isPurchase, sortOrder: i })) },
       },
     });
     await t.user.update({ where: { id: userId }, data: { activeBusinessId: business.id } });
@@ -125,6 +142,8 @@ export async function createBusiness(userId: string, data: { name: string; categ
   };
   return tx ? run(tx) : runTx(run);
 }
+
+const CATALOG_MESSAGES: Record<Locale, typeof catalogEn> = { en: catalogEn, es: catalogEs, pt: catalogPt };
 
 // ─────────────────────────── Sales ───────────────────────────
 
@@ -148,29 +167,29 @@ export async function createSale(actor: Actor, input: SaleInput) {
       subtotal = 0;
       for (const line of input.items) {
         const p = byId.get(line.productId);
-        if (!p) throw new AppError("Uno de los productos ya no existe", 404);
-        if (p.trackStock && num(p.stockQty) < line.quantity) throw new AppError(`Unidades insuficientes de ${p.name}: quedan ${formatQty(num(p.stockQty))}`, 409);
+        if (!p) throw new AppError("notFound.productGone", 404);
+        if (p.trackStock && num(p.stockQty) < line.quantity) throw new AppError("stock.insufficientLeft", 409, undefined, { product: p.name, qty: formatQty(num(p.stockQty), localeOf(actor)) });
         const lt = lineTotal(line.quantity, line.unitPrice);
         subtotal += lt;
         items.push({ productId: p.id, name: p.name, unit: p.unit, quantity: line.quantity, unitPrice: line.unitPrice, unitCost: p.costPrice, subtotal: lt });
         if (p.trackStock) stockOps.push({ p, qty: line.quantity });
       }
-      description = input.description ?? summarize(items.map((i) => ({ name: i.name, quantity: Number(i.quantity) })));
+      description = input.description ?? summarize(items.map((i) => ({ name: i.name, quantity: Number(i.quantity) })), localeOf(actor));
     } else {
       subtotal = input.amount!;
-      description = input.description ?? "Venta libre";
+      description = input.description ?? RECORD_TEXT[localeOf(actor)].freeSale;
     }
 
-    if (input.discount > subtotal) throw new AppError("El descuento no puede superar el subtotal");
+    if (input.discount > subtotal) throw new AppError("sale.discountExceedsSubtotal");
     const amount = subtotal - input.discount;
-    if (amount <= 0) throw new AppError("El total de la venta debe ser mayor a $0");
+    if (amount <= 0) throw new AppError("sale.totalPositive");
 
     let payments: { method: PaymentMethod; amount: number }[] = [];
     if (input.status === "PAID") {
       payments = input.payments?.length ? input.payments : [{ method: "CASH", amount }];
       if (payments.length === 1) payments = [{ method: payments[0].method, amount }];
       const paid = payments.reduce((s, p) => s + p.amount, 0);
-      if (paid !== amount) throw new AppError(`Los pagos (${formatCOP(paid)}) deben sumar el total (${formatCOP(amount)})`);
+      if (paid !== amount) throw new AppError("sale.paymentsMismatch", 400, undefined, { amountPaid: paid, amountTotal: amount });
     }
 
     const occurredAt = resolveOccurredAt(input.date, input.time);
@@ -205,7 +224,7 @@ export async function createSale(actor: Actor, input: SaleInput) {
 
     if (input.quoteId) {
       const q = await tx.quote.updateMany({ where: { id: input.quoteId, businessId, status: "OPEN" }, data: { status: "CONVERTED", saleId: transaction.id } });
-      if (q.count === 0) throw new AppError("La cotización ya fue convertida o no existe", 409);
+      if (q.count === 0) throw new AppError("quote.alreadyConverted", 409);
     }
     return transaction;
   }, TX);
@@ -221,7 +240,7 @@ async function createExpenseTx(tx: Tx, actor: Actor, input: ExpenseInput) {
   {
     const { businessId } = actor;
     const category = await tx.expenseCategory.findFirst({ where: { id: input.categoryId, businessId } });
-    if (!category) throw new AppError("La categoría no existe", 404);
+    if (!category) throw new AppError("notFound.category", 404);
     const supplier = await assertSupplier(tx, businessId, input.supplierId);
 
     const items: Prisma.TransactionItemCreateManyTransactionInput[] = [];
@@ -232,7 +251,7 @@ async function createExpenseTx(tx: Tx, actor: Actor, input: ExpenseInput) {
       const byId = new Map(products.map((p) => [p.id, p]));
       const lines = input.restock.map((r) => {
         const p = byId.get(r.productId);
-        if (!p) throw new AppError("Uno de los productos ya no existe", 404);
+        if (!p) throw new AppError("notFound.productGone", 404);
         return { p, qty: r.quantity };
       });
       const allocated = allocatePurchase(input.amount, lines.map((l) => ({ quantity: l.qty, costPrice: l.p.costPrice })));
@@ -246,7 +265,7 @@ async function createExpenseTx(tx: Tx, actor: Actor, input: ExpenseInput) {
       });
     }
 
-    const description = input.description ?? (items.length ? summarize(items.map((i) => ({ name: i.name, quantity: Number(i.quantity) }))) : category.name);
+    const description = input.description ?? (items.length ? summarize(items.map((i) => ({ name: i.name, quantity: Number(i.quantity) })), localeOf(actor)) : category.name);
     const occurredAt = resolveOccurredAt(input.date, input.time);
     const number = await nextNumber(tx, businessId, "txCounter");
     const transaction = await tx.transaction.create({
@@ -308,7 +327,7 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
     const { businessId } = actor;
     const kind: DebtKind = input.kind;
     const party = kind === "RECEIVABLE" ? await assertClient(tx, businessId, input.partyId) : await assertSupplier(tx, businessId, input.partyId);
-    if (!party) throw new AppError("Contacto no encontrado", 404);
+    if (!party) throw new AppError("notFound.contact", 404);
 
     const debts = await tx.debt.findMany({
       where: {
@@ -322,10 +341,10 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
       include: { transaction: { select: { categoryId: true } } },
     });
     const outstanding = debts.reduce((s, d) => s + d.balance, 0);
-    if (outstanding <= 0) throw new AppError("No hay deudas pendientes", 409);
+    if (outstanding <= 0) throw new AppError("debt.noneOpen", 409);
 
     const amount = input.settle ? outstanding : input.amount;
-    if (amount > outstanding) throw new AppError(`El abono (${formatCOP(amount)}) supera la deuda (${formatCOP(outstanding)})`, 409);
+    if (amount > outstanding) throw new AppError("debt.paymentExceeds", 409, undefined, { amount, amountOutstanding: outstanding });
 
     const occurredAt = resolveOccurredAt(input.date);
     const pct = Math.round((amount / outstanding) * 100);
@@ -340,7 +359,7 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
         occurredAt,
         subtotal: amount,
         amount,
-        description: `(${pct}%) Abono ${kind === "RECEIVABLE" ? "de" : "a"} ${party.name}`,
+        description: kind === "RECEIVABLE" ? RECORD_TEXT[localeOf(actor)].paymentFrom(pct, party.name) : RECORD_TEXT[localeOf(actor)].paymentTo(pct, party.name),
         notes: input.note,
         categoryId: kind === "PAYABLE" ? (debts[0]?.transaction?.categoryId ?? null) : null,
         ...(kind === "RECEIVABLE" ? { clientId: party.id } : { supplierId: party.id }),
@@ -359,7 +378,7 @@ export async function recordDebtPayment(actor: Actor, input: DebtPaymentInput) {
           data: { balance: { decrement: applied }, status: d.balance - applied === 0 ? "PAID" : "OPEN" },
         });
       } catch (e) {
-        if (isNotFound(e)) throw new AppError("La deuda cambió mientras se registraba el abono. Intenta de nuevo.", 409);
+        if (isNotFound(e)) throw new AppError("debt.changedDuringPayment", 409);
         throw e;
       }
       await tx.debtPayment.create({ data: { debtId: d.id, amount: applied, method: input.method, occurredAt, note: input.note, transactionId: transaction.id } });
@@ -384,7 +403,7 @@ export async function updateTransaction(actor: Actor, id: string, data: Transact
   return runTx(async (tx) => {
     const { businessId } = actor;
     const t = await tx.transaction.findFirst({ where: { id, businessId }, include: { debt: { include: { payments: true } }, payments: true, items: { select: { id: true } } } });
-    if (!t) throw new AppError("La transacción no existe", 404);
+    if (!t) throw new AppError("notFound.transaction", 404);
     const occurredAt = data.date ? resolveOccurredAt(data.date, data.time) : undefined;
     const patch: Prisma.TransactionUncheckedUpdateInput = { description: data.description, notes: data.notes === undefined ? undefined : data.notes, occurredAt };
 
@@ -392,23 +411,23 @@ export async function updateTransaction(actor: Actor, id: string, data: Transact
     const amountChanged = data.amount !== undefined && data.amount !== t.amount;
     if (amountChanged) {
       const amount = data.amount!;
-      if (t.origin === "DEBT_PAYMENT") throw new AppError("Para cambiar el valor de un abono, elimínalo y regístralo de nuevo", 409);
-      if (t.items.length) throw new AppError("El valor de esta transacción depende de sus productos. Para cambiarlo, elimínala y créala de nuevo.", 409);
-      if (t.payments.length > 1) throw new AppError("Esta transacción tiene pagos divididos. Para cambiar el valor, elimínala y créala de nuevo.", 409);
+      if (t.origin === "DEBT_PAYMENT") throw new AppError("transaction.paymentAmountLocked", 409);
+      if (t.items.length) throw new AppError("transaction.amountFromProducts", 409);
+      if (t.payments.length > 1) throw new AppError("transaction.splitAmount", 409);
       patch.amount = amount;
       patch.subtotal = amount + t.discount;
       if (t.payments[0]) await tx.transactionPayment.update({ where: { id: t.payments[0].id }, data: { amount } });
       if (t.debt) {
         const paid = t.debt.originalAmount - t.debt.balance;
-        if (amount < paid) throw new AppError(`Ya se abonaron ${formatCOP(paid)}: el valor no puede ser menor`, 409);
+        if (amount < paid) throw new AppError("transaction.alreadyPaidMin", 409, undefined, { amount: paid });
         await tx.debt.update({ where: { id: t.debt.id }, data: { originalAmount: amount, balance: amount - paid, status: amount - paid === 0 ? "PAID" : "OPEN" } });
       }
     }
 
     // ── payment method
     if (data.method) {
-      if (t.status !== "PAID") throw new AppError("Una deuda no tiene método de pago: se define en cada abono");
-      if (t.payments.length > 1) throw new AppError("Esta transacción tiene pagos divididos. Para cambiarlos, elimínala y créala de nuevo.", 409);
+      if (t.status !== "PAID") throw new AppError("transaction.debtHasNoMethod");
+      if (t.payments.length > 1) throw new AppError("transaction.splitMethod", 409);
       if (t.payments[0] && t.payments[0].method !== data.method) await tx.transactionPayment.update({ where: { id: t.payments[0].id }, data: { method: data.method } });
       if (t.origin === "DEBT_PAYMENT") await tx.debtPayment.updateMany({ where: { transactionId: t.id }, data: { method: data.method } });
     }
@@ -417,9 +436,9 @@ export async function updateTransaction(actor: Actor, id: string, data: Transact
     const partyField = t.type === "INCOME" ? "clientId" : "supplierId";
     const newParty = data[partyField];
     if (newParty !== undefined && newParty !== t[partyField]) {
-      if (t.origin === "DEBT_PAYMENT") throw new AppError("El contacto de un abono no se puede cambiar", 409);
-      if (t.debt && t.debt.payments.length) throw new AppError("La deuda ya tiene abonos: no se puede cambiar el contacto", 409);
-      if (t.debt && !newParty) throw new AppError(t.type === "INCOME" ? "Una venta a crédito necesita un cliente" : "Una deuda necesita un proveedor");
+      if (t.origin === "DEBT_PAYMENT") throw new AppError("transaction.paymentContactLocked", 409);
+      if (t.debt && t.debt.payments.length) throw new AppError("transaction.debtContactLocked", 409);
+      if (t.debt && !newParty) throw new AppError(t.type === "INCOME" ? "transaction.creditSaleNeedsClient" : "transaction.debtNeedsSupplier");
       if (newParty) await (t.type === "INCOME" ? assertClient(tx, businessId, newParty) : assertSupplier(tx, businessId, newParty));
       patch[partyField] = newParty;
       if (t.debt) await tx.debt.update({ where: { id: t.debt.id }, data: { [partyField]: newParty } });
@@ -427,7 +446,7 @@ export async function updateTransaction(actor: Actor, id: string, data: Transact
 
     // ── expense category
     if (data.categoryId && data.categoryId !== t.categoryId) {
-      if (t.type !== "EXPENSE") throw new AppError("Solo los gastos tienen categoría");
+      if (t.type !== "EXPENSE") throw new AppError("transaction.categoryOnlyExpenses");
       await assertCategory(tx, businessId, data.categoryId);
       patch.categoryId = data.categoryId;
     }
@@ -449,8 +468,8 @@ export async function deleteTransaction(actor: Actor, id: string) {
       where: { id, businessId: actor.businessId },
       include: { items: { include: { product: { select: { id: true, name: true, trackStock: true } } } }, debt: { include: { payments: true } }, debtPayments: true },
     });
-    if (!t) throw new AppError("La transacción no existe", 404);
-    if (t.debt && t.debt.payments.length > 0) throw new AppError("Esta deuda tiene abonos registrados. Elimina primero los abonos.", 409);
+    if (!t) throw new AppError("notFound.transaction", 404);
+    if (t.debt && t.debt.payments.length > 0) throw new AppError("debt.hasPayments", 409);
 
     if (t.origin === "DEBT_PAYMENT") {
       for (const p of t.debtPayments) {
@@ -460,8 +479,8 @@ export async function deleteTransaction(actor: Actor, id: string) {
     for (const it of t.items) {
       if (!it.product || !it.product.trackStock) continue;
       const q = num(it.quantity);
-      if (t.origin === "SALE") await moveStock(tx, actor, it.product, q, "SALE_REVERSAL", null, `Transacción #${t.number} eliminada`);
-      if (t.origin === "EXPENSE") await moveStock(tx, actor, it.product, -q, "PURCHASE_REVERSAL", null, `Transacción #${t.number} eliminada`);
+      if (t.origin === "SALE") await moveStock(tx, actor, it.product, q, "SALE_REVERSAL", null, RECORD_TEXT[localeOf(actor)].txDeleted(t.number));
+      if (t.origin === "EXPENSE") await moveStock(tx, actor, it.product, -q, "PURCHASE_REVERSAL", null, RECORD_TEXT[localeOf(actor)].txDeleted(t.number));
     }
     await tx.quote.updateMany({ where: { saleId: t.id }, data: { status: "OPEN", saleId: null } });
     await tx.transaction.delete({ where: { id: t.id } }); // cascades items, payments, debt, debt payments
@@ -475,7 +494,7 @@ export async function createProduct(actor: Actor, data: Prisma.ProductUncheckedC
   return runTx(async (tx) => {
     if (data.imageId) {
       const img = await tx.storedFile.findFirst({ where: { id: data.imageId, businessId: actor.businessId, kind: "PRODUCT_IMAGE" } });
-      if (!img) throw new AppError("Imagen inválida");
+      if (!img) throw new AppError("files.invalidImage");
     }
     const product = await tx.product.create({ data: { ...data, businessId: actor.businessId } });
     const qty = Number(data.stockQty ?? 0);
@@ -490,11 +509,11 @@ export async function createProduct(actor: Actor, data: Prisma.ProductUncheckedC
 export async function adjustStock(actor: Actor, productId: string, input: { quantity: number; expected: number; note: string | null }) {
   return runTx(async (tx) => {
     const p = await tx.product.findFirst({ where: { id: productId, businessId: actor.businessId } });
-    if (!p) throw new AppError("El producto no existe", 404);
-    if (!p.trackStock) throw new AppError("Este producto no maneja inventario");
+    if (!p) throw new AppError("notFound.product", 404);
+    if (!p.trackStock) throw new AppError("stock.notTracked");
     const current = num(p.stockQty);
     if (Math.round(current * 1000) !== Math.round(input.expected * 1000)) {
-      throw new AppError(`Las unidades cambiaron (ahora hay ${formatQty(current)}). Revisa e intenta de nuevo.`, 409);
+      throw new AppError("stock.changed", 409, undefined, { qty: formatQty(current, localeOf(actor)) });
     }
     const delta = Math.round((input.quantity - current) * 1000) / 1000;
     if (delta === 0) return { stockQty: current };
@@ -513,11 +532,11 @@ export async function createQuote(actor: Actor, input: QuoteInput) {
     const byId = new Map(products.map((p) => [p.id, p]));
     const items = input.items.map((l) => {
       const p = byId.get(l.productId);
-      if (!p) throw new AppError("Uno de los productos ya no existe", 404);
+      if (!p) throw new AppError("notFound.productGone", 404);
       return { productId: p.id, name: p.name, unit: p.unit, quantity: l.quantity, unitPrice: l.unitPrice, subtotal: lineTotal(l.quantity, l.unitPrice) };
     });
     const subtotal = items.reduce((s, i) => s + i.subtotal, 0);
-    if (input.discount > subtotal) throw new AppError("El descuento no puede superar el subtotal");
+    if (input.discount > subtotal) throw new AppError("sale.discountExceedsSubtotal");
     const number = await nextNumber(tx, businessId, "quoteCounter");
     return tx.quote.create({
       data: {
@@ -540,7 +559,7 @@ export async function createQuote(actor: Actor, input: QuoteInput) {
 
 async function assertCategory(tx: Tx, businessId: string, id: string) {
   const c = await tx.expenseCategory.findFirst({ where: { id, businessId }, select: { id: true } });
-  if (!c) throw new AppError("La categoría no existe", 404);
+  if (!c) throw new AppError("notFound.category", 404);
 }
 
 export async function createRecurring(actor: Actor, input: RecurringInput) {
@@ -556,7 +575,7 @@ export async function createRecurring(actor: Actor, input: RecurringInput) {
 export async function updateRecurring(actor: Actor, id: string, input: Partial<RecurringInput> & { active?: boolean }) {
   return runTx(async (tx) => {
     const r = await tx.recurringExpense.findFirst({ where: { id, businessId: actor.businessId } });
-    if (!r) throw new AppError("Gasto recurrente no encontrado", 404);
+    if (!r) throw new AppError("notFound.recurring", 404);
     if (input.categoryId) await assertCategory(tx, actor.businessId, input.categoryId);
     if (input.supplierId) await assertSupplier(tx, actor.businessId, input.supplierId);
     const frequency = input.frequency ?? r.frequency;
@@ -575,10 +594,10 @@ export async function updateRecurring(actor: Actor, id: string, input: Partial<R
 export async function bookRecurring(actor: Actor, id: string, opts: { skip?: boolean } = {}) {
   return runTx(async (tx) => {
     const r = await tx.recurringExpense.findFirst({ where: { id, businessId: actor.businessId, active: true } });
-    if (!r) throw new AppError("Gasto recurrente no encontrado", 404);
+    if (!r) throw new AppError("notFound.recurring", 404);
     const next = nextOccurrence(r.nextDate, r.frequency, r.anchorDay ?? undefined);
     const moved = await tx.recurringExpense.updateMany({ where: { id, nextDate: r.nextDate }, data: { nextDate: next } });
-    if (moved.count === 0) throw new AppError("Este gasto ya fue registrado", 409);
+    if (moved.count === 0) throw new AppError("recurring.alreadyBooked", 409);
     if (opts.skip) return { transaction: null, nextDate: next };
     const transaction = await createExpenseTx(tx, actor, {
       date: r.nextDate,

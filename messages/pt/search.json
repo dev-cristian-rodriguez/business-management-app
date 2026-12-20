@@ -1,0 +1,15 @@
+{
+  "title": "Buscar",
+  "placeholder": "Clientes, produtos, vendas, #número...",
+  "emptyTitle": "Busque em todo o seu negócio",
+  "emptyMessage": "Clientes, fornecedores, produtos ou vendas (também por número, ex.: #14).",
+  "noMatches": "Não encontramos nada para “{q}”.",
+  "sections": {
+    "products": "Produtos",
+    "clients": "Clientes",
+    "suppliers": "Fornecedores",
+    "transactions": "Transações"
+  },
+  "inStock": "{qty} disp.",
+  "service": "Serviço"
+}

@@ -65,12 +65,8 @@ export function addMonths(key: string, n: number): string {
 }
 
 export type Period = "dia" | "semana" | "mes" | "anio" | "rango";
-export const PERIODS: { value: Exclude<Period, "rango">; label: string }[] = [
-  { value: "dia", label: "Diario" },
-  { value: "semana", label: "Semanal" },
-  { value: "mes", label: "Mensual" },
-  { value: "anio", label: "Anual" },
-];
+/** Labels: messages `balance.period.options.<value>`. */
+export const PERIODS: Exclude<Period, "rango">[] = ["dia", "semana", "mes", "anio"];
 
 /** Inclusive key range for a period anchored at `key`. */
 export function periodRange(period: Exclude<Period, "rango">, key: string): { from: string; to: string } {

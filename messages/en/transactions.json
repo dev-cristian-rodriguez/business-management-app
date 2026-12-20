@@ -1,0 +1,75 @@
+{
+  "status": {
+    "paidExpense": "Paid",
+    "credit": "On credit"
+  },
+  "detail": {
+    "metaTitle": "Transaction details",
+    "title": {
+      "payment": "Payment details",
+      "sale": "Sale details",
+      "expense": "Expense details"
+    },
+    "summary": {
+      "payment": "Payment summary",
+      "sale": "Sale summary",
+      "expense": "Expense summary"
+    },
+    "number": "Transaction #{number}",
+    "concept": "Description",
+    "debt": "Debt",
+    "ofPaid": "of {total} · {paid} paid",
+    "subtotalDiscount": "Subtotal {subtotal} · discount {discount}",
+    "dateTime": "Date and time",
+    "client": "Customer",
+    "supplier": "Supplier",
+    "category": "Category",
+    "method": "Payment method",
+    "employee": "Employee",
+    "lineItems": "Line items",
+    "profit": "Profit",
+    "quote": "Quote",
+    "products": "Products",
+    "payments": "Payments",
+    "appliedTo": "Applied to"
+  },
+  "receipt": {
+    "metaTitle": "Receipt",
+    "title": {
+      "payment": "Payment receipt",
+      "sale": "Sales receipt",
+      "expense": "Expense receipt"
+    },
+    "heading": "{title} #{number}",
+    "taxId": "Tax ID: {taxId}",
+    "phone": "Phone: {phone}",
+    "client": "Customer: {name}",
+    "supplier": "Supplier: {name}",
+    "servedBy": "Served by: {name}",
+    "total": "TOTAL",
+    "balanceDue": "Balance due",
+    "thanks": "Thank you for your purchase!",
+    "text": {
+      "discount": "Discount: -{amount}",
+      "total": "*Total: {amount}*",
+      "balanceDue": "Balance due: {amount}",
+      "paidWith": "Paid with: {methods}"
+    }
+  },
+  "actions": {
+    "receipt": "Receipt",
+    "saved": "Changes saved",
+    "deleted": "Transaction #{number} deleted",
+    "editTitle": "Edit transaction",
+    "concept": "Description",
+    "amountHint": "The debt is adjusted, keeping what's already been paid.",
+    "method": "Payment method",
+    "client": "Customer",
+    "supplier": "Supplier",
+    "unassigned": "Unassigned",
+    "category": "Category",
+    "amountLocked": "The amount of a sale with products, a split payment or a debt payment can't be edited here: delete the transaction and create it again.",
+    "deleteTitle": "Delete transaction #{number}?",
+    "deleteBody": "Its effects will be reversed: units go back to inventory, payments are removed from the debt and the balance is updated. This can't be undone."
+  }
+}

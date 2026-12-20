@@ -1,0 +1,115 @@
+{
+  "contentTypeJson": "Content-Type deve ser application/json",
+  "invalidJson": "O corpo da requisição não é um JSON válido",
+  "invalidData": "Dados inválidos",
+  "recordChanged": "O registro não existe ou foi alterado. Recarregue e tente novamente.",
+  "duplicate": "Já existe um registro com esses dados",
+  "invalidReference": "Referência inválida",
+  "concurrentWrite": "Outro lançamento foi registrado ao mesmo tempo. Tente novamente.",
+  "databaseUnavailable": "Sem conexão com o banco de dados",
+  "unexpected": "Erro inesperado do servidor",
+  "validation": {
+    "nameRequired": "O nome é obrigatório",
+    "amountInteger": "O valor deve ser um número inteiro",
+    "amountPositive": "O valor deve ser maior que 0",
+    "quantityPositive": "A quantidade deve ser maior que 0",
+    "maxDecimals": "No máximo 3 casas decimais",
+    "invalidDate": "Data inválida",
+    "invalidTime": "Hora inválida",
+    "invalidEmail": "E-mail inválido",
+    "passwordMin": "A senha deve ter pelo menos 8 caracteres",
+    "businessNameRequired": "O nome do negócio é obrigatório",
+    "businessTypeRequired": "Escolha o tipo de negócio",
+    "passwordRequired": "Digite sua senha",
+    "currentPasswordRequired": "Digite sua senha atual",
+    "addProduct": "Adicione pelo menos um produto",
+    "saleAmountRequired": "Digite o valor da venda",
+    "creditNeedsClient": "Selecione o cliente para registrar uma dívida",
+    "creditNeedsSupplier": "Selecione o fornecedor para registrar uma dívida",
+    "duplicateProduct": "Produto repetido",
+    "describeExpense": "Descreva a despesa"
+  },
+  "auth": {
+    "signInRequired": "Entre para continuar",
+    "passwordChangeRequired": "Você precisa alterar sua senha antes de continuar",
+    "businessRequired": "Crie ou participe de um negócio primeiro",
+    "forbidden": "Sua função não tem permissão para esta ação",
+    "tooManyAttempts": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
+    "invalidCredentials": "E-mail ou senha incorretos",
+    "emailTaken": "Já existe uma conta com esse e-mail",
+    "wrongCurrentPassword": "A senha atual está incorreta",
+    "samePassword": "A nova senha deve ser diferente da atual",
+    "notMember": "Você não faz parte desse negócio"
+  },
+  "team": {
+    "newMemberNeedsDetails": "Para um e-mail novo, informe o nome e uma senha inicial",
+    "alreadyMember": "Essa pessoa já faz parte da equipe",
+    "memberNotFound": "Membro não encontrado",
+    "cannotEditOwner": "Você não pode alterar o proprietário"
+  },
+  "files": {
+    "uploadsUnavailable": "O envio de arquivos estará disponível em breve.",
+    "pdfUnavailable": "O download em PDF estará disponível em breve.",
+    "pdfNotImplemented": "A geração de PDF ainda não foi implementada.",
+    "storageUnavailable": "O armazenamento de arquivos não está disponível no momento.",
+    "imageTooLarge": "A imagem é muito grande (máx. 1,5 MB)",
+    "unsupportedFormat": "Formato não suportado (use JPG, PNG ou WebP)",
+    "imageRequired": "Anexe uma imagem",
+    "invalidImage": "Imagem inválida",
+    "fileNotFound": "Arquivo não encontrado"
+  },
+  "notFound": {
+    "client": "O cliente não existe",
+    "supplier": "O fornecedor não existe",
+    "contact": "Contato não encontrado",
+    "productGone": "Um dos produtos não existe mais",
+    "product": "O produto não existe",
+    "productNotFound": "Produto não encontrado",
+    "category": "A categoria não existe",
+    "categoryNotFound": "Categoria não encontrada",
+    "transaction": "A transação não existe",
+    "recurring": "Despesa recorrente não encontrada",
+    "quote": "Orçamento não encontrado"
+  },
+  "stock": {
+    "insufficient": "Estoque insuficiente de {product}",
+    "insufficientLeft": "Estoque insuficiente de {product}: restam {qty}",
+    "changed": "O estoque mudou (agora há {qty}). Confira e tente novamente.",
+    "notTracked": "Este produto não controla estoque"
+  },
+  "sale": {
+    "discountExceedsSubtotal": "O desconto não pode ser maior que o subtotal",
+    "totalPositive": "O total da venda deve ser maior que $0",
+    "paymentsMismatch": "Os pagamentos ({amountPaid}) devem somar o total ({amountTotal})"
+  },
+  "quote": {
+    "alreadyConverted": "O orçamento já foi convertido ou não existe"
+  },
+  "debt": {
+    "noneOpen": "Não há dívidas pendentes",
+    "paymentExceeds": "O pagamento ({amount}) é maior que a dívida ({amountOutstanding})",
+    "changedDuringPayment": "A dívida mudou enquanto o pagamento era registrado. Tente novamente.",
+    "hasPayments": "Esta dívida tem pagamentos registrados. Exclua os pagamentos primeiro.",
+    "contactHasOpenDebts": "Este contato tem dívidas pendentes. Quite-as antes de excluir o contato."
+  },
+  "transaction": {
+    "paymentAmountLocked": "Para alterar o valor de um pagamento, exclua-o e registre-o novamente",
+    "amountFromProducts": "O valor desta transação depende dos produtos. Para alterá-lo, exclua-a e crie-a novamente.",
+    "splitAmount": "Esta transação tem pagamentos divididos. Para alterar o valor, exclua-a e crie-a novamente.",
+    "splitMethod": "Esta transação tem pagamentos divididos. Para alterá-los, exclua-a e crie-a novamente.",
+    "alreadyPaidMin": "Já foram pagos {amount}: o valor não pode ser menor",
+    "debtHasNoMethod": "Uma dívida não tem forma de pagamento: ela é definida em cada pagamento",
+    "paymentContactLocked": "O contato de um pagamento não pode ser alterado",
+    "debtContactLocked": "A dívida já tem pagamentos: o contato não pode ser alterado",
+    "creditSaleNeedsClient": "Uma venda a prazo precisa de um cliente",
+    "debtNeedsSupplier": "Uma dívida precisa de um fornecedor",
+    "categoryOnlyExpenses": "Somente despesas têm categoria"
+  },
+  "recurring": {
+    "alreadyBooked": "Esta despesa já foi registrada"
+  },
+  "export": {
+    "invalidDateRange": "Intervalo de datas inválido"
+  },
+  "invalidField": "Verifique o campo “{field}”"
+}

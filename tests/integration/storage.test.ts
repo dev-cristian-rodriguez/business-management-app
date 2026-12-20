@@ -59,7 +59,7 @@ describe("file service", () => {
     const { actor, business } = await newBusiness();
 
     const lying = new File([new TextEncoder().encode("<svg onload=alert(1)>")], "x.png", { type: "image/png" });
-    await expect(files.uploadProductImage(actor, lying)).rejects.toThrow(/Formato no soportado/);
+    await expect(files.uploadProductImage(actor, lying)).rejects.toThrow("files.unsupportedFormat");
 
     const row = await files.uploadProductImage(actor, new File([PNG], "a.webp", { type: "image/webp" }));
     expect(row.mime).toBe("image/png"); // real type, not the declared one

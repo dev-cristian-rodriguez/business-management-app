@@ -1,0 +1,49 @@
+{
+  "title": "Deudas",
+  "tabs": {
+    "cobrar": "Por cobrar",
+    "pagar": "Por pagar"
+  },
+  "clients": "{count, plural, one {# Cliente} other {# Clientes}}",
+  "suppliers": "{count, plural, one {# Proveedor} other {# Proveedores}}",
+  "reports": "Reportes",
+  "newDebt": "Nueva deuda",
+  "empty": {
+    "receivableTitle": "Nadie te debe dinero",
+    "receivableMessage": "Cuando vendas a crédito, tus clientes aparecerán aquí.",
+    "payableTitle": "No tienes cuentas por pagar",
+    "payableMessage": "Los gastos a crédito con proveedores aparecerán aquí."
+  },
+  "lastMovement": "Último movimiento {date}",
+  "upToDate": "Al día",
+  "detail": {
+    "tabs": {
+      "deudas": "Deudas",
+      "abonos": "Abonos"
+    },
+    "reminderReceivable": "Hola {name}, te saluda {business}. Te recordamos que tienes un saldo pendiente de {amount}. ¡Muchas gracias!",
+    "reminderPayable": "Hola {name}, te escribe {business}. Queremos coordinar el pago del saldo pendiente de {amount}.",
+    "sendReminder": "Enviar recordatorio",
+    "noPhone": "Agrega un celular al contacto para enviar recordatorios directos.",
+    "ofAmount": "de {amount}",
+    "noDebts": "Sin deudas registradas",
+    "noPaymentsTitle": "Aún no hay abonos",
+    "noPaymentsMessage": "Los pagos que registres aparecerán aquí."
+  },
+  "payment": {
+    "title": "Registrar abono",
+    "submitAmount": "Registrar abono {amount}",
+    "settle": "Saldar {amount}",
+    "errorAmount": "Ingresa el valor del abono",
+    "errorTooMuch": "El abono no puede superar {amount}",
+    "settled": "Deuda saldada",
+    "registered": "Abono de {amount} registrado",
+    "outstanding": "Deuda pendiente",
+    "remaining": "Quedará",
+    "amount": "Valor del abono",
+    "fullAmount": "Valor total",
+    "percent": "{pct}%",
+    "method": "Método de pago",
+    "note": "Nota"
+  }
+}

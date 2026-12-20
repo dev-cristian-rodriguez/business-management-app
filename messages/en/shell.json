@@ -1,0 +1,75 @@
+{
+  "tagline": "Sales, expenses, debts and inventory for your business in one place.",
+  "manifest": {
+    "shortName": "Business",
+    "newSale": "New sale",
+    "newExpense": "New expense"
+  },
+  "nav": {
+    "home": "Home",
+    "balance": "Balance",
+    "debts": "Debts",
+    "inventory": "Inventory",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "quotes": "Quotes",
+    "cash": "Cash closing",
+    "settings": "Settings",
+    "more": "More"
+  },
+  "navDesc": {
+    "customers": "Contacts, debts and purchase history",
+    "suppliers": "Who sells to you and how much you owe",
+    "quotes": "Create, share and turn into a sale",
+    "cash": "Balance the day's cash",
+    "settings": "Business, team, categories and account"
+  },
+  "sidebar": {
+    "general": "General",
+    "management": "Management",
+    "sale": "Sale",
+    "expense": "Expense"
+  },
+  "switcher": {
+    "title": "Your businesses",
+    "createAnother": "Create another business"
+  },
+  "header": {
+    "searchPlaceholder": "Search your business..."
+  },
+  "quickActions": {
+    "newSale": "New sale",
+    "newExpense": "New expense"
+  },
+  "saleChooser": {
+    "title": "New sale",
+    "subtitle": "Choose the type of sale you want to record.",
+    "products": { "title": "Product sale", "body": "Record a sale by picking products from your inventory." },
+    "free": { "title": "Quick sale", "body": "Record income without picking products from your inventory." },
+    "quotes": { "title": "Quotes", "body": "Create quotes for your customers and share them." }
+  },
+  "more": {
+    "metaTitle": "More",
+    "roleAt": "{role} at {business}"
+  },
+  "notFound": {
+    "title": "We couldn't find this page",
+    "message": "The record may have been deleted or may belong to another business.",
+    "goHome": "Go to home"
+  },
+  "error": {
+    "dbTitle": "Can't connect to the database",
+    "dbBody": "Start Postgres with npm run db:up and try again.",
+    "title": "Something went wrong",
+    "body": "Try again. If the problem continues, reload the page.",
+    "retry": "Try again"
+  },
+  "loading": "Loading",
+  "ui": {
+    "decrease": "Decrease",
+    "increase": "Increase"
+  },
+  "pdf": {
+    "unavailable": "Available once file storage is set up"
+  }
+}

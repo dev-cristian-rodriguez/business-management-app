@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "newExpense": "New expense"
+  },
+  "flow": {
+    "title": "New expense",
+    "paid": "Paid",
+    "debt": "Debt",
+    "debtBanner": "When you're done, we'll take you to the \"Debts\" section.",
+    "date": "Expense date",
+    "todayDate": "Today, {date}",
+    "category": "Expense category",
+    "selectOption": "Choose an option",
+    "value": "Amount",
+    "totalValue": "Total amount",
+    "method": "Payment method",
+    "supplier": "Supplier",
+    "supplierPlaceholder": "Choose your supplier",
+    "concept": "Description",
+    "conceptPlaceholder": "Give this expense a name",
+    "repeat": "Repeat this expense",
+    "repeatHint": "We'll remind you on Home on the next date so you can confirm it.",
+    "noRepeat": "Don't repeat",
+    "restockTitle": "Add stock to your inventory",
+    "restockHint": "Optional. Stock is added when the expense is created, and each product's cost is updated with this purchase's price (average cost).",
+    "product": "Product",
+    "addProduct": "Add product",
+    "estimatedCost": "Estimated cost <b>{amount}</b> · <u>use</u>",
+    "create": "Create expense"
+  },
+  "errors": {
+    "selectCategory": "Select the expense category",
+    "enterValue": "Enter the expense amount",
+    "selectSupplier": "Select the supplier"
+  },
+  "toast": {
+    "created": "Expense #{number} for {amount} created",
+    "createdRecurring": "Expense #{number} for {amount} created · it will repeat"
+  }
+}

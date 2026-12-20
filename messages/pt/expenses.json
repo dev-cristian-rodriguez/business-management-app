@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "newExpense": "Nova despesa"
+  },
+  "flow": {
+    "title": "Nova despesa",
+    "paid": "Pago",
+    "debt": "Dívida",
+    "debtBanner": "Ao finalizar, vamos levar você para a seção \"Dívidas\".",
+    "date": "Data da despesa",
+    "todayDate": "Hoje, {date}",
+    "category": "Categoria da despesa",
+    "selectOption": "Selecione uma opção",
+    "value": "Valor",
+    "totalValue": "Valor total",
+    "method": "Forma de pagamento",
+    "supplier": "Fornecedor",
+    "supplierPlaceholder": "Escolha seu fornecedor",
+    "concept": "Descrição",
+    "conceptPlaceholder": "Dê um nome a esta despesa",
+    "repeat": "Repetir esta despesa",
+    "repeatHint": "Vamos lembrar você no Início na próxima data para que você confirme.",
+    "noRepeat": "Não repetir",
+    "restockTitle": "Adicionar unidades ao seu estoque",
+    "restockHint": "Opcional. As unidades são adicionadas ao criar a despesa e o custo de cada produto é atualizado com o valor desta compra (custo médio).",
+    "product": "Produto",
+    "addProduct": "Adicionar produto",
+    "estimatedCost": "Custo estimado <b>{amount}</b> · <u>usar</u>",
+    "create": "Criar despesa"
+  },
+  "errors": {
+    "selectCategory": "Selecione a categoria da despesa",
+    "enterValue": "Informe o valor da despesa",
+    "selectSupplier": "Selecione o fornecedor"
+  },
+  "toast": {
+    "created": "Despesa #{number} de {amount} criada",
+    "createdRecurring": "Despesa #{number} de {amount} criada · ela vai se repetir"
+  }
+}

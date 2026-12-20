@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { ContactHeaderCard } from "./contacts";
@@ -8,7 +9,7 @@ import { TransactionList } from "./transaction-list";
 import { buttonClass, Card, cn, FlowHeader, SectionTitle } from "./ui/core";
 import { EmptyState } from "./ui/empty-state";
 import { can } from "@/lib/catalog";
-import { formatCOP } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { getContactDetail } from "@/server/queries";
 
@@ -18,9 +19,10 @@ export async function ContactDetailPage({ kind, id }: { kind: "client" | "suppli
   if (!data) notFound();
   const { contact, transactions, balance, volume, count } = data;
   const client = kind === "client";
+  const [t, fmt] = await Promise.all([getTranslations("contacts"), getFmt()]);
   return (
     <>
-      <FlowHeader title={client ? "Cliente" : "Proveedor"} back={client ? "/clientes" : "/proveedores"} />
+      <FlowHeader title={t(`kind.${kind}`)} back={client ? "/clientes" : "/proveedores"} />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <ContactHeaderCard
           kind={kind}
@@ -31,41 +33,41 @@ export async function ContactDetailPage({ kind, id }: { kind: "client" | "suppli
           <Link href={`/deudas/${client ? "cobrar" : "pagar"}/${contact.id}`}>
             <Card className="h-full p-4 transition hover:border-ink/25">
               <p className="flex items-center justify-between text-[14px] text-ink-soft">
-                {client ? "Te debe" : "Le debes"} <ChevronRight size={16} />
+                {t(`detail.balance.${kind}`)} <ChevronRight size={16} />
               </p>
-              <p className={cn("mt-1 text-[22px] font-bold tnum", balance > 0 && (client ? "text-income" : "text-expense"))}>{formatCOP(balance)}</p>
+              <p className={cn("mt-1 text-[22px] font-bold tnum", balance > 0 && (client ? "text-income" : "text-expense"))}>{fmt.cop(balance)}</p>
             </Card>
           </Link>
           <Card className="p-4">
-            <p className="text-[14px] text-ink-soft">{client ? "Total comprado" : "Total comprado a él"}</p>
-            <p className="mt-1 text-[22px] font-bold tnum">{formatCOP(volume)}</p>
-            <p className="text-xs text-muted">{count} transacciones</p>
+            <p className="text-[14px] text-ink-soft">{t(`detail.volume.${kind}`)}</p>
+            <p className="mt-1 text-[22px] font-bold tnum">{fmt.cop(volume)}</p>
+            <p className="text-xs text-muted">{t("detail.transactionCount", { count })}</p>
           </Card>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
           {client ? (
             <>
               <OpenSaleButton clientId={contact.id} className={buttonClass("income", "lg")}>
-                <Plus size={18} /> Nueva venta
+                <Plus size={18} /> {t("detail.newSale")}
               </OpenSaleButton>
               <NewDebtButton kind="RECEIVABLE" partyId={contact.id} variant="outline" size="lg">
-                Fiar
+                {t("detail.sellOnCredit")}
               </NewDebtButton>
             </>
           ) : (
             <>
               <Link href={`/gastos/nuevo?proveedor=${contact.id}`} className={buttonClass("expense", "lg")}>
-                <Plus size={18} /> Nuevo gasto
+                <Plus size={18} /> {t("detail.newExpense")}
               </Link>
               <NewDebtButton kind="PAYABLE" partyId={contact.id} variant="outline" size="lg">
-                Compra a crédito
+                {t("detail.creditPurchase")}
               </NewDebtButton>
             </>
           )}
         </div>
-        <SectionTitle>Historial de transacciones</SectionTitle>
+        <SectionTitle>{t("detail.history")}</SectionTitle>
         <Card className="overflow-hidden">
-          {transactions.length ? <TransactionList items={transactions} party={false} /> : <EmptyState compact title="Sin transacciones" message="Las ventas, gastos y abonos con este contacto aparecerán aquí." />}
+          {transactions.length ? <TransactionList items={transactions} party={false} /> : <EmptyState compact title={t("detail.emptyTitle")} message={t("detail.emptyMessage")} />}
         </Card>
       </div>
     </>

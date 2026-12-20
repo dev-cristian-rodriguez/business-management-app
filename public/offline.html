@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#ffd23f" />
-<title>Sin conexión · Business Management</title>
+<title>Offline · Business Management</title>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #f3f5f8; color: #16212e; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -18,9 +18,26 @@
 <body>
 <main>
   <img src="/icons/icon-192.png" alt="" />
-  <h1>Estás sin conexión</h1>
-  <p>Revisa tu internet. Tus datos están seguros y aparecerán apenas vuelvas a conectarte.</p>
-  <button onclick="location.reload()">Reintentar</button>
+  <h1 id="t">You're offline</h1>
+  <p id="b">Check your internet connection. Your data is safe and will show up as soon as you're back online.</p>
+  <button id="r" onclick="location.reload()">Try again</button>
 </main>
+<script>
+  (function () {
+    var T = {
+      es: { lang: "es-CO", title: "Sin conexión", t: "Estás sin conexión", b: "Revisa tu internet. Tus datos están seguros y aparecerán apenas vuelvas a conectarte.", r: "Reintentar" },
+      pt: { lang: "pt-BR", title: "Sem conexão", t: "Você está sem conexão", b: "Verifique sua internet. Seus dados estão seguros e vão aparecer assim que você se conectar de novo.", r: "Tentar novamente" }
+    };
+    var m = document.cookie.match(/(?:^|;\s*)bm_locale=([^;]+)/);
+    var l = m ? m[1] : (navigator.language || "en").toLowerCase().split("-")[0];
+    var x = T[l];
+    if (!x) return;
+    document.documentElement.lang = x.lang;
+    document.title = x.title + " · Business Management";
+    document.getElementById("t").textContent = x.t;
+    document.getElementById("b").textContent = x.b;
+    document.getElementById("r").textContent = x.r;
+  })();
+</script>
 </body>
 </html>

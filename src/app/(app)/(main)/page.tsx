@@ -1,5 +1,6 @@
 import { AlertCircle, ArrowDownLeft, ArrowUpRight, ChevronRight, FileText, HandCoins, PackagePlus, UserPlus } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { OpenSaleButton } from "@/components/open-sale-button";
 import { ProductThumb } from "@/components/product-thumb";
 import { MainHeader } from "@/components/shell/main-header";
@@ -8,19 +9,21 @@ import { TransactionList } from "@/components/transaction-list";
 import { Card, cn, SectionTitle } from "@/components/ui/core";
 import { EmptyState } from "@/components/ui/empty-state";
 import { todayKey } from "@/lib/dates";
-import { formatCOP, formatDayMonthLong, formatQty, formatWeekday, plural } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { DueRecurring } from "@/components/due-recurring";
 import { can } from "@/lib/catalog";
 import { getDueRecurring, getHome } from "@/server/queries";
 
+/** Message key (namespace `home`) for the time-of-day greeting. */
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Bogota", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+  return h < 12 ? "greeting.morning" : h < 19 ? "greeting.afternoon" : "greeting.evening";
 }
 
 export default async function HomePage() {
   const { business, user, role } = await requirePage();
+  const [t, tc, fmt] = await Promise.all([getTranslations("home"), getTranslations("common"), getFmt()]);
   const today = todayKey();
   const [h, due] = await Promise.all([getHome(business.id, today), getDueRecurring(business.id, today)]);
   const max = Math.max(1, ...h.days.flatMap((d) => [d.income, d.expense]));
@@ -28,43 +31,43 @@ export default async function HomePage() {
   const monthBalance = h.month.income - h.month.expense;
 
   const shortcuts = [
-    { label: "Nueva venta", icon: ArrowUpRight, tone: "bg-income-soft text-income", sale: true },
-    { label: "Nuevo gasto", icon: ArrowDownLeft, tone: "bg-expense-soft text-expense", href: "/gastos/nuevo" },
-    { label: "Producto", icon: PackagePlus, tone: "bg-brand-soft text-amber-800", href: "/inventario/nuevo" },
-    { label: "Cliente", icon: UserPlus, tone: "bg-info-soft text-info", href: "/clientes" },
-    { label: "Cotización", icon: FileText, tone: "bg-violet-50 text-violet-700", href: "/cotizaciones/nueva" },
+    { label: t("shortcuts.newSale"), icon: ArrowUpRight, tone: "bg-income-soft text-income", sale: true },
+    { label: t("shortcuts.newExpense"), icon: ArrowDownLeft, tone: "bg-expense-soft text-expense", href: "/gastos/nuevo" },
+    { label: t("shortcuts.product"), icon: PackagePlus, tone: "bg-brand-soft text-amber-800", href: "/inventario/nuevo" },
+    { label: t("shortcuts.client"), icon: UserPlus, tone: "bg-info-soft text-info", href: "/clientes" },
+    { label: t("shortcuts.quote"), icon: FileText, tone: "bg-violet-50 text-violet-700", href: "/cotizaciones/nueva" },
   ];
 
   return (
     <>
-      <MainHeader title={`${greeting()}, ${user.name.split(" ")[0]}`} />
+      <MainHeader title={t(greeting(), { name: user.name.split(" ")[0] })} />
       <div className="flex flex-1 flex-col px-4 pt-4 md:px-0">
         <div className="overflow-hidden rounded-2xl bg-ink text-white shadow-float">
           <div className="p-5">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-white/70">Balance de hoy · {formatDayMonthLong(today)}</p>
+              <p className="text-sm text-white/70">{t("today.title", { date: fmt.dayMonthLong(today) })}</p>
               <Link href="/balance?periodo=dia" className="flex items-center gap-0.5 text-sm font-medium text-brand">
-                Ver <ChevronRight size={16} />
+                {t("today.see")} <ChevronRight size={16} />
               </Link>
             </div>
-            <p className={cn("mt-1 text-[34px] font-bold leading-tight tnum", todayBalance < 0 && "text-rose-300")}>{formatCOP(todayBalance)}</p>
+            <p className={cn("mt-1 text-[34px] font-bold leading-tight tnum", todayBalance < 0 && "text-rose-300")}>{fmt.cop(todayBalance)}</p>
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
               <span className="flex items-center gap-1.5">
-                <ArrowUpRight size={16} className="text-emerald-300" /> <span className="text-white/60">Ingresos</span> <span className="font-semibold tnum">{formatCOP(h.today.income)}</span>
+                <ArrowUpRight size={16} className="text-emerald-300" /> <span className="text-white/60">{t("today.income")}</span> <span className="font-semibold tnum">{fmt.cop(h.today.income)}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <ArrowDownLeft size={16} className="text-rose-300" /> <span className="text-white/60">Egresos</span> <span className="font-semibold tnum">{formatCOP(h.today.expense)}</span>
+                <ArrowDownLeft size={16} className="text-rose-300" /> <span className="text-white/60">{t("today.expense")}</span> <span className="font-semibold tnum">{fmt.cop(h.today.expense)}</span>
               </span>
             </div>
           </div>
-          <div className="flex h-24 items-end gap-2 border-t border-white/10 bg-white/[0.03] px-5 pb-3 pt-4" aria-label="Últimos 7 días">
+          <div className="flex h-24 items-end gap-2 border-t border-white/10 bg-white/[0.03] px-5 pb-3 pt-4" aria-label={t("today.last7Days")}>
             {h.days.map((d) => (
-              <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5" title={`${d.key}: +${formatCOP(d.income)} / -${formatCOP(d.expense)}`}>
+              <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmt.date(d.key)}: +${fmt.cop(d.income)} / -${fmt.cop(d.expense)}`}>
                 <div className="flex h-14 w-full items-end justify-center gap-1">
                   <span className="w-2 rounded-t-sm bg-emerald-400/90" style={{ height: `${Math.max(3, Math.sqrt(d.income / max) * 100)}%` }} />
                   <span className="w-2 rounded-t-sm bg-rose-400/90" style={{ height: `${Math.max(3, Math.sqrt(d.expense / max) * 100)}%` }} />
                 </div>
-                <span className={cn("text-[11px] capitalize", d.key === today ? "font-semibold text-white" : "text-white/50")}>{d.key === today ? "hoy" : formatWeekday(d.key)}</span>
+                <span className={cn("text-[11px] capitalize", d.key === today ? "font-semibold text-white" : "text-white/50")}>{d.key === today ? tc("today") : fmt.weekday(d.key)}</span>
               </div>
             ))}
           </div>
@@ -97,27 +100,27 @@ export default async function HomePage() {
           <Link href="/deudas?tab=cobrar">
             <Card className="h-full p-4 transition hover:border-ink/25">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
-                <HandCoins size={15} /> Por cobrar
+                <HandCoins size={15} /> {t("receivable")}
               </p>
-              <p className="mt-1 text-[20px] font-bold text-income tnum">{formatCOP(h.receivable.total)}</p>
-              <p className="text-xs text-subtle">{plural(h.receivable.count, "deuda pendiente", "deudas pendientes")}</p>
+              <p className="mt-1 text-[20px] font-bold text-income tnum">{fmt.cop(h.receivable.total)}</p>
+              <p className="text-xs text-subtle">{t("pendingDebts", { count: h.receivable.count })}</p>
             </Card>
           </Link>
           <Link href="/deudas?tab=pagar">
             <Card className="h-full p-4 transition hover:border-ink/25">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
-                <HandCoins size={15} /> Por pagar
+                <HandCoins size={15} /> {t("payable")}
               </p>
-              <p className="mt-1 text-[20px] font-bold text-expense tnum">{formatCOP(h.payable.total)}</p>
-              <p className="text-xs text-subtle">{plural(h.payable.count, "deuda pendiente", "deudas pendientes")}</p>
+              <p className="mt-1 text-[20px] font-bold text-expense tnum">{fmt.cop(h.payable.total)}</p>
+              <p className="text-xs text-subtle">{t("pendingDebts", { count: h.payable.count })}</p>
             </Card>
           </Link>
           <Link href="/balance" className="col-span-2 md:col-span-1">
             <Card className="h-full p-4 transition hover:border-ink/25">
-              <p className="text-[13px] font-medium text-muted">Balance del mes</p>
-              <p className={cn("mt-1 text-[20px] font-bold tnum", monthBalance < 0 ? "text-expense" : "text-ink")}>{formatCOP(monthBalance)}</p>
+              <p className="text-[13px] font-medium text-muted">{t("monthBalance")}</p>
+              <p className={cn("mt-1 text-[20px] font-bold tnum", monthBalance < 0 ? "text-expense" : "text-ink")}>{fmt.cop(monthBalance)}</p>
               <p className="text-xs text-subtle">
-                {formatCOP(h.month.income)} ingresos · {formatCOP(h.month.expense)} egresos
+                {t("monthSummary", { income: fmt.cop(h.month.income), expense: fmt.cop(h.month.expense) })}
               </p>
             </Card>
           </Link>
@@ -130,12 +133,12 @@ export default async function HomePage() {
             <SectionTitle
               action={
                 <Link href="/inventario?filtro=bajas" className="text-sm font-medium text-info">
-                  Ver todos
+                  {t("lowStock.seeAll")}
                 </Link>
               }
             >
               <span className="flex items-center gap-2">
-                <AlertCircle size={18} className="text-expense" /> Unidades bajas
+                <AlertCircle size={18} className="text-expense" /> {t("lowStock.title")}
               </span>
             </SectionTitle>
             <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -144,7 +147,7 @@ export default async function HomePage() {
                   <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.name}</p>
-                    <p className="text-xs font-semibold text-expense">{p.stockQty <= 0 ? "Agotado" : `Quedan ${formatQty(p.stockQty)}`}</p>
+                    <p className="text-xs font-semibold text-expense">{p.stockQty <= 0 ? t("lowStock.outOfStock") : t("lowStock.left", { qty: fmt.qty(p.stockQty) })}</p>
                   </div>
                 </Link>
               ))}
@@ -155,17 +158,17 @@ export default async function HomePage() {
         <SectionTitle
           action={
             <Link href="/balance" className="text-sm font-medium text-info">
-              Ver todo
+              {tc("seeAll")}
             </Link>
           }
         >
-          Movimientos recientes
+          {t("recent.title")}
         </SectionTitle>
         <Card className="overflow-hidden">
           {h.recent.length ? (
             <TransactionList items={h.recent} />
           ) : (
-            <EmptyState compact title="Sin movimientos esta semana" message={h.productCount === 0 ? "Empieza creando tus productos en Inventario o registra una venta libre." : "Registra tu primera venta o gasto."} />
+            <EmptyState compact title={t("recent.emptyTitle")} message={h.productCount === 0 ? t("recent.emptyNoProducts") : t("recent.empty")} />
           )}
         </Card>
 

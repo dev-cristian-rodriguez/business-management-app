@@ -2,9 +2,10 @@
 
 import type { PaymentMethod } from "@prisma/client";
 import { CalendarClock, Pause, Play, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FREQUENCY_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_METHODS } from "@/lib/catalog";
-import { formatCOP, formatDayMonthLong } from "@/lib/format";
+import { useFmt } from "@/i18n/client";
+import { FREQUENCIES, PAYMENT_METHODS } from "@/lib/catalog";
 import type { RecurringRow } from "@/server/queries";
 import { PartyPicker } from "./forms/party-picker";
 import { useSubmit } from "./settings";
@@ -21,6 +22,10 @@ type Cat = { id: string; name: string; icon: string; archived: boolean };
 export function RecurringSettings({ items, categories, canEdit }: { items: RecurringRow[]; categories: Cat[]; canEdit: boolean }) {
   const { today } = useApp();
   const { busy, error, run } = useSubmit();
+  const t = useTranslations("settings.recurring");
+  const tc = useTranslations("catalog");
+  const tCommon = useTranslations("common");
+  const fmt = useFmt();
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState<RecurringRow | null>(null);
   const active = categories.filter((c) => !c.archived);
@@ -28,7 +33,7 @@ export function RecurringSettings({ items, categories, canEdit }: { items: Recur
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
-    const ok = await run("POST", "/api/recurring", { ...f, supplierId: f.supplierId || null }, "Gasto recurrente creado");
+    const ok = await run("POST", "/api/recurring", { ...f, supplierId: f.supplierId || null }, t("created"));
     if (ok) {
       setOpen(false);
       setF((s) => ({ ...s, description: "", amount: null }));
@@ -38,7 +43,7 @@ export function RecurringSettings({ items, categories, canEdit }: { items: Recur
   return (
     <>
       <div className="mb-3 rounded-2xl bg-info-soft p-4 text-sm text-info">
-        Arriendo, nómina, servicios... Cuando llegue la fecha aparecerán en <b>Inicio</b> para que los confirmes con un toque. Nunca se registran solos.
+        {t.rich("intro", { b: (c) => <b>{c}</b> })}
       </div>
       {items.length ? (
         <Card className="divide-y divide-line overflow-hidden">
@@ -50,18 +55,18 @@ export function RecurringSettings({ items, categories, canEdit }: { items: Recur
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{r.description}</p>
                 <p className="text-xs text-muted">
-                  {FREQUENCY_LABEL[r.frequency]} · {r.active ? `próximo ${formatDayMonthLong(r.nextDate)}` : "pausado"}
+                  {tc(`frequency.${r.frequency}`)} · {r.active ? t("next", { date: fmt.dayMonthLong(r.nextDate) }) : t("paused")}
                   {r.supplier ? ` · ${r.supplier.name}` : ""}
                 </p>
               </div>
-              <span className="font-semibold tnum">{formatCOP(r.amount)}</span>
-              {r.active && r.nextDate <= today ? <Badge tone="warn">Pendiente</Badge> : null}
+              <span className="font-semibold tnum">{fmt.cop(r.amount)}</span>
+              {r.active && r.nextDate <= today ? <Badge tone="warn">{t("pending")}</Badge> : null}
               {canEdit ? (
                 <>
-                  <button onClick={() => run("PATCH", `/api/recurring/${r.id}`, { active: !r.active }, r.active ? "Pausado" : "Reactivado")} className="rounded-lg p-2 text-muted hover:bg-surface" aria-label={r.active ? "Pausar" : "Reactivar"} title={r.active ? "Pausar" : "Reactivar"}>
+                  <button onClick={() => run("PATCH", `/api/recurring/${r.id}`, { active: !r.active }, r.active ? t("pausedToast") : t("resumedToast"))} className="rounded-lg p-2 text-muted hover:bg-surface" aria-label={r.active ? t("pause") : t("resume")} title={r.active ? t("pause") : t("resume")}>
                     {r.active ? <Pause size={17} /> : <Play size={17} />}
                   </button>
-                  <button onClick={() => setRemoving(r)} className="rounded-lg p-2 text-muted hover:bg-expense-soft hover:text-expense" aria-label="Eliminar">
+                  <button onClick={() => setRemoving(r)} className="rounded-lg p-2 text-muted hover:bg-expense-soft hover:text-expense" aria-label={tCommon("delete")}>
                     <Trash2 size={17} />
                   </button>
                 </>
@@ -71,26 +76,26 @@ export function RecurringSettings({ items, categories, canEdit }: { items: Recur
         </Card>
       ) : (
         <Card>
-          <EmptyState compact title="Sin gastos recurrentes" message="Crea uno aquí o marca “Repetir” al registrar un gasto." />
+          <EmptyState compact title={t("emptyTitle")} message={t("emptyBody")} />
         </Card>
       )}
       {canEdit ? (
         <Button className="mt-4" onClick={() => setOpen(true)}>
-          <Plus size={18} /> Nuevo gasto recurrente
+          <Plus size={18} /> {t("new")}
         </Button>
       ) : null}
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Nuevo gasto recurrente">
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("new")}>
         <form className="space-y-4" onSubmit={create}>
-          <Field label="Concepto" required>
-            <input className={inputClass} value={f.description} onChange={(e) => setF((s) => ({ ...s, description: e.target.value }))} maxLength={200} placeholder="Ej: Arriendo del local" required />
+          <Field label={t("concept")} required>
+            <input className={inputClass} value={f.description} onChange={(e) => setF((s) => ({ ...s, description: e.target.value }))} maxLength={200} placeholder={t("conceptPlaceholder")} required />
           </Field>
-          <Field label="Valor" required>
+          <Field label={tCommon("amount")} required>
             <MoneyInput value={f.amount} onChange={(amount) => setF((s) => ({ ...s, amount }))} />
           </Field>
-          <Field label="Categoría" required>
+          <Field label={t("category")} required>
             <select className={inputClass} value={f.categoryId} onChange={(e) => setF((s) => ({ ...s, categoryId: e.target.value }))} required>
-              <option value="">Selecciona</option>
+              <option value="">{t("select")}</option>
               {active.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -99,45 +104,45 @@ export function RecurringSettings({ items, categories, canEdit }: { items: Recur
             </select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Frecuencia">
+            <Field label={t("frequency")}>
               <select className={inputClass} value={f.frequency} onChange={(e) => setF((s) => ({ ...s, frequency: e.target.value as Freq }))}>
-                {(Object.keys(FREQUENCY_LABEL) as Freq[]).map((k) => (
+                {FREQUENCIES.map((k) => (
                   <option key={k} value={k}>
-                    {FREQUENCY_LABEL[k]}
+                    {tc(`frequency.${k}`)}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Próxima fecha">
+            <Field label={t("nextDate")}>
               <input type="date" className={inputClass} value={f.nextDate} onChange={(e) => setF((s) => ({ ...s, nextDate: e.target.value }))} required />
             </Field>
           </div>
-          <Field label="Método de pago">
+          <Field label={t("method")}>
             <select className={inputClass} value={f.method} onChange={(e) => setF((s) => ({ ...s, method: e.target.value as PaymentMethod }))}>
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
-                  {PAYMENT_METHOD_LABEL[m]}
+                  {tc(`method.${m}`)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Proveedor">
-            <PartyPicker kind="supplier" value={f.supplierId} onChange={(supplierId) => setF((s) => ({ ...s, supplierId }))} placeholder="Opcional" />
+          <Field label={t("supplier")}>
+            <PartyPicker kind="supplier" value={f.supplierId} onChange={(supplierId) => setF((s) => ({ ...s, supplierId }))} placeholder={tCommon("optional")} />
           </Field>
           <ErrorText>{error}</ErrorText>
           <Button type="submit" size="lg" className="w-full" disabled={busy || !f.description.trim() || !f.amount || !f.categoryId}>
-            <CalendarClock size={18} /> {busy ? "Guardando..." : "Guardar"}
+            <CalendarClock size={18} /> {busy ? tCommon("saving") : tCommon("save")}
           </Button>
         </form>
       </Sheet>
-      <Sheet open={!!removing} onClose={() => setRemoving(null)} title={`¿Eliminar “${removing?.description}”?`}>
-        <p className="text-[15px] text-muted">Los gastos ya registrados se conservan.</p>
+      <Sheet open={!!removing} onClose={() => setRemoving(null)} title={t("deleteTitle", { name: removing?.description ?? "" })}>
+        <p className="text-[15px] text-muted">{t("deleteBody")}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <Button variant="outline" size="lg" onClick={() => setRemoving(null)}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
-          <Button variant="expense" size="lg" disabled={busy} onClick={async () => removing && (await run("DELETE", `/api/recurring/${removing.id}`, undefined, "Eliminado")) && setRemoving(null)}>
-            Eliminar
+          <Button variant="expense" size="lg" disabled={busy} onClick={async () => removing && (await run("DELETE", `/api/recurring/${removing.id}`, undefined, t("deleted"))) && setRemoving(null)}>
+            {tCommon("delete")}
           </Button>
         </div>
       </Sheet>

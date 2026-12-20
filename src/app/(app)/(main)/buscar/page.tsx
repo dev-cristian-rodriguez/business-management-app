@@ -1,50 +1,54 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ProductThumb } from "@/components/product-thumb";
 import { SearchInput } from "@/components/search-input";
 import { TransactionList } from "@/components/transaction-list";
 import { Avatar, Card, FlowHeader, SectionTitle } from "@/components/ui/core";
 import { EmptyState } from "@/components/ui/empty-state";
-import { formatCOP, formatQty } from "@/lib/format";
+import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { search } from "@/server/queries";
 
-export const metadata: Metadata = { title: "Buscar" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("search");
+  return { title: t("title") };
+}
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 80);
   const { business } = await requirePage();
-  const r = await search(business.id, q);
+  const [r, t, tc, fmt] = await Promise.all([search(business.id, q), getTranslations("search"), getTranslations("common"), getFmt()]);
   const empty = q && !r.clients.length && !r.suppliers.length && !r.products.length && !r.transactions.length;
   return (
     <>
-      <FlowHeader title="Buscar" back="/" />
+      <FlowHeader title={t("title")} back="/" />
       <div className="px-4 pt-4 md:px-0">
         <SearchInput initial={q} />
-        {!q ? <EmptyState compact title="Busca en todo tu negocio" message="Clientes, proveedores, productos o ventas (también por número, ej. #14)." /> : null}
-        {empty ? <EmptyState compact title="Sin resultados" message={`No encontramos nada con “${q}”.`} /> : null}
+        {!q ? <EmptyState compact title={t("emptyTitle")} message={t("emptyMessage")} /> : null}
+        {empty ? <EmptyState compact title={tc("noResults")} message={t("noMatches", { q })} /> : null}
         {r.products.length ? (
           <>
-            <SectionTitle>Productos</SectionTitle>
+            <SectionTitle>{t("sections.products")}</SectionTitle>
             <Card className="divide-y divide-line overflow-hidden">
               {r.products.map((p) => (
                 <Link key={p.id} href={`/inventario?q=${encodeURIComponent(p.name)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface/70">
                   <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
                   <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
-                  <span className="text-sm text-muted">{p.trackStock ? `${formatQty(p.stockQty)} disp.` : "Servicio"}</span>
-                  <span className="font-semibold tnum">{formatCOP(p.salePrice)}</span>
+                  <span className="text-sm text-muted">{p.trackStock ? t("inStock", { qty: fmt.qty(p.stockQty) }) : t("service")}</span>
+                  <span className="font-semibold tnum">{fmt.cop(p.salePrice)}</span>
                 </Link>
               ))}
             </Card>
           </>
         ) : null}
         {[
-          { title: "Clientes", rows: r.clients, base: "/clientes" },
-          { title: "Proveedores", rows: r.suppliers, base: "/proveedores" },
+          { key: "clients", title: t("sections.clients"), rows: r.clients, base: "/clientes" },
+          { key: "suppliers", title: t("sections.suppliers"), rows: r.suppliers, base: "/proveedores" },
         ].map((g) =>
           g.rows.length ? (
-            <div key={g.title}>
+            <div key={g.key}>
               <SectionTitle>{g.title}</SectionTitle>
               <Card className="divide-y divide-line overflow-hidden">
                 {g.rows.map((c) => (
@@ -63,7 +67,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         )}
         {r.transactions.length ? (
           <>
-            <SectionTitle>Transacciones</SectionTitle>
+            <SectionTitle>{t("sections.transactions")}</SectionTitle>
             <Card className="overflow-hidden">
               <TransactionList items={r.transactions} />
             </Card>

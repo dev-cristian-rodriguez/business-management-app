@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Orçamentos",
+    "quote": "Orçamento",
+    "newQuote": "Novo orçamento"
+  },
+  "list": {
+    "title": "Orçamentos",
+    "newQuote": "Novo orçamento",
+    "emptyTitle": "Você ainda não tem orçamentos",
+    "emptyBody": "Crie orçamentos com seus produtos, compartilhe pelo WhatsApp e transforme em venda com um toque.",
+    "item": "Orçamento #{number}",
+    "products": "{count, plural, one {{qty} produto} other {{qty} produtos}}"
+  },
+  "status": {
+    "converted": "Vendido",
+    "open": "Aberto"
+  },
+  "detail": {
+    "title": "Orçamento #{number}",
+    "label": "Orçamento",
+    "taxId": "NIT {id}",
+    "client": "Cliente",
+    "noClient": "Sem cliente",
+    "validUntil": "Válido até {date}",
+    "product": "Produto",
+    "qtyShort": "Qtd.",
+    "price": "Preço",
+    "convertedTo": "Convertido na <link>venda #{number}</link>."
+  },
+  "share": {
+    "header": "Orçamento #{number} · {date}",
+    "for": "Para: {name}",
+    "discount": "Desconto: -{amount}",
+    "total": "*Total: {amount}*",
+    "validUntil": "Válido até: {date}"
+  },
+  "actions": {
+    "deleted": "Orçamento #{number} excluído",
+    "convert": "Converter em venda",
+    "send": "Enviar",
+    "print": "Imprimir",
+    "confirmTitle": "Excluir o orçamento #{number}?",
+    "confirmBody": "Isso não afeta seu estoque nem seu balanço."
+  }
+}

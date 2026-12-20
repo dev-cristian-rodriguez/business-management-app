@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Inventory",
+    "newProduct": "New product",
+    "editProduct": "Edit product",
+    "history": "Product history"
+  },
+  "page": {
+    "title": "Inventory",
+    "export": "Export",
+    "totalRefs": "Total products",
+    "totalCost": "Total cost"
+  },
+  "qtyUnit": "{qty} {unit}",
+  "list": {
+    "searchPlaceholder": "Search products",
+    "sortAria": "Sort",
+    "sortTitle": "Sort by",
+    "sort": {
+      "name": "Name (A-Z)",
+      "stock": "Lowest stock first",
+      "price": "Highest price first",
+      "recent": "Recently updated"
+    },
+    "filterAll": "All",
+    "filterLow": "Low stock",
+    "empty": {
+      "noResultsTitle": "No results",
+      "noResultsBody": "Try a different name or code.",
+      "allStockedTitle": "Everything is well stocked",
+      "allStockedBody": "No products are running low.",
+      "firstTitle": "Create your first product",
+      "firstBody": "Add what you sell: products by the unit, by weight, or services."
+    },
+    "createProduct": "Create product",
+    "seeMore": "Show more products",
+    "showing": "Showing {shown} of {total}"
+  },
+  "badge": {
+    "service": "Service",
+    "soldOut": "Out of stock",
+    "available": "{qty} in stock"
+  },
+  "detail": {
+    "unitsUpdated": "Stock updated",
+    "updating": "Updating...",
+    "updateUnits": "Update stock",
+    "editProduct": "Edit product",
+    "copied": "Copied",
+    "copyDescription": "Copy description",
+    "cost": "Cost",
+    "profit": "Profit",
+    "code": "Code",
+    "availableQty": "Quantity in stock",
+    "seeHistory": "View history",
+    "seeHistoryHint": "See every stock movement"
+  },
+  "history": {
+    "title": "History",
+    "available": "In stock",
+    "emptyTitle": "No movements yet",
+    "emptyBody": "Sales, purchases and adjustments for this product will show up here.",
+    "remaining": "{qty} left"
+  },
+  "form": {
+    "createTitle": "Create product",
+    "editTitle": "Edit product",
+    "imageProcessError": "Couldn't process the image",
+    "uploadError": "Couldn't upload the image",
+    "nameRequired": "Name is required",
+    "salePriceRequired": "Enter the sale price",
+    "created": "Product created",
+    "updated": "Product updated",
+    "deleted": "Product deleted",
+    "photo": "Product photo",
+    "photoComingSoon": "You'll be able to add photos once file storage is enabled.",
+    "photoHint": "Helps you find it fast when selling.",
+    "uploadPhoto": "Upload photo",
+    "changePhoto": "Change",
+    "uploading": "Uploading...",
+    "name": "Product name",
+    "namePlaceholder": "E.g. Ground beef, Tray of eggs, Haircut",
+    "salePrice": "Sale price",
+    "unitCost": "Unit cost",
+    "profitPer": "Profit per {unit}: {amount}",
+    "soldBy": "Sold by",
+    "category": "Category",
+    "categoryPlaceholder": "E.g. Meats",
+    "trackStock": "Track inventory",
+    "trackStockHint": "Deducts stock when you sell and warns you when it runs low.",
+    "initialQty": "Starting quantity ({unit})",
+    "available": "In stock",
+    "adjustHint": "Adjust it from “Update stock”.",
+    "lowAlert": "Low stock alert",
+    "description": "Description",
+    "descriptionPlaceholder": "Details for you or to share with customers",
+    "sku": "Code or barcode",
+    "deleteAria": "Delete product",
+    "create": "Create product",
+    "deleteTitle": "Delete this product?",
+    "deleteBody": "It will be removed from your inventory. Recorded sales keep their history."
+  }
+}

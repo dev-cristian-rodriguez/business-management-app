@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "newSale": "New sale"
+  },
+  "select": {
+    "title": "Select products",
+    "searchPlaceholder": "Search by name or code",
+    "noProductsTitle": "You don't have any products yet",
+    "noProductsBody": "Set up your inventory to sell by picking products.",
+    "addProducts": "Add products"
+  },
+  "confirm": {
+    "title": "Confirm prices and quantities",
+    "quoteNoStock": "Quotes don't deduct stock from your inventory.",
+    "saleDeductsStock": "Creating the sale will deduct the selected items from your inventory.",
+    "removeItem": "Remove {name}",
+    "unitPrice": "Unit price",
+    "priceForUnits": "{count, plural, one {Price for {qty} unit:} other {Price for {qty} units:}}",
+    "priceForMeasure": "Price for {qty} {unit}:",
+    "emptyTitle": "No products",
+    "emptyBody": "Go back and select at least one."
+  },
+  "checkout": {
+    "newSale": "New sale",
+    "newQuote": "New quote",
+    "paid": "Paid",
+    "debt": "Debt",
+    "debtBanner": "When you're done, we'll take you to the \"Debts\" section.",
+    "saleDate": "Sale date:",
+    "todayDate": "Today, {date}",
+    "value": "Amount",
+    "totalValue": "Total amount",
+    "paymentsTitle": "Choose the number of payments and their method",
+    "paymentMethodAria": "Payment {n} method",
+    "paymentsComplete": "Payments complete",
+    "paymentsMissing": "{amount} short",
+    "paymentsOver": "{amount} over",
+    "client": "Customer",
+    "validUntil": "Valid until",
+    "quoteNotes": "Notes for the customer",
+    "quoteNotesPlaceholder": "Terms, delivery times...",
+    "moreOptions": "More options",
+    "concept": "Description",
+    "conceptFreePlaceholder": "Give this sale a name",
+    "conceptProductsPlaceholder": "Generated from the products",
+    "createQuote": "Create quote",
+    "createSale": "Create sale"
+  },
+  "errors": {
+    "enterValue": "Enter the sale amount",
+    "totalPositive": "The total must be greater than $0",
+    "selectDebtor": "Select the customer who owes you",
+    "paymentsMismatch": "Payments add up to {sum} but the total is {total}"
+  },
+  "toast": {
+    "quoteCreated": "Quote #{number} created",
+    "saleCreated": "Sale #{number} for {amount} created"
+  }
+}

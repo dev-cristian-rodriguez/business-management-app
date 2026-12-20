@@ -1,0 +1,54 @@
+{
+  "uncategorized": "Sem categoria",
+  "total": "Total",
+  "balance": {
+    "filename": "balanco",
+    "businessFallback": "negocio",
+    "columns": {
+      "number": "#",
+      "date": "Data",
+      "time": "Hora",
+      "type": "Tipo",
+      "concept": "Descrição",
+      "category": "Categoria",
+      "method": "Forma de pagamento",
+      "party": "Cliente / Fornecedor",
+      "amount": "Valor (COP)",
+      "countsInBalance": "Entra no balanço"
+    },
+    "income": "Entrada",
+    "expense": "Saída",
+    "debt": "Dívida",
+    "yes": "Sim",
+    "noDebt": "Não (dívida)",
+    "totalIncome": "Total de entradas",
+    "totalExpense": "Total de saídas",
+    "balance": "Balanço"
+  },
+  "debts": {
+    "filenameReceivable": "dividas_a_receber",
+    "filenamePayable": "dividas_a_pagar",
+    "columns": {
+      "client": "Cliente",
+      "supplier": "Fornecedor",
+      "phone": "Telefone",
+      "balance": "Saldo (COP)",
+      "openDebts": "Dívidas pendentes",
+      "lastMovement": "Última movimentação"
+    }
+  },
+  "inventory": {
+    "filename": "estoque",
+    "notTracked": "N/A",
+    "columns": {
+      "product": "Produto",
+      "sku": "Código",
+      "category": "Categoria",
+      "unit": "Unidade",
+      "available": "Disponível",
+      "salePrice": "Preço de venda",
+      "unitCost": "Custo unitário",
+      "totalCost": "Custo total"
+    }
+  }
+}

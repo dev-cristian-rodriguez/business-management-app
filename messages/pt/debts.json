@@ -1,0 +1,49 @@
+{
+  "title": "Dívidas",
+  "tabs": {
+    "cobrar": "A receber",
+    "pagar": "A pagar"
+  },
+  "clients": "{count, plural, one {# cliente} other {# clientes}}",
+  "suppliers": "{count, plural, one {# fornecedor} other {# fornecedores}}",
+  "reports": "Relatórios",
+  "newDebt": "Nova dívida",
+  "empty": {
+    "receivableTitle": "Ninguém deve dinheiro a você",
+    "receivableMessage": "Quando você vender a prazo, seus clientes aparecerão aqui.",
+    "payableTitle": "Você não tem contas a pagar",
+    "payableMessage": "As despesas a prazo com fornecedores aparecerão aqui."
+  },
+  "lastMovement": "Última movimentação {date}",
+  "upToDate": "Em dia",
+  "detail": {
+    "tabs": {
+      "deudas": "Dívidas",
+      "abonos": "Pagamentos"
+    },
+    "reminderReceivable": "Olá {name}, aqui é {business}. Lembramos que você tem um saldo pendente de {amount}. Muito obrigado!",
+    "reminderPayable": "Olá {name}, aqui é {business}. Gostaríamos de combinar o pagamento do saldo pendente de {amount}.",
+    "sendReminder": "Enviar lembrete",
+    "noPhone": "Adicione um celular ao contato para enviar lembretes diretamente.",
+    "ofAmount": "de {amount}",
+    "noDebts": "Nenhuma dívida registrada",
+    "noPaymentsTitle": "Ainda não há pagamentos",
+    "noPaymentsMessage": "Os pagamentos que você registrar aparecerão aqui."
+  },
+  "payment": {
+    "title": "Registrar pagamento",
+    "submitAmount": "Registrar pagamento de {amount}",
+    "settle": "Quitar {amount}",
+    "errorAmount": "Informe o valor do pagamento",
+    "errorTooMuch": "O pagamento não pode ultrapassar {amount}",
+    "settled": "Dívida quitada",
+    "registered": "Pagamento de {amount} registrado",
+    "outstanding": "Dívida pendente",
+    "remaining": "Restará",
+    "amount": "Valor do pagamento",
+    "fullAmount": "Valor total",
+    "percent": "{pct}%",
+    "method": "Forma de pagamento",
+    "note": "Observação"
+  }
+}

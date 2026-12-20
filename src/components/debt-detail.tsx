@@ -2,8 +2,9 @@
 
 import { MessageCircle, MessageSquareText, Plus } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { formatCOP, formatDate } from "@/lib/format";
+import { useFmt } from "@/i18n/client";
 import type { ListTx } from "@/server/queries";
 import { PaymentSheet } from "./forms/payment-sheet";
 import { NewDebtButton } from "./new-debt-button";
@@ -31,22 +32,25 @@ export function DebtDetail({
   openCount: number;
   businessName: string;
 }) {
+  const t = useTranslations("debts");
+  const tc = useTranslations("catalog");
+  const fmt = useFmt();
   const [tab, setTab] = useState<"deudas" | "abonos">("deudas");
   const [pay, setPay] = useState(false);
   const phone = party.phone?.replace(/\D/g, "");
   const intl = phone ? (phone.length === 10 ? `57${phone}` : phone) : "";
   const msg =
     kind === "RECEIVABLE"
-      ? `Hola ${party.name}, te saluda ${businessName}. Te recordamos que tienes un saldo pendiente de ${formatCOP(balance)}. ¡Muchas gracias!`
-      : `Hola ${party.name}, te escribe ${businessName}. Queremos coordinar el pago del saldo pendiente de ${formatCOP(balance)}.`;
+      ? t("detail.reminderReceivable", { name: party.name, business: businessName, amount: fmt.cop(balance) })
+      : t("detail.reminderPayable", { name: party.name, business: businessName, amount: fmt.cop(balance) });
 
   return (
     <>
       <div role="tablist" className="sticky top-16 z-20 grid grid-cols-2 border-b border-line bg-surface md:static md:mt-2">
-        {(["deudas", "abonos"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("relative py-3.5 text-[17px] font-semibold capitalize", tab === t ? "text-ink" : "text-subtle")}>
-            {t}
-            {tab === t ? <span className="absolute inset-x-4 -bottom-px h-[3px] rounded-full bg-ink" /> : null}
+        {(["deudas", "abonos"] as const).map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("relative py-3.5 text-[17px] font-semibold", tab === k ? "text-ink" : "text-subtle")}>
+            {t(`detail.tabs.${k}`)}
+            {tab === k ? <span className="absolute inset-x-4 -bottom-px h-[3px] rounded-full bg-ink" /> : null}
           </button>
         ))}
       </div>
@@ -55,12 +59,12 @@ export function DebtDetail({
         {tab === "deudas" ? (
           <>
             <Card className="flex items-center justify-between px-5 py-5">
-              <p className="text-[28px] font-bold tnum">{formatCOP(balance)}</p>
+              <p className="text-[28px] font-bold tnum">{fmt.cop(balance)}</p>
               <CountBadge n={openCount} tone="expense" />
             </Card>
             {balance > 0 ? (
               <div className="mt-5 flex items-start justify-between gap-4">
-                <p className="pt-2 text-[17px] font-semibold">Enviar recordatorio</p>
+                <p className="pt-2 text-[17px] font-semibold">{t("detail.sendReminder")}</p>
                 <div className="flex gap-5">
                   {[
                     { label: "Whatsapp", icon: MessageCircle, href: `https://wa.me/${intl}?text=${encodeURIComponent(msg)}` },
@@ -76,7 +80,7 @@ export function DebtDetail({
                 </div>
               </div>
             ) : null}
-            {!phone && balance > 0 ? <p className="mt-2 text-xs text-muted">Agrega un celular al contacto para enviar recordatorios directos.</p> : null}
+            {!phone && balance > 0 ? <p className="mt-2 text-xs text-muted">{t("detail.noPhone")}</p> : null}
 
             <ul className="mt-5 divide-y divide-line/70 md:rounded-2xl md:border md:border-line md:bg-white">
               {debts.map((d) => {
@@ -88,12 +92,12 @@ export function DebtDetail({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[16px] font-semibold">{d.description}</p>
                       <p className="text-[14px] text-muted">
-                        <span className="font-semibold text-ink-soft">{d.status === "OPEN" ? "Deuda" : "Saldada"}</span> · {formatDate(d.occurredAt)}
+                        <span className="font-semibold text-ink-soft">{tc(d.status === "OPEN" ? "txStatus.debt" : "txStatus.settled")}</span> · {fmt.date(d.occurredAt)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className={cn("text-[16px] font-bold tnum", d.status === "PAID" && "text-subtle line-through decoration-1")}>{formatCOP(d.status === "OPEN" ? d.balance : d.originalAmount)}</p>
-                      {d.status === "OPEN" && d.balance !== d.originalAmount ? <p className="text-xs text-muted tnum">de {formatCOP(d.originalAmount)}</p> : null}
+                      <p className={cn("text-[16px] font-bold tnum", d.status === "PAID" && "text-subtle line-through decoration-1")}>{fmt.cop(d.status === "OPEN" ? d.balance : d.originalAmount)}</p>
+                      {d.status === "OPEN" && d.balance !== d.originalAmount ? <p className="text-xs text-muted tnum">{t("detail.ofAmount", { amount: fmt.cop(d.originalAmount) })}</p> : null}
                     </div>
                   </>
                 );
@@ -110,14 +114,14 @@ export function DebtDetail({
                 );
               })}
             </ul>
-            {debts.length === 0 ? <EmptyState compact title="Sin deudas registradas" /> : null}
+            {debts.length === 0 ? <EmptyState compact title={t("detail.noDebts")} /> : null}
           </>
         ) : abonos.length ? (
           <div className="-mx-4 md:mx-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white">
             <TransactionList items={abonos} party={false} />
           </div>
         ) : (
-          <EmptyState title="Aún no hay abonos" message="Los pagos que registres aparecerán aquí." />
+          <EmptyState title={t("detail.noPaymentsTitle")} message={t("detail.noPaymentsMessage")} />
         )}
 
         <StickyFooter>
@@ -126,7 +130,7 @@ export function DebtDetail({
               <Plus size={22} />
             </NewDebtButton>
             <Button size="lg" className="flex-1" disabled={balance <= 0} onClick={() => setPay(true)}>
-              Registrar abono
+              {t("payment.title")}
             </Button>
           </div>
         </StickyFooter>

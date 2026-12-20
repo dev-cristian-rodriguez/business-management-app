@@ -1,0 +1,92 @@
+{
+  "method": {
+    "CASH": "Efectivo",
+    "CARD": "Tarjeta",
+    "TRANSFER": "Transferencia bancaria",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Otro"
+  },
+  "methodShort": {
+    "CASH": "Efectivo",
+    "CARD": "Tarjeta",
+    "TRANSFER": "Transferencia",
+    "NEQUI": "Nequi",
+    "DAVIPLATA": "Daviplata",
+    "OTHER": "Otro"
+  },
+  "unit": {
+    "UNIT": "Unidad",
+    "KG": "Kilogramo",
+    "G": "Gramo",
+    "LB": "Libra",
+    "L": "Litro",
+    "ML": "Mililitro",
+    "M": "Metro",
+    "BOX": "Caja",
+    "PACK": "Paquete",
+    "SERVICE": "Servicio"
+  },
+  "unitShort": {
+    "UNIT": "und",
+    "KG": "kg",
+    "G": "g",
+    "LB": "lb",
+    "L": "L",
+    "ML": "ml",
+    "M": "m",
+    "BOX": "caja",
+    "PACK": "paq",
+    "SERVICE": "serv"
+  },
+  "role": {
+    "OWNER": "Propietario",
+    "ADMIN": "Administrador",
+    "EMPLOYEE": "Empleado"
+  },
+  "movement": {
+    "INITIAL": "Inventario inicial",
+    "SALE": "Venta",
+    "SALE_REVERSAL": "Venta eliminada",
+    "PURCHASE": "Compra",
+    "PURCHASE_REVERSAL": "Compra eliminada",
+    "ADJUSTMENT": "Ajuste manual"
+  },
+  "frequency": {
+    "WEEKLY": "Cada semana",
+    "BIWEEKLY": "Cada 15 días",
+    "MONTHLY": "Cada mes"
+  },
+  "defaultCategory": {
+    "purchases": "Compra de productos e insumos",
+    "rent": "Arriendo",
+    "payroll": "Nómina",
+    "utilities": "Servicios públicos",
+    "transport": "Transporte y domicilios",
+    "maintenance": "Mantenimiento y reparaciones",
+    "marketing": "Mercadeo y publicidad",
+    "equipment": "Muebles, equipos o maquinaria",
+    "admin": "Gastos administrativos",
+    "taxes": "Impuestos",
+    "other": "Otros"
+  },
+  "businessType": {
+    "corner_store": "Tienda de barrio",
+    "minimarket": "Minimercado",
+    "butcher": "Carnicería",
+    "poultry": "Avícola / huevos",
+    "restaurant": "Restaurante",
+    "bakery": "Panadería",
+    "clothing": "Ropa y accesorios",
+    "pharmacy": "Droguería",
+    "hardware": "Ferretería",
+    "beauty": "Belleza y estética",
+    "services": "Servicios",
+    "other": "Otro"
+  },
+  "txStatus": {
+    "paid": "Pagado",
+    "debt": "Deuda",
+    "settled": "Saldada"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Balance",
+  "balance": "Balance",
+  "income": "Ingresos",
+  "expense": "Egresos",
+  "downloadReports": "Descargar Reportes",
+  "seeBalance": "Ver Balance",
+  "loadMore": "Ver más movimientos",
+  "showing": "Mostrando {shown} de {total}",
+  "empty": {
+    "incomeTitle": "No tienes ingresos en este periodo",
+    "incomeMessage": "Registra una venta con el botón “Nueva venta”.",
+    "expenseTitle": "No tienes egresos en este periodo",
+    "expenseMessage": "Registra un gasto con el botón “Nuevo gasto”."
+  },
+  "period": {
+    "options": {
+      "dia": "Diario",
+      "semana": "Semanal",
+      "mes": "Mensual",
+      "anio": "Anual",
+      "rango": "Rango personalizado"
+    },
+    "filter": "Filtrar por fechas",
+    "apply": "Aplicar",
+    "from": "Desde",
+    "to": "Hasta",
+    "weekSameMonth": "{fromDay} - {toDayMonth}",
+    "weekSpan": "{fromDayMonth} - {toDayMonth}",
+    "range": "{from} — {to}"
+  },
+  "summary": {
+    "metaTitle": "Resumen del balance",
+    "title": {
+      "dia": "Balance del día",
+      "semana": "Balance de la semana",
+      "mes": "Balance del mes",
+      "anio": "Balance del año",
+      "rango": "Balance del periodo"
+    },
+    "salesProfit": "Ganancia en ventas",
+    "margin": "{margin}% margen",
+    "byMethod": "Ingresos por método de pago",
+    "noMethod": "Sin ingresos pagados en este periodo.",
+    "byCategory": "Egresos por categoría",
+    "noCategory": "Sin egresos pagados en este periodo.",
+    "topProducts": "Productos más vendidos",
+    "noProducts": "Aún no hay ventas de productos en este periodo.",
+    "productLine": "{qty} {unit} · ganancia {profit}",
+    "footnote": "Balance = ingresos pagados − egresos pagados. Las ventas y gastos a crédito suman cuando se registran sus abonos. La ganancia en ventas usa el costo de cada producto al momento de la venta."
+  }
+}

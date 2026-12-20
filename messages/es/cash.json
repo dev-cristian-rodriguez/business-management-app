@@ -1,0 +1,32 @@
+{
+  "title": "Cierre de caja",
+  "emptyDay": {
+    "title": "Sin movimientos pagados este día",
+    "message": "Las ventas y gastos pagados aparecen aquí por método de pago."
+  },
+  "countTitle": "Cuadre del efectivo",
+  "recentTitle": "Cierres recientes",
+  "balanced": "Cuadró",
+  "over": "Sobró {amount}",
+  "short": "Faltó {amount}",
+  "noClosings": {
+    "title": "Aún no hay cierres",
+    "message": "Cuenta el efectivo al final del día y guarda el cierre."
+  },
+  "form": {
+    "opening": "Base inicial",
+    "openingHint": "Efectivo con el que abriste la caja.",
+    "counted": "Efectivo contado",
+    "received": "+ Efectivo recibido",
+    "paid": "− Efectivo pagado",
+    "expected": "Debería haber",
+    "matches": "La caja cuadra",
+    "over": "Sobran {amount}",
+    "short": "Faltan {amount}",
+    "note": "Nota",
+    "notePlaceholder": "Opcional: explica la diferencia",
+    "save": "Guardar cierre",
+    "saved": "Cierre de caja guardado",
+    "errorCounted": "Ingresa el efectivo contado"
+  }
+}

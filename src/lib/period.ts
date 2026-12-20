@@ -16,6 +16,7 @@ export function resolvePeriod(sp: Record<string, string | string[] | undefined>,
   return { period, anchor, ...periodRange(period, anchor), today };
 }
 
+/** Message key (namespace `balance`) of the summary title for a period, e.g. "Monthly balance". */
 export function periodTitle(period: Period) {
-  return { dia: "del día", semana: "de la semana", mes: "del mes", anio: "del año", rango: "del periodo" }[period];
+  return `summary.title.${period}` as const;
 }

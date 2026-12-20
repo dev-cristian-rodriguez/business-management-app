@@ -1,0 +1,45 @@
+{
+  "greeting": {
+    "morning": "Buenos días, {name}",
+    "afternoon": "Buenas tardes, {name}",
+    "evening": "Buenas noches, {name}"
+  },
+  "today": {
+    "title": "Balance de hoy · {date}",
+    "see": "Ver",
+    "income": "Ingresos",
+    "expense": "Egresos",
+    "last7Days": "Últimos 7 días"
+  },
+  "shortcuts": {
+    "newSale": "Nueva venta",
+    "newExpense": "Nuevo gasto",
+    "product": "Producto",
+    "client": "Cliente",
+    "quote": "Cotización"
+  },
+  "receivable": "Por cobrar",
+  "payable": "Por pagar",
+  "pendingDebts": "{count, plural, one {# deuda pendiente} other {# deudas pendientes}}",
+  "monthBalance": "Balance del mes",
+  "monthSummary": "{income} ingresos · {expense} egresos",
+  "lowStock": {
+    "title": "Unidades bajas",
+    "seeAll": "Ver todos",
+    "outOfStock": "Agotado",
+    "left": "Quedan {qty}"
+  },
+  "recent": {
+    "title": "Movimientos recientes",
+    "emptyTitle": "Sin movimientos esta semana",
+    "emptyNoProducts": "Empieza creando tus productos en Inventario o registra una venta libre.",
+    "empty": "Registra tu primera venta o gasto."
+  },
+  "dueRecurring": {
+    "title": "Gastos recurrentes por registrar",
+    "skip": "Omitir",
+    "book": "Registrar",
+    "skipped": "Omitido hasta la próxima fecha",
+    "booked": "Gasto registrado (#{number})"
+  }
+}

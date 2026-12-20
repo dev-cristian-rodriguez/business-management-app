@@ -1,12 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** Bottom sheet on mobile, centered dialog on desktop. */
 export function Sheet({ open, onClose, title, subtitle, children, footer }: { open: boolean; onClose: () => void; title?: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   const id = useId();
+  const t = useTranslations("common");
   const panel = useRef<HTMLDivElement>(null);
   // Keep the latest onClose without re-running the effect: callers pass inline arrows,
   // and re-running would re-focus the panel on every parent render (stealing input focus).
@@ -64,7 +66,7 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }: { op
               </h2>
               {subtitle ? <p className="mt-1 text-[15px] text-muted">{subtitle}</p> : null}
             </div>
-            <button type="button" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-soft/80 text-white hover:bg-ink" aria-label="Cerrar">
+            <button type="button" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-soft/80 text-white hover:bg-ink" aria-label={t("close")}>
               <X size={16} strokeWidth={2.75} />
             </button>
           </div>

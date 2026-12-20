@@ -1,0 +1,15 @@
+{
+  "title": "Search",
+  "placeholder": "Customers, products, sales, #number...",
+  "emptyTitle": "Search your whole business",
+  "emptyMessage": "Customers, suppliers, products or sales (also by number, e.g. #14).",
+  "noMatches": "We couldn't find anything for “{q}”.",
+  "sections": {
+    "products": "Products",
+    "clients": "Customers",
+    "suppliers": "Suppliers",
+    "transactions": "Transactions"
+  },
+  "inStock": "{qty} avail.",
+  "service": "Service"
+}
