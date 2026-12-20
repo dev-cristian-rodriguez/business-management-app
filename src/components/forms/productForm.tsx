@@ -128,7 +128,7 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
         <Card className="flex items-center gap-4 p-4">
           <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-subtle">
             {imageId ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
               <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
             ) : (
               <ImagePlus size={28} />
@@ -148,7 +148,7 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
       <Card className="flex items-center gap-4 p-4">
         <button type="button" onClick={() => file.current?.click()} className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line-strong bg-surface text-muted transition hover:border-ink/40">
           {imageId ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
             <img src={`/api/files/${imageId}`} alt="" className="h-full w-full object-cover" />
           ) : (
             <ImagePlus size={28} />

@@ -1,14 +1,14 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { addDays, dayEnd, dayStart, periodRange, type Period } from "@/lib/dates";
+import { addDays, BUSINESS_TZ, dayEnd, dayStart, periodRange, type Period } from "@/lib/dates";
 
 /**
  * Reports: everything is aggregated in Postgres (GROUP BY), never by loading rows.
  * Sales = INCOME transactions with origin SALE or FREE_SALE, any status (a credit sale is still a
  * sale). Income/expenses follow the Balance rule (cash basis: PAID only).
  * Times are bucketed in Bogotá: `occurredAt` is a UTC `timestamp without time zone`, so it is first
- * marked as UTC and then converted (`AT TIME ZONE 'UTC' AT TIME ZONE 'America/Bogota'`).
+ * marked as UTC and then converted (`AT TIME ZONE 'UTC' AT TIME ZONE <BUSINESS_TZ>`).
  */
 
 export type ProductSort = "profit" | "revenue" | "units";
@@ -32,7 +32,7 @@ export type ProductProfit = {
 };
 
 const range = (from: string, to: string) => ({ start: dayStart(from), end: dayEnd(to) });
-const LOCAL_TS = Prisma.sql`(t."occurredAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Bogota')`;
+const LOCAL_TS = Prisma.sql`(t."occurredAt" AT TIME ZONE 'UTC' AT TIME ZONE ${BUSINESS_TZ})`;
 const ORDER: Record<ProductSort, Prisma.Sql> = {
   profit: Prisma.sql`profit DESC, revenue DESC`,
   revenue: Prisma.sql`revenue DESC, profit DESC`,
@@ -70,6 +70,19 @@ export async function getProductProfit(businessId: string, from: string, to: str
      ORDER BY ${ORDER[sort]}, name ASC
      LIMIT ${limit}`;
   return rows.map((r) => ({ ...r, units: Number(r.units), margin: r.revenue > 0 ? Math.round((r.profit / r.revenue) * 1000) / 10 : null }));
+}
+
+/** Gross profit of all product sales in [from, to] (discounts spread over lines), in SQL. */
+export async function getSalesProfit(businessId: string, from: string, to: string): Promise<number> {
+  const { start, end } = range(from, to);
+  const [r] = await prisma.$queryRaw<{ profit: number }[]>`
+    SELECT COALESCE(ROUND(SUM(i.subtotal - CASE WHEN t.subtotal > 0 THEN i.subtotal::numeric * t.discount / t.subtotal ELSE 0 END))
+                  - ROUND(SUM(i.quantity * i."unitCost")), 0)::int AS profit
+      FROM "TransactionItem" i
+      JOIN "Transaction" t ON t.id = i."transactionId"
+     WHERE t."businessId" = ${businessId} AND t.type = 'INCOME' AND t.origin = 'SALE'
+       AND t."occurredAt" >= ${start} AND t."occurredAt" < ${end}`;
+  return r?.profit ?? 0;
 }
 
 export type HourBucket = { slot: number; count: number; total: number };

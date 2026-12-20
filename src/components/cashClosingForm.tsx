@@ -29,7 +29,7 @@ export function CashClosingForm({ date, cashIn, cashOut, suggestedOpening }: { d
     if (counted === null) return setError(t("form.errorCounted"));
     setBusy(true);
     setError(null);
-    const r = await send("POST", "/api/cashClosings", { date, openingCash: opening ?? 0, countedCash: counted, note: note || null });
+    const r = await send("POST", "/api/cash-closings", { date, openingCash: opening ?? 0, countedCash: counted, note: note || null });
     setBusy(false);
     if (r.error) return setError(r.error);
     toast(t("form.saved"));

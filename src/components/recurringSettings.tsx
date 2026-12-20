@@ -8,7 +8,7 @@ import { useFmt } from "@/i18n/client";
 import { FREQUENCIES, PAYMENT_METHODS } from "@/lib/catalog";
 import type { RecurringRow } from "@/server/queries";
 import { PartyPicker } from "./forms/partyPicker";
-import { useSubmit } from "./settings";
+import { useSubmit } from "./settings/useSubmit";
 import { useApp } from "./shell/appProvider";
 import { Badge, Button, Card, cn, ErrorText, Field, inputClass } from "./ui/core";
 import { EmptyState } from "./ui/emptyState";

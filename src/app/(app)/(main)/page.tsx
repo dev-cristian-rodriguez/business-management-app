@@ -8,7 +8,7 @@ import { QuickActions } from "@/components/shell/quickActions";
 import { TransactionList } from "@/components/transactionList";
 import { Card, cn, SectionTitle } from "@/components/ui/core";
 import { EmptyState } from "@/components/ui/emptyState";
-import { todayKey } from "@/lib/dates";
+import { hourOf, todayKey } from "@/lib/dates";
 import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
 import { DueRecurring } from "@/components/dueRecurring";
@@ -17,7 +17,7 @@ import { getDueRecurring, getHome } from "@/server/queries";
 
 /** Message key (namespace `home`) for the time-of-day greeting. */
 function greeting() {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Bogota", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  const h = hourOf();
   return h < 12 ? "greeting.morning" : h < 19 ? "greeting.afternoon" : "greeting.evening";
 }
 

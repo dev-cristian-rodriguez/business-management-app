@@ -13,7 +13,7 @@ vi.mock("next-intl/server", () => {
   };
 });
 
-const { AppError, toErrorResponse, zodIssueKey } = await import("@/lib/http");
+const { AppError, readJson, toErrorResponse, zodIssueKey } = await import("@/lib/http");
 
 function issueOf(schema: z.ZodType, input: unknown) {
   const r = schema.safeParse(input);
@@ -84,5 +84,25 @@ describe("toErrorResponse", () => {
     expect(JSON.stringify(await boom.json())).not.toContain("secret detail");
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
+  });
+});
+
+describe("readJson body limit", () => {
+  const json = (body: string, headers: Record<string, string> = {}) => new Request("http://x/api", { method: "POST", body, headers: { "content-type": "application/json", ...headers } });
+  const statusOf = (p: Promise<unknown>) => p.then(() => 200, (e) => (e instanceof AppError ? e.status : 500));
+
+  it("parses bodies within the limit", async () => {
+    expect(await readJson(json('{"a":1}'), 64)).toEqual({ a: 1 });
+  });
+  it("rejects a declared Content-Length over the limit without reading it", async () => {
+    expect(await statusOf(readJson(json("{}", { "content-length": "1000" }), 64))).toBe(413);
+  });
+  it("rejects an oversized body even when Content-Length is missing or lies", async () => {
+    const big = JSON.stringify({ x: "y".repeat(200) });
+    expect(await statusOf(readJson(json(big), 64))).toBe(413);
+    expect(await statusOf(readJson(json(big, { "content-length": "10" }), 64))).toBe(413);
+  });
+  it("still answers 400 for malformed JSON", async () => {
+    expect(await statusOf(readJson(json("{nope"), 64))).toBe(400);
   });
 });

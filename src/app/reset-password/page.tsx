@@ -33,7 +33,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
           </span>
           <h1 className="mt-5 text-[28px] font-bold tracking-tight">{t("invalidTitle")}</h1>
           <p className="mt-2 text-muted">{t("invalidBody")}</p>
-          <ButtonLink href="/forgotPassword" size="lg" className="mt-8 w-full">
+          <ButtonLink href="/forgot-password" size="lg" className="mt-8 w-full">
             {t("requestNew")}
           </ButtonLink>
         </div>

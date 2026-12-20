@@ -1,6 +1,7 @@
 {
   "contentTypeJson": "Content-Type debe ser application/json",
   "invalidJson": "El cuerpo de la petición no es JSON válido",
+  "payloadTooLarge": "La petición es demasiado grande",
   "invalidData": "Datos inválidos",
   "recordChanged": "El registro no existe o cambió. Recarga e intenta de nuevo.",
   "duplicate": "Ya existe un registro con esos datos",

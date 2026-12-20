@@ -7,16 +7,18 @@ import { Badge, ButtonLink, Card } from "@/components/ui/core";
 import { EmptyState } from "@/components/ui/emptyState";
 import { getFmt } from "@/i18n/server";
 import { requirePage } from "@/server/auth";
-import { getQuotes } from "@/server/queries";
+import { getQuotes, QUOTES_PAGE } from "@/server/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("quotes");
   return { title: t("meta.title") };
 }
 
-export default async function QuotesPage() {
+export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ limit?: string }> }) {
+  const sp = await searchParams;
+  const limit = Math.min(2000, Math.max(QUOTES_PAGE, Number(sp.limit) || QUOTES_PAGE));
   const { business } = await requirePage();
-  const [quotes, t, fmt] = await Promise.all([getQuotes(business.id), getTranslations("quotes"), getFmt()]);
+  const [{ quotes, hasMore }, t, tc, fmt] = await Promise.all([getQuotes(business.id, limit), getTranslations("quotes"), getTranslations("common"), getFmt()]);
   return (
     <>
       <MainHeader
@@ -59,6 +61,13 @@ export default async function QuotesPage() {
             </ul>
           )}
         </Card>
+        {hasMore ? (
+          <div className="mt-4 flex justify-center">
+            <Link href={`/quotes?limit=${limit + QUOTES_PAGE}`} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+              {tc("seeMore")}
+            </Link>
+          </div>
+        ) : null}
         <div className="sticky bottom-[76px] z-20 mt-auto pt-4 md:hidden">
           <ButtonLink href="/quotes/new" size="lg" className="w-full shadow-float">
             <Plus size={20} /> {t("list.newQuote")}

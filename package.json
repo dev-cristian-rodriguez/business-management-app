@@ -24,7 +24,8 @@
     "test:e2e:install": "playwright install --with-deps chromium",
     "check": "npm run typecheck && npm run lint && npm test",
     "db:migrate": "prisma migrate deploy",
-    "db:migrate:dev": "prisma migrate dev"
+    "db:migrate:dev": "prisma migrate dev",
+    "maintenance": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/maintenance.ts"
   },
   "prisma": {
     "seed": "tsx --conditions=react-server --tsconfig tsconfig.json prisma/seed.ts"
@@ -56,5 +57,9 @@
     "tsx": "^4.23.16",
     "typescript": "5.9.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "deepmerge-ts": "8.0.3"
   }
 }

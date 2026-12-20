@@ -11,6 +11,11 @@ import { errorFields, log } from "@/server/log";
  */
 export async function register() {
   if (process.env.SENTRY_DSN) log.info("SENTRY_DSN is set but Sentry is not wired; see src/instrumentation.ts");
+  // Daily housekeeping (expired sessions/tokens, stale rate limits, orphan photos, old audit log).
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NODE_ENV === "production") {
+    const { scheduleMaintenance } = await import("@/server/maintenance");
+    scheduleMaintenance();
+  }
 }
 
 /**

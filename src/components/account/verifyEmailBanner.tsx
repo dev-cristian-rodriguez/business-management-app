@@ -29,7 +29,7 @@ export function VerifyEmailBanner({ email }: { email: string }) {
 
   async function resend() {
     setBusy(true);
-    const r = await send("POST", "/api/account/verifyEmail");
+    const r = await send("POST", "/api/account/verify-email");
     setBusy(false);
     if (r.error) return toast(r.error, "error");
     setSent(true);

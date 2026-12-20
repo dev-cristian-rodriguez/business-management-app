@@ -42,7 +42,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
       </Field>
       <div className="-mt-1 text-right">
-        <Link href="/forgotPassword" className="text-sm font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
+        <Link href="/forgot-password" className="text-sm font-medium text-muted underline-offset-2 hover:text-ink hover:underline">
           {tf("linkFromLogin")}
         </Link>
       </div>

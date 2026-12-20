@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Locale } from "@/i18n/config";
+import { SESSION_COOKIE, SESSION_MS, sessionCookieOptions } from "@/lib/session";
 
 /**
  * Optimistic auth gate (cookie presence only). Real session validation happens
  * server-side in requirePage()/requireApi() on every request.
  */
-const PUBLIC = ["/login", "/register", "/forgotPassword", "/resetPassword", "/verifyEmail", "/terms", "/privacy"];
+const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/terms", "/privacy"];
 /** API endpoints reachable without a session (they do their own checks). */
 const PUBLIC_API = ["/api/auth/", "/api/locale", "/api/health"];
 
@@ -20,7 +21,8 @@ function requestLocale(req: NextRequest): Locale {
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  const hasSession = req.cookies.has("bm_session");
+  const session = req.cookies.get(SESSION_COOKIE)?.value;
+  const hasSession = Boolean(session);
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (pathname.startsWith("/api/")) {
@@ -32,7 +34,11 @@ export function proxy(req: NextRequest) {
     if (pathname !== "/") url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  const res = NextResponse.next();
+  // Sliding expiry: full page loads push the cookie's expiry forward (the server extends the
+  // stored session at most daily). An invalid token gains nothing: the server still rejects it.
+  if (session && req.headers.get("sec-fetch-dest") === "document") res.cookies.set(SESSION_COOKIE, session, sessionCookieOptions(new Date(Date.now() + SESSION_MS)));
+  return res;
 }
 
 export const config = {

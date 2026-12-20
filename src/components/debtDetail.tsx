@@ -78,6 +78,8 @@ export function DebtDetail({
   party,
   debts,
   payments,
+  moreDebtsHref,
+  morePaymentsHref,
   balance,
   openCount,
   businessName,
@@ -87,6 +89,9 @@ export function DebtDetail({
   party: { id: string; name: string; phone: string | null };
   debts: DebtItem[];
   payments: ListTx[];
+  /** Next page links ("See more"); null when everything is shown. */
+  moreDebtsHref: string | null;
+  morePaymentsHref: string | null;
   balance: number;
   openCount: number;
   businessName: string;
@@ -193,11 +198,15 @@ export function DebtDetail({
               })}
             </ul>
             {debts.length === 0 ? <EmptyState compact title={t("detail.noDebts")} /> : null}
+            <SeeMore href={moreDebtsHref} />
           </>
         ) : payments.length ? (
-          <div className="-mx-4 md:mx-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white">
-            <TransactionList items={payments} party={false} />
-          </div>
+          <>
+            <div className="-mx-4 md:mx-0 md:overflow-hidden md:rounded-2xl md:border md:border-line md:bg-white">
+              <TransactionList items={payments} party={false} />
+            </div>
+            <SeeMore href={morePaymentsHref} />
+          </>
         ) : (
           <EmptyState title={t("detail.noPaymentsTitle")} message={t("detail.noPaymentsMessage")} />
         )}
@@ -216,5 +225,18 @@ export function DebtDetail({
       <DueDateSheet debt={editing} today={today} onClose={() => setEditing(null)} />
       <PaymentSheet open={pay} onClose={() => setPay(false)} kind={kind} partyId={party.id} outstanding={balance} label={party.name} />
     </>
+  );
+}
+
+/** "See more" link that keeps the scroll position (the page re-renders with a higher limit). */
+function SeeMore({ href }: { href: string | null }) {
+  const t = useTranslations("common");
+  if (!href) return null;
+  return (
+    <div className="mt-4 flex justify-center">
+      <Link href={href} scroll={false} replace className="rounded-xl border border-line-strong bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-surface">
+        {t("seeMore")}
+      </Link>
+    </div>
   );
 }

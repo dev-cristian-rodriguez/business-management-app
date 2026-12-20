@@ -4,7 +4,7 @@ import { AlertCircle, ArrowDownUp, Check, ChevronRight, Copy, History, Plus, Sea
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFmt } from "@/i18n/client";
 import { UNIT_DECIMALS } from "@/lib/catalog";
 import { send } from "@/lib/clientApi";
@@ -52,12 +52,16 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
     }
     router.replace(`${pathname}${p.size ? `?${p}` : ""}`, { scroll: false });
   };
-  useEffect(() => {
-    if (query === q) return;
-    const t = setTimeout(() => push({ q: query || null, limit: null }), 250);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  // Debounced search: typing schedules one URL update; each keystroke replaces the pending one.
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+  function onQuery(value: string) {
+    setQuery(value);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      if (value !== q) push({ q: value || null, limit: null });
+    }, 250);
+  }
 
   function open(p: ProductDTO) {
     setSelected(p);
@@ -79,7 +83,7 @@ export function InventoryView({ products, hasMore, matching, limit, lowOnly, sor
       <div className="mt-4 flex gap-2">
         <div className="relative flex-1">
           <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle" />
-          <input className={cn(inputClass, "pl-11")} placeholder={t("list.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className={cn(inputClass, "pl-11")} placeholder={t("list.searchPlaceholder")} value={query} onChange={(e) => onQuery(e.target.value)} />
         </div>
         <button type="button" onClick={() => setSortOpen(true)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-white" aria-label={t("list.sortAria")}>
           <ArrowDownUp size={20} />

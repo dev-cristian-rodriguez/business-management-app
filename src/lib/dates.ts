@@ -1,10 +1,12 @@
 /**
- * Time helpers. The business runs on America/Bogota (UTC-5, no DST since 1993), so
+ * Time helpers. BUSINESS_TZ is the only place the timezone is defined (UI formatting,
+ * date maths and SQL all read it). America/Bogota is UTC-5 with no DST since 1993, so
  * calendar days are mapped to fixed-offset instants: a "date key" is `YYYY-MM-DD`
  * and its day spans [key 00:00-05:00, next key 00:00-05:00).
  */
 
 export const BUSINESS_TZ = "America/Bogota";
+/** Fixed UTC offset of BUSINESS_TZ (valid because it has no DST). Change both together. */
 const OFFSET = "-05:00";
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -12,13 +14,17 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const keyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: BUSINESS_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-/** Calendar day (in Bogotá) of an instant. */
+/** Calendar day (business timezone) of an instant. */
 export function keyOf(d: Date = new Date()): string {
   return keyFmt.format(d);
 }
 export const todayKey = () => keyOf(new Date());
 
-/** "HH:mm" (24h, Bogotá) of an instant. */
+const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: BUSINESS_TZ, hour: "2-digit", hourCycle: "h23" });
+/** Hour 0–23 (business timezone) of an instant. */
+export const hourOf = (d: Date = new Date()) => Number(hourFmt.format(d));
+
+/** "HH:mm" (24h, business timezone) of an instant. */
 export function timeOf(d: Date = new Date()): string {
   return timeFmt.format(d);
 }
@@ -30,20 +36,20 @@ export function isDateKey(v: unknown): v is string {
 }
 export const isTime = (v: unknown): v is string => typeof v === "string" && TIME_RE.test(v);
 
-/** Instant for a Bogotá date + optional time ("HH:mm"). */
-export function atBogota(key: string, time = "00:00"): Date {
+/** Instant for a business-timezone date + optional time ("HH:mm"). */
+export function atBusinessTime(key: string, time = "00:00"): Date {
   return new Date(`${key}T${time}:00${OFFSET}`);
 }
-export const dayStart = (key: string) => atBogota(key);
-export const dayEnd = (key: string) => atBogota(addDays(key, 1)); // exclusive
+export const dayStart = (key: string) => atBusinessTime(key);
+export const dayEnd = (key: string) => atBusinessTime(addDays(key, 1)); // exclusive
 
 /**
  * When a form only gives a date: today → now; a past day → its noon
  * (keeps ordering sensible without inventing a precise time).
  */
 export function resolveOccurredAt(key: string, time?: string | null): Date {
-  if (time && isTime(time)) return atBogota(key, time);
-  return key === todayKey() ? new Date() : atBogota(key, "12:00");
+  if (time && isTime(time)) return atBusinessTime(key, time);
+  return key === todayKey() ? new Date() : atBusinessTime(key, "12:00");
 }
 
 function utc(key: string) {

@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { BUSINESS_TZ } from "@/lib/dates";
 import { getUserOnly } from "@/server/auth";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Locale } from "./config";
 import { loadMessages } from "./messages";
@@ -15,5 +16,5 @@ export async function resolveLocale(): Promise<Locale> {
 
 export default getRequestConfig(async () => {
   const locale = await resolveLocale();
-  return { locale, messages: await loadMessages(locale), timeZone: "America/Bogota" };
+  return { locale, messages: await loadMessages(locale), timeZone: BUSINESS_TZ };
 });

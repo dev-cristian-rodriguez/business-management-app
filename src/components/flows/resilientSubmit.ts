@@ -16,6 +16,6 @@ export async function submitOrQueue<T>(o: { kind: OutboxKind; url: string; body:
     return { queued: true };
   }
   if (r.httpStatus === 401) window.location.href = "/login";
-  else if (r.httpStatus === 403 && r.code === "PASSWORD_CHANGE_REQUIRED") window.location.href = "/changePassword";
+  else if (r.httpStatus === 403 && r.code === "PASSWORD_CHANGE_REQUIRED") window.location.href = "/change-password";
   return { error: r.error ?? fallbackError, code: r.code };
 }

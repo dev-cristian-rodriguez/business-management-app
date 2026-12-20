@@ -6,7 +6,7 @@ export function ProductThumb({ imageId, name, size = "md", className }: { imageI
   return (
     <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-surface to-line/60 text-subtle", dim, className)}>
       {imageId ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- /api/files needs the session cookie, which the next/image optimizer does not forward
         <img src={`/api/files/${imageId}`} alt={name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
         <span className="flex flex-col items-center">

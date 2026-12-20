@@ -6,29 +6,25 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { AppError } from "@/lib/http";
+import { SESSION_COOKIE, SESSION_MS, sessionCookieOptions } from "@/lib/session";
 
 export { DUMMY_HASH, hashPassword, verifyPassword } from "./password";
 
-export const SESSION_COOKIE = "bm_session";
-const SESSION_DAYS = 30;
+export { SESSION_COOKIE } from "@/lib/session";
+/** Extend a session at most once a day (one UPDATE per session per day, not per request). */
+const RENEW_AFTER_MS = 86_400_000;
 
 // ── Sessions ───────────────────────────────────────────
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+  const expiresAt = new Date(Date.now() + SESSION_MS);
   const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
   // Housekeeping: drop this user's expired sessions whenever a new one is issued.
   await prisma.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
   await prisma.session.create({ data: { id: sha256(token), userId, expiresAt, userAgent: ua } });
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    expires: expiresAt,
-  });
+  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
 }
 
 export async function destroySession() {
@@ -63,7 +59,12 @@ const getSessionUser = cache(async () => {
     where: { id: sha256(token) },
     include: { user: { select: { id: true, name: true, email: true, activeBusinessId: true, mustChangePassword: true, locale: true, emailVerifiedAt: true } } },
   });
-  if (!session || session.expiresAt < new Date()) return null;
+  const now = Date.now();
+  if (!session || session.expiresAt.getTime() < now) return null;
+  // Sliding expiry: active users stay signed in. The proxy refreshes the cookie to match.
+  if (session.expiresAt.getTime() - now < SESSION_MS - RENEW_AFTER_MS) {
+    await prisma.session.updateMany({ where: { id: session.id }, data: { expiresAt: new Date(now + SESSION_MS) } }).catch(() => {});
+  }
   return session.user;
 });
 
@@ -101,8 +102,8 @@ export async function getUserOnly() {
 export async function requirePage(): Promise<AppContext> {
   const ctx = await getContext();
   if (ctx === null) redirect("/login");
-  if ((await getSessionUser())?.mustChangePassword) redirect("/changePassword");
-  if (ctx === "no-business") redirect("/createBusiness");
+  if ((await getSessionUser())?.mustChangePassword) redirect("/change-password");
+  if (ctx === "no-business") redirect("/create-business");
   return ctx;
 }
 

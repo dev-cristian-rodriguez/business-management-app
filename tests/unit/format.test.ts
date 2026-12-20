@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toCsv } from "@/lib/csv";
-import { addDays, addMonths, atBogota, dayEnd, dayStart, keyOf, periodRange } from "@/lib/dates";
+import { addDays, addMonths, atBusinessTime, dayEnd, dayStart, keyOf, periodRange } from "@/lib/dates";
 import { formatCOP, formatQty, parseCOP } from "@/lib/format";
 
 describe("money & quantity formatting", () => {
@@ -34,7 +34,7 @@ describe("business-day dates (America/Bogota, UTC-5)", () => {
   it("maps a local day to UTC instants", () => {
     expect(dayStart("2026-12-19").toISOString()).toBe("2026-12-19T05:00:00.000Z");
     expect(dayEnd("2026-12-19").toISOString()).toBe("2026-12-20T05:00:00.000Z");
-    expect(atBogota("2026-12-19", "14:30").toISOString()).toBe("2026-12-19T19:30:00.000Z");
+    expect(atBusinessTime("2026-12-19", "14:30").toISOString()).toBe("2026-12-19T19:30:00.000Z");
   });
   it("keys an instant by its Bogota calendar day", () => {
     expect(keyOf(new Date("2026-12-20T03:00:00Z"))).toBe("2026-12-19"); // 10 p.m. the day before

@@ -28,13 +28,38 @@ export class AppError extends Error {
  * posts (they cannot set this content type without a CORS preflight) → CSRF defense
  * on top of SameSite=Lax cookies.
  */
-export async function readJson(req: Request): Promise<unknown> {
+export async function readJson(req: Request, maxBytes = MAX_JSON_BYTES): Promise<unknown> {
   if (!req.headers.get("content-type")?.includes("application/json")) throw new AppError("contentTypeJson", 415);
+  const declared = Number(req.headers.get("content-length"));
+  if (declared > maxBytes) throw new AppError("payloadTooLarge", 413);
+  const text = await readCapped(req, maxBytes);
   try {
-    return await req.json();
+    return JSON.parse(text);
   } catch {
     throw new AppError("invalidJson");
   }
+}
+
+/** Largest JSON body any endpoint accepts (a 300-line sale is ~60 KB). */
+export const MAX_JSON_BYTES = 1024 * 1024;
+
+/** Reads the body as text, aborting once it exceeds `maxBytes` (Content-Length may be absent or wrong). */
+async function readCapped(req: Request, maxBytes: number): Promise<string> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new AppError("payloadTooLarge", 413);
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
 /**

@@ -49,6 +49,8 @@ app.example.com {
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | compose | `bm_admin` / (none) / `business_management` | Credentials of the bundled Postgres. The password is required. |
 | `APP_URL` | yes | `http://localhost:3000` | Public base URL, used for links in emails (password reset, email verification). |
 | `APP_PORT` | no | `3000` | Host port that compose publishes. |
+| `AUDIT_RETENTION_DAYS` | no | `730` | Days of activity log to keep. `0` keeps everything. |
+| `MAINTENANCE_INTERVAL_HOURS` | no | `24` | How often the server runs its housekeeping (expired sessions and tokens, stale rate limits, orphan photos, old activity log). `0` turns it off, for example if you run `npm run maintenance` from cron instead. |
 | `TRUST_PROXY` | behind a proxy | off | `1` = trust `X-Forwarded-For` for rate limiting. Enable it **only** behind a proxy you control, or clients can spoof their IP. |
 | `APP_VERSION` | no | package version | Reported by `/api/health`, and used as the image tag in compose. |
 | `STORAGE_DRIVER` | no | `mock-s3` | `mock-s3` stores files on disk under `.data/mock-s3`. `s3` uses the real bucket (`src/server/storage/s3.ts`). |

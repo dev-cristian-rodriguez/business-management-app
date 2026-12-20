@@ -88,7 +88,7 @@ Docker image (Next.js standalone, non-root), `docker-compose.prod.yml` (app + Po
 - **Next.js 16 App Router** + React 19 + TypeScript + Tailwind CSS 4, with the Geist font (bundled locally).
 - **PostgreSQL 16** (docker-compose) + **Prisma 6**. The schema is in `prisma/schema.prisma`.
 - `src/server/ledger.ts`: every write is a Prisma transaction. Stock and debt decrements are guarded, abonos run with Serializable isolation, and each business gets its own sequential transaction numbers. When Postgres aborts a transaction because of a concurrent write, it is retried automatically (`runTx`). Purchases that restock inventory split their total across the products and update each product's cost as a weighted average.
-- `src/server/queries.ts`: read models for the pages. Totals and the Deudas and Inicio summaries are aggregated in SQL. Balance lists are paged. Client and supplier pickers search the server (`GET /api/clients?q=`), and only the sale, quote and expense pages load the product catalog. Name and description search uses `pg_trgm` GIN indexes. `src/app/api/*` holds the JSON endpoints, validated with Zod (`src/lib/validators.ts`).
+- `src/server/queries/`: read models for the pages, one file per domain (products, contacts, balance, debts, home, quotes, search, settings, reports), all imported from `@/server/queries`. Totals, reports and the Debts and Home summaries are aggregated in SQL. Balance, debt detail, quotes and contact lists are paged, and product search uses keyset paging. Client and supplier pickers search the server (`GET /api/clients?q=`), and only the sale, quote and expense pages load the product catalog. Name and description search uses `pg_trgm` GIN indexes. `src/app/api/*` holds the JSON endpoints, validated with Zod (`src/lib/validators.ts`).
 - **Languages**: English (default), Spanish and Portuguese, with [next-intl](https://next-intl.dev).
   - Each user's choice is saved on their account (Configuración → Cuenta → Language). Before login it is kept in the `bm_locale` cookie (picker on the login and sign-up pages), with the browser language as the fallback.
   - Texts live in `messages/<locale>/<namespace>.json`. A test checks that every language has the same keys and valid ICU syntax.
@@ -108,8 +108,9 @@ Docker image (Next.js standalone, non-root), `docker-compose.prod.yml` (app + Po
 ### Users, tenancy and security
 
 - `User` → `Membership` (role `OWNER` / `ADMIN` / `EMPLOYEE`) → `Business`. **Every record** (clients, suppliers, products, transactions, debts, quotes, categories, images) belongs to a business, and every query is scoped to the user's active business.
-- Accounts created by a team owner must choose a new password on first login (`/changePassword`). Until they do, the API answers `403 PASSWORD_CHANGE_REQUIRED`.
-- Passwords are hashed with scrypt (`node:crypto`). Sessions use a random token in an httpOnly, SameSite=Lax cookie, and only its SHA-256 is stored. Changing your password signs out your other devices, and expired sessions are cleaned up. Mutation endpoints accept JSON only (CSRF defense).
+- Accounts created by a team owner must choose a new password on first login (`/change-password`). Until they do, the API answers `403 PASSWORD_CHANGE_REQUIRED`.
+- Passwords are hashed with scrypt (`node:crypto`). Sessions use a random token in an httpOnly, SameSite=Lax cookie, and only its SHA-256 is stored. Sessions last 30 days after the last visit (sliding expiry). Changing your password signs out your other devices. Mutation endpoints accept JSON only (CSRF defense), with a 1 MB body limit.
+- Housekeeping runs daily inside the server (`src/server/maintenance.ts`): expired sessions, used sign-in tokens, stale rate-limit rows, photos never attached to a product, and activity-log entries older than `AUDIT_RETENTION_DAYS`. Run it by hand with `npm run maintenance`.
 - Login is rate-limited per client and per account. `X-Forwarded-For` is trusted only when `TRUST_PROXY=1`. The limiter lives in memory, so if you run several instances you'll need a shared store such as Redis.
 - Permissions:
   - Employees can record sales, expenses and abonos.

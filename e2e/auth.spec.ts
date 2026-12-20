@@ -44,7 +44,7 @@ test("forgot password answers the same for known and unknown emails", async ({ p
   await owner.api.dispose();
   /** Submits the form and returns the visible confirmation, with the email itself masked out. */
   async function submit(email: string) {
-    await page.goto("/forgotPassword");
+    await page.goto("/forgot-password");
     await page.getByLabel("Email").fill(email);
     const response = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/api/auth/"));
     await page.locator("form button[type=submit]").click();
