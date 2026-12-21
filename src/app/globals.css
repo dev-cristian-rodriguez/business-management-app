@@ -11,6 +11,12 @@
   --color-brand: #ffd23f;
   --color-brand-strong: #f5c211;
   --color-brand-soft: #fff6d6;
+  /* Mobile top bar: yellow in light mode; a dark card with a yellow avatar in dark mode. */
+  --color-bar: #ffd23f;
+  --color-bar-ink: #16212e;
+  --color-bar-line: transparent;
+  --color-bar-avatar: #ffffff;
+  --color-bar-avatar-ink: #16212e;
   --color-ink: #16212e;
   --color-ink-soft: #2a3746;
   --color-muted: #5f6c7b;
@@ -74,6 +80,11 @@
   [data-theme="dark"] {
     color-scheme: dark;
     --color-brand-soft: rgb(255 210 63 / 0.14);
+    --color-bar: #141c26;
+    --color-bar-ink: #e7ecf2;
+    --color-bar-line: #243041;
+    --color-bar-avatar: #ffd23f;
+    --color-bar-avatar-ink: #16212e;
     --color-ink: #e7ecf2;
     --color-ink-soft: #c5cfda;
     --color-muted: #9ba7b4;
@@ -102,6 +113,11 @@
     [data-theme="system"] {
       color-scheme: dark;
       --color-brand-soft: rgb(255 210 63 / 0.14);
+      --color-bar: #141c26;
+      --color-bar-ink: #e7ecf2;
+      --color-bar-line: #243041;
+      --color-bar-avatar: #ffd23f;
+      --color-bar-avatar-ink: #16212e;
       --color-ink: #e7ecf2;
       --color-ink-soft: #c5cfda;
       --color-muted: #9ba7b4;

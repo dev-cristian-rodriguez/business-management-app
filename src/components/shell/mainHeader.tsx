@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { BusinessSwitcher } from "./businessSwitcher";
 
 /**
- * Top of the main sections. Mobile: yellow bar with business switcher and search.
+ * Top of the main sections. Mobile: brand bar (yellow; dark in dark mode, see --color-bar) with business switcher and search.
  * Desktop: page title (+ optional subtitle) and the page's actions; search lives in the top bar.
  */
 export function MainHeader({
@@ -28,13 +28,13 @@ export function MainHeader({
   const tCommon = useTranslations("common");
   return (
     <>
-      <header className="sticky top-0 z-30 bg-brand md:hidden print:hidden">
+      <header className="sticky top-0 z-30 border-b border-bar-line bg-bar text-bar-ink md:hidden print:hidden">
         <div className="flex h-[72px] items-center gap-2 px-4">
           <div className="min-w-0 flex-1">
             <BusinessSwitcher variant="bar" />
           </div>
           {actions}
-          <Link href="/search" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5" aria-label={tCommon("search")}>
+          <Link href="/search" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-bar-ink/10" aria-label={tCommon("search")}>
             <Search size={24} strokeWidth={2.25} />
           </Link>
         </div>

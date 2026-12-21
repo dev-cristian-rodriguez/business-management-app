@@ -50,8 +50,8 @@ export function BusinessSwitcher({ variant }: { variant: "bar" | "sidebar" | "co
       >
         <span
           className={cn(
-            "flex shrink-0 items-center justify-center text-ink",
-            variant === "bar" ? "h-11 w-11 rounded-full bg-card shadow-sm" : "h-9 w-9 rounded-lg bg-brand text-[#16212e]",
+            "flex shrink-0 items-center justify-center",
+            variant === "bar" ? "h-11 w-11 rounded-full bg-bar-avatar text-bar-avatar-ink shadow-sm" : "h-9 w-9 rounded-lg bg-brand text-[#16212e]",
           )}
         >
           <span className="text-[13px] font-bold">{session.business.name.slice(0, 2).toUpperCase()}</span>
@@ -62,7 +62,7 @@ export function BusinessSwitcher({ variant }: { variant: "bar" | "sidebar" | "co
             <span className={cn("truncate font-bold leading-tight", variant === "bar" ? "text-[17px]" : "text-[14.5px]")}>{session.business.name}</span>
             <ChevronDown size={variant === "bar" ? 18 : 15} className="shrink-0" />
           </span>
-          <span className={cn("block truncate", variant === "bar" ? "text-sm text-ink/70" : "text-xs text-muted")}>{tc(`role.${session.role}`)}</span>
+          <span className={cn("block truncate", variant === "bar" ? "text-sm text-bar-ink/70" : "text-xs text-muted")}>{tc(`role.${session.role}`)}</span>
         </span>
         )}
       </button>
