@@ -140,7 +140,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                   <Tr key={it.id}>
                     <Td>
                       <div className="flex min-w-0 items-center gap-3">
-                        <ProductThumb imageId={it.imageId} name={it.name} size="sm" />
+                        <ProductThumb imageId={it.imageId} icon={it.icon} name={it.name} size="sm" />
                         <span className="truncate font-medium">{it.name}</span>
                       </div>
                     </Td>
@@ -175,7 +175,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
             <ul className="divide-y divide-line border-t border-line">
               {t.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 px-5 py-3">
-                  <ProductThumb imageId={it.imageId} name={it.name} size="sm" />
+                  <ProductThumb imageId={it.imageId} icon={it.icon} name={it.name} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{it.name}</p>
                     <p className="text-sm text-muted tnum">

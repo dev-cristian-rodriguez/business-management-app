@@ -231,6 +231,8 @@ model Product {
   favorite          Boolean     @default(false)
   imageId           String?     @unique
   image             StoredFile? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  /// Icon key (src/lib/catalog.ts PRODUCT_ICONS) shown without a photo; null = guessed from the name.
+  icon              String?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 

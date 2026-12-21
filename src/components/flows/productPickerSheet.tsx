@@ -51,7 +51,7 @@ function PickerBody({ onPick, tracked }: { onPick: (p: ProductDTO) => void; trac
         {search.items.map((p) => (
           <li key={p.id}>
             <button type="button" onClick={() => onPick(p)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-surface">
-              <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
+              <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{p.name}</span>
                 <span className="block text-xs text-muted">

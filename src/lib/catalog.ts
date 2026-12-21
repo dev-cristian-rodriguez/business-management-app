@@ -27,6 +27,18 @@ export const DEFAULT_EXPENSE_CATEGORIES: { key: string; icon: string; isPurchase
   { key: "other", icon: "receipt" },
 ];
 export const CATEGORY_ICONS = ["package", "home", "users", "zap", "truck", "wrench", "megaphone", "armchair", "briefcase", "landmark", "receipt", "utensils", "fuel", "phone", "shield"] as const;
+/** Icons a product can show instead of a photo (lucide keys, mapped in src/components/productThumb.tsx). */
+export const PRODUCT_ICONS = [
+  "package", "boxes", "shopping-bag", "gift", "tag",
+  "egg", "egg-fried", "bird", "drumstick", "beef", "ham", "fish", "milk",
+  "wheat", "bean", "sprout", "leaf", "flower", "carrot", "apple", "banana", "citrus", "grape", "cherry",
+  "croissant", "cake-slice", "cookie", "candy", "pizza", "sandwich", "soup", "utensils",
+  "coffee", "cup-soda", "beer", "wine",
+  "paw-print", "bone", "tractor", "shovel",
+  "pill", "syringe", "spray-can", "sparkles", "scissors", "shirt",
+  "wrench", "hammer", "lightbulb", "smartphone", "book",
+] as const;
+export type ProductIcon = (typeof PRODUCT_ICONS)[number];
 
 /** Business types offered at sign-up; labels: messages `catalog.businessType.<key>` (stored as the translated label). */
 export const BUSINESS_TYPES = ["corner_store", "minimarket", "butcher", "poultry", "restaurant", "bakery", "clothing", "pharmacy", "hardware", "beauty", "services", "other"] as const;

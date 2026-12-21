@@ -22,6 +22,7 @@ export const productSelect = {
   stockQty: true,
   lowStockThreshold: true,
   imageId: true,
+  icon: true,
   favorite: true,
   taxRate: true,
   updatedAt: true,

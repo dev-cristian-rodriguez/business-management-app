@@ -77,7 +77,7 @@ export async function getTransaction(businessId: string, id: string) {
       supplier: { select: { id: true, name: true, phone: true } },
       category: { select: { name: true, icon: true } },
       createdBy: { select: { name: true } },
-      items: { include: { product: { select: { imageId: true } } } },
+      items: { include: { product: { select: { imageId: true, icon: true } } } },
       payments: true,
       debt: { include: { payments: { orderBy: { occurredAt: "desc" } } } },
       debtPayments: { include: { debt: { select: { description: true, transaction: { select: { id: true, number: true } } } } } },
@@ -85,7 +85,7 @@ export async function getTransaction(businessId: string, id: string) {
     },
   });
   if (!t) return null;
-  const items = t.items.map((i) => ({ ...i, quantity: n(i.quantity), imageId: i.product?.imageId ?? null }));
+  const items = t.items.map((i) => ({ ...i, quantity: n(i.quantity), imageId: i.product?.imageId ?? null, icon: i.product?.icon ?? null }));
   const profit = t.origin === "SALE" ? items.reduce((s, i) => s + i.subtotal - Math.round(i.quantity * i.unitCost), 0) - t.discount : null;
   return { ...t, items, profit };
 }

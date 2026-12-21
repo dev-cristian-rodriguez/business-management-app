@@ -19,7 +19,7 @@ export function ProductCard({ p, qty, onQty }: { p: ProductDTO; qty: number; onQ
   const out = p.trackStock && p.stockQty <= 0;
   return (
     <li className={cn("flex gap-3 rounded-2xl border bg-card p-3 transition", qty > 0 ? "border-ink shadow-card" : "border-line-strong/70", out && "opacity-60")}>
-      <ProductThumb imageId={p.imageId} name={p.name} size="lg" />
+      <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <p className="min-w-0 flex-1 truncate text-[16px] font-medium">{p.name}</p>

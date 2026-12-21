@@ -49,7 +49,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <FlowHeader title={p.name} back="/inventory" />
       <div className="space-y-4 px-4 pb-8 pt-4 md:space-y-6 md:px-0">
         <Card className="flex flex-wrap items-center gap-4 p-4 md:p-6">
-          <ProductThumb imageId={p.imageId} name={p.name} category={p.category} size="lg" />
+          <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} category={p.category} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xl font-bold">{p.name}</p>
             <p className="mt-0.5 text-lg text-ink-soft tnum">

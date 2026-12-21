@@ -80,7 +80,7 @@ export default async function SearchPage({
                     href={`/inventory?q=${encodeURIComponent(p.name)}`}
                     className="flex items-center gap-3 px-4 py-3 hover:bg-surface/70"
                   >
-                    <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
+                    <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="sm" />
                     <span className="min-w-0 flex-1 truncate font-medium">
                       {p.name}
                     </span>
@@ -117,6 +117,7 @@ export default async function SearchPage({
                           <div className="flex min-w-0 items-center gap-3">
                             <ProductThumb
                               imageId={p.imageId}
+                              icon={p.icon}
                               name={p.name}
                               size="sm"
                             />

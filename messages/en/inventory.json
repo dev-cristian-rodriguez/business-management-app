@@ -133,7 +133,13 @@
     "favoriteHint": "Pinned at the top of the sale screen.",
     "sectionDetails": "Details",
     "sectionPricing": "Price and stock",
-    "sectionExtra": "More options"
+    "sectionExtra": "More options",
+    "icon": "Product icon",
+    "iconHint": "Shown in place of a photo across the app.",
+    "iconHintAuto": "Automatic: picked from the name. Choose one to set it yourself.",
+    "iconHintPhoto": "The photo is shown while the product has one.",
+    "chooseIcon": "Choose icon",
+    "iconAuto": "Automatic"
   },
   "table": {
     "product": "Product",

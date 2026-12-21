@@ -127,7 +127,7 @@ export async function DesktopDashboard({ home, dash, due, canSkip, today }: { ho
                 {home.lowStock.map((p) => (
                   <li key={p.id}>
                     <Link href={`/inventory/${p.id}/history`} className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface">
-                      <ProductThumb imageId={p.imageId} name={p.name} category={p.category} size="sm" />
+                      <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} category={p.category} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{p.name}</span>
                         <span className="block text-xs text-muted tnum">{t("dashboard.lowStock.threshold", { qty: fmt.qty(p.lowStockThreshold) })}</span>

@@ -31,7 +31,7 @@ export function CartStep({ mode, cart, onBack, onNext }: { mode: Mode; cart: Car
             return (
               <li key={l.productId} className="py-5">
                 <div className="flex items-center gap-3">
-                  <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
+                  <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="sm" />
                   <p className="min-w-0 flex-1 truncate text-[16px]">{p.name}</p>
                   <button type="button" onClick={() => cart.remove(l.productId)} className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-expense/70 text-expense hover:bg-expense-soft" aria-label={t("confirm.removeItem", { name: p.name })}>
                     <Trash2 size={18} />

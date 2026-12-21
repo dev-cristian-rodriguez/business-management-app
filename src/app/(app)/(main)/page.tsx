@@ -154,7 +154,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
               {h.lowStock.map((p) => (
                 <Link key={p.id} href="/inventory?filter=low" className="flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-card">
-                  <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
+                  <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.name}</p>
                     <p className="text-xs font-semibold text-expense">{p.stockQty <= 0 ? t("lowStock.outOfStock") : t("lowStock.left", { qty: fmt.qty(p.stockQty) })}</p>

@@ -1,17 +1,18 @@
 "use client";
 
 import type { ProductUnit } from "@prisma/client";
-import { Camera, ImagePlus, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Trash2, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useFmt } from "@/i18n/client";
-import { UNIT_DECIMALS, UNITS } from "@/lib/catalog";
+import { PRODUCT_ICONS, UNIT_DECIMALS, UNITS, type ProductIcon } from "@/lib/catalog";
 import { isTaxRate, TAX_RATES, type TaxRate } from "@/lib/tax";
 import { BarcodeScanButton } from "../barcodeScanner";
 import { send } from "@/lib/clientApi";
 import { FEATURES } from "@/lib/features";
 import { ComingSoon } from "../ui/comingSoon";
+import { PRODUCT_ICON, ProductThumb } from "../productThumb";
 import type { ProductDTO } from "@/server/queries";
 import { useApp } from "../shell/appProvider";
 import { Button, Card, cn, ErrorText, Field, inputClass, StickyFooter } from "../ui/core";
@@ -56,6 +57,8 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
   const [taxRate, setTaxRate] = useState<TaxRate>(isTaxRate(product?.taxRate) ? product.taxRate : 0);
   const [favorite, setFavorite] = useState(product?.favorite ?? false);
   const [imageId, setImageId] = useState<string | null>(product?.imageId ?? null);
+  const [icon, setIcon] = useState<ProductIcon | null>(() => (product?.icon && product.icon in PRODUCT_ICON ? (product.icon as ProductIcon) : null));
+  const [pickIcon, setPickIcon] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +103,7 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
       costPrice: costPrice ?? 0,
       lowStockThreshold: parseQty(threshold, decimals) ?? 0,
       imageId,
+      icon,
       taxRate,
       favorite,
     };
@@ -185,6 +189,17 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
               <input ref={file} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
             </Card>
           )}
+
+          <Card className="order-1 flex items-center gap-4 p-4 md:order-none md:bg-surface/50 md:shadow-none">
+            <ProductThumb imageId={null} icon={icon} name={name || "?"} category={category} size="lg" />
+            <div className="flex-1">
+              <p className="font-semibold">{t("form.icon")}</p>
+              <p className="text-sm text-muted">{imageId ? t("form.iconHintPhoto") : icon ? t("form.iconHint") : t("form.iconHintAuto")}</p>
+              <Button size="sm" variant="soft" className="mt-2" onClick={() => setPickIcon(true)}>
+                {t("form.chooseIcon")}
+              </Button>
+            </div>
+          </Card>
 
           <div className="order-2 md:order-none">
             <Field label={t("form.name")} required>
@@ -296,6 +311,22 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
         </div>
       </StickyFooter>
 
+      <Sheet open={pickIcon} onClose={() => setPickIcon(false)} title={t("form.chooseIcon")} subtitle={t("form.iconHint")}>
+        <div className="grid grid-cols-6 gap-2 pt-2 sm:grid-cols-8">
+          <IconOption selected={icon === null} label={t("form.iconAuto")} onClick={() => (setIcon(null), setPickIcon(false))}>
+            <Wand2 size={20} />
+          </IconOption>
+          {PRODUCT_ICONS.map((key) => {
+            const I = PRODUCT_ICON[key];
+            return (
+              <IconOption key={key} selected={icon === key} label={key.replace(/-/g, " ")} onClick={() => (setIcon(key), setPickIcon(false))}>
+                <I size={20} strokeWidth={1.8} />
+              </IconOption>
+            );
+          })}
+        </div>
+      </Sheet>
+
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title={t("form.deleteTitle")}>
         <p className="text-[15px] text-muted">{t("form.deleteBody")}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -308,5 +339,20 @@ export function ProductForm({ product }: { product?: EditableProduct }) {
         </div>
       </Sheet>
     </div>
+  );
+}
+
+function IconOption({ selected, label, onClick, children }: { selected: boolean; label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={selected}
+      title={label}
+      className={cn("flex h-12 items-center justify-center rounded-xl border-2 transition", selected ? "border-ink bg-brand-soft" : "border-line hover:border-line-strong")}
+    >
+      {children}
+    </button>
   );
 }

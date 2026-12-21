@@ -36,7 +36,7 @@ export function RestockSection({ lines, onChange, onUseEstimate }: { lines: Rest
       <div className="mt-3 space-y-3">
         {lines.map((r, i) => (
           <div key={r.product.id} className="flex flex-wrap items-center gap-2">
-            <ProductThumb imageId={r.product.imageId} name={r.product.name} size="sm" />
+            <ProductThumb imageId={r.product.imageId} icon={r.product.icon} name={r.product.name} size="sm" />
             <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{r.product.name}</p>
             <Stepper size="sm" value={r.quantity} min={0} decimals={UNIT_DECIMALS[r.product.unit]} label={tCommon("quantity")} onChange={(n) => onChange(lines.map((x, j) => (j === i ? { ...x, quantity: n } : x)))} />
             <button type="button" onClick={() => onChange(lines.filter((_, j) => j !== i))} className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-surface" aria-label={tCommon("remove")}>

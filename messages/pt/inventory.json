@@ -133,7 +133,13 @@
     "favoriteHint": "Fica fixo no topo da tela de venda.",
     "sectionDetails": "Detalhes",
     "sectionPricing": "Preço e estoque",
-    "sectionExtra": "Mais opções"
+    "sectionExtra": "Mais opções",
+    "icon": "Ícone do produto",
+    "iconHint": "Aparece no lugar de uma foto em todo o app.",
+    "iconHintAuto": "Automático: escolhido pelo nome. Escolha um para defini-lo você mesmo.",
+    "iconHintPhoto": "Enquanto o produto tiver foto, a foto é exibida.",
+    "chooseIcon": "Escolher ícone",
+    "iconAuto": "Automático"
   },
   "table": {
     "product": "Produto",

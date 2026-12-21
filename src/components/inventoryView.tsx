@@ -184,7 +184,7 @@ export function InventoryView({
                   onClick={() => open(p)}
                   className="flex w-full gap-3 rounded-2xl border border-line-strong/70 bg-card p-3 text-left transition hover:border-ink/30 hover:shadow-card"
                 >
-                  <ProductThumb imageId={p.imageId} name={p.name} size="lg" />
+                  <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="lg" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start gap-2">
                       <span className="min-w-0 flex-1 truncate text-[17px] font-medium">{p.name}</span>
@@ -294,7 +294,7 @@ export function InventoryView({
                   {UNIT_DECIMALS[selected.unit] ? ` / ${tc(`unitShort.${selected.unit}`)}` : ""}
                 </p>
               </div>
-              <ProductThumb imageId={selected.imageId} name={selected.name} category={selected.category} />
+              <ProductThumb imageId={selected.imageId} icon={selected.icon} name={selected.name} category={selected.category} />
             </div>
             <div className="mt-3 hidden md:block">
               <StatusPill status={stockStatus(selected)} />

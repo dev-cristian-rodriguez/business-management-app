@@ -29,7 +29,7 @@ export default async function ProductHistoryPage({ params }: { params: Promise<{
       <FlowHeader title={t("history.title")} back="/inventory" />
       <div className="px-4 pb-8 pt-4 md:px-0">
         <Card className="flex items-center gap-4 p-4 md:p-5">
-          <ProductThumb imageId={p.imageId} name={p.name} category={p.category} />
+          <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} category={p.category} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-bold">{p.name}</p>
             <p className="text-muted tnum">{fmt.cop(p.salePrice)}</p>

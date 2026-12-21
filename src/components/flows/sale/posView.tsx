@@ -204,7 +204,7 @@ export function PosView({ mode, initialPage, cart, co, initialClient, backHref }
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <ProductThumb imageId={p.imageId} name={p.name} />
+                        <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} />
                         <div className="flex flex-col items-end gap-1">
                           {qty > 0 ? (
                             <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-inverse px-2 text-xs font-bold text-white tnum" aria-label={t("pos.inCart", { qty: fmt.qty(qty) })}>
@@ -266,7 +266,7 @@ export function PosView({ mode, initialPage, cart, co, initialClient, backHref }
                   return (
                     <li key={l.productId} className="py-3.5">
                       <div className="flex items-start gap-3">
-                        <ProductThumb imageId={p.imageId} name={p.name} size="sm" />
+                        <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} size="sm" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold">{p.name}</p>
                           <p className="text-xs text-muted tnum">

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Custom messages are keys of the `errors` namespace (translated in src/lib/http.ts).
-import { CATEGORY_ICONS, PAYMENT_METHODS, UNITS } from "./catalog";
+import { CATEGORY_ICONS, PAYMENT_METHODS, PRODUCT_ICONS, UNITS } from "./catalog";
 import { isDateKey, isTime } from "./dates";
 
 const MAX_COP = 2_000_000_000;
@@ -96,6 +96,8 @@ export const productSchema = z.object({
   stockQty: qty0.default(0),
   lowStockThreshold: qty0.default(0),
   imageId: optId,
+  /** Icon shown when there is no photo; null = guessed from the name/category. */
+  icon: z.enum(PRODUCT_ICONS).nullable().optional(),
   /** IVA % included in the price (Colombia: 0, 5 or 19). */
   taxRate: z.union([z.literal(0), z.literal(5), z.literal(19)]).default(0),
   favorite: z.boolean().default(false),

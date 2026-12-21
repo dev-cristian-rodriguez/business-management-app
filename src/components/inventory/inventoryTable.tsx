@@ -80,7 +80,7 @@ export function InventoryTable({
             <tr key={p.id} onClick={() => onOpen(p)} className="group cursor-pointer border-b border-line/70 transition last:border-0 hover:bg-surface/70">
               <Td>
                 <div className="flex min-w-0 items-center gap-3">
-                  <ProductThumb imageId={p.imageId} name={p.name} category={p.category} size="sm" />
+                  <ProductThumb imageId={p.imageId} icon={p.icon} name={p.name} category={p.category} size="sm" />
                   <div className="min-w-0">
                     {/* The real control for keyboards and screen readers; the row click is a mouse shortcut. */}
                     <button
