@@ -80,7 +80,7 @@ export function CheckoutSecondary({ mode, co, compact, initialClient, totals = t
   const tCommon = useTranslations("common");
   const fmt = useFmt();
   const [more, setMore] = useState(false);
-  const { quote, today, date, status, total, subtotal, disc } = co;
+  const { quote, today, status, total, subtotal, disc } = co;
   const credit = status === "CREDIT" && !quote;
   return (
     <>
@@ -102,7 +102,7 @@ export function CheckoutSecondary({ mode, co, compact, initialClient, totals = t
 
       {credit ? (
         <Field label={t("checkout.dueDate")} hint={t("checkout.dueDateHint")}>
-          <input type="date" className={inputClass} value={co.dueDate} min={date} onChange={(e) => co.setDueDate(e.target.value)} />
+          <input type="date" className={inputClass} value={co.dueDate} onChange={(e) => co.setDueDate(e.target.value)} />
         </Field>
       ) : null}
 

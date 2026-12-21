@@ -172,7 +172,7 @@ function ExpenseForm({ lookups, initialSupplier, initialDebt, defaultDate, onQue
 
           {status === "CREDIT" ? (
             <Field label={t("flow.dueDate")} hint={t("flow.dueDateHint")}>
-              <input type="date" className={inputClass} value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
+              <input type="date" className={inputClass} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </Field>
           ) : null}
 
