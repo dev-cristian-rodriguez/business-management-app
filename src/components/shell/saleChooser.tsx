@@ -10,14 +10,14 @@ export function SaleChooser({ open, opts, onClose }: { open: boolean; opts: { cl
   const qs = new URLSearchParams({ ...(opts.clientId ? { client: opts.clientId } : {}), ...(opts.debt ? { debt: "1" } : {}) }).toString();
   const items = [
     {
-      href: `/sales/new?type=productos${qs ? `&${qs}` : ""}`,
+      href: `/sales/new?type=products${qs ? `&${qs}` : ""}`,
       title: t("products.title"),
       body: t("products.body"),
       icon: <ShoppingBasket size={30} className="text-amber-700" />,
       bg: "bg-brand-soft",
     },
     {
-      href: `/sales/new?type=libre${qs ? `&${qs}` : ""}`,
+      href: `/sales/new?type=free${qs ? `&${qs}` : ""}`,
       title: t("free.title"),
       body: t("free.body"),
       icon: <Banknote size={30} className="text-income" />,
