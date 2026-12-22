@@ -53,15 +53,8 @@
     "successTitle": "E-mail confirmado",
     "successBody": "Obrigado! Seu endereço de e-mail foi verificado.",
     "failTitle": "Não conseguimos confirmar seu e-mail",
-    "failBody": "O link é inválido, já foi usado ou expirou. Entre na sua conta e use “Reenviar e-mail” no aviso para receber um novo.",
+    "failBody": "O link é inválido, já foi usado ou expirou. Você pode continuar usando o app normalmente.",
     "openApp": "Ir para o app"
-  },
-  "banner": {
-    "message": "Confirme seu e-mail: enviamos um link para {email}.",
-    "resend": "Reenviar e-mail",
-    "sending": "Enviando...",
-    "sent": "E-mail enviado. Confira sua caixa de entrada.",
-    "dismiss": "Fechar"
   },
   "terms": {
     "accept": "Aceito os <terms>Termos de Serviço</terms> e a <privacy>Política de Privacidade</privacy> e autorizo o tratamento dos meus dados pessoais."

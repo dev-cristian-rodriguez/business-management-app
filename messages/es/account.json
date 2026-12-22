@@ -53,15 +53,8 @@
     "successTitle": "Correo confirmado",
     "successBody": "¡Gracias! Tu correo quedó verificado.",
     "failTitle": "No pudimos confirmar tu correo",
-    "failBody": "El enlace no es válido, ya se usó o venció. Inicia sesión y usa “Reenviar correo” en el aviso para recibir uno nuevo.",
+    "failBody": "El enlace no es válido, ya se usó o venció. Puedes seguir usando la app con normalidad.",
     "openApp": "Ir a la app"
-  },
-  "banner": {
-    "message": "Confirma tu correo: te enviamos un enlace a {email}.",
-    "resend": "Reenviar correo",
-    "sending": "Enviando...",
-    "sent": "Correo enviado. Revisa tu bandeja de entrada.",
-    "dismiss": "Cerrar"
   },
   "terms": {
     "accept": "Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>, y autorizo el tratamiento de mis datos personales."
