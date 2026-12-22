@@ -19,7 +19,7 @@ export const POST = route(async (req) => {
     return u;
   });
   await createSession(user.id);
-  // Usage isn't blocked while unverified; the app shows a banner until the link is opened.
+  // Usage isn't blocked while unverified, and the app doesn't ask for it.
   after(() => sendVerificationEmail(user).catch((e) => console.error("[register] verification email failed", e)));
   return ok({ ok: true }, 201);
 });

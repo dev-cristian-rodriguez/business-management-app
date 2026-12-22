@@ -50,14 +50,7 @@
     "note": "Note"
   },
   "overdue": {
-    "title": "Overdue and old debts",
-    "summary": "{count, plural, one {# debt} other {# debts}} · {amount}",
-    "reminder": "Hi {name}, this is {business}. Just a friendly reminder that your balance of {amount} was due on {date}. Thank you!",
-    "badgeDue": "Overdue · {date}",
-    "badgeOld": "No due date · {days} days",
-    "remind": "Send a WhatsApp reminder to {name}",
-    "showAll": "Show all ({count})",
-    "showLess": "Show less"
+    "remind": "Send a WhatsApp reminder to {name}"
   },
   "dueDate": {
     "title": "Due date",

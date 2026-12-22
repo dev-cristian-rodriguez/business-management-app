@@ -76,7 +76,7 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: schema vali
 | **Balance** | `/balance` | Day, week, month, year or custom range. Income and expense lists, a summary (payment methods, expense categories, top products, gross profit) and CSV export. |
 | **New sale** | `/sales/new` | Product sale (cart with quantity steppers, decimal quantities for kg/lb) or free sale, discount in % or $, **split payments** (cash, card, transfer, Nequi, Daviplata, other), paid or on credit, client, date and notes. Stock is deducted in the same database transaction. |
 | **New expense** | `/expenses/new` | Editable categories. Purchase categories can **restock inventory**. Paid or on credit, with suppliers. Any expense can be marked "Repeat". |
-| **Debts** | `/debts` | Receivables and payables per contact, **payments (abonos)** applied FIFO or to one specific debt, due dates, overdue and old debts with WhatsApp/SMS reminders, and CSV export. The detail page is paged. |
+| **Debts** | `/debts` | Receivables and payables per contact, **payments (abonos)** applied FIFO or to one specific debt, due dates, an overdue total, WhatsApp/SMS reminders, and CSV export. The detail page is paged. |
 | **Inventory** | `/inventory` | Products with units (unit, kg, g, lb, L, mL, m, box, pack, service), cost and price, IVA rate, low-stock alerts, stock adjustments with a history, favorites and CSV export. |
 | **Customers / Suppliers** | `/clients`, `/suppliers` | Contacts with their debts, purchase history and, for customers, an optional credit limit. |
 | **Quotes** | `/quotes` | Quotes that you can print, share, or convert into a sale. |

@@ -50,14 +50,7 @@
     "note": "Observação"
   },
   "overdue": {
-    "title": "Dívidas vencidas e antigas",
-    "summary": "{count, plural, one {# dívida} other {# dívidas}} · {amount}",
-    "reminder": "Olá {name}, aqui é {business}. Lembramos que o seu saldo de {amount} venceu em {date}. Muito obrigado!",
-    "badgeDue": "Vencida · {date}",
-    "badgeOld": "Sem vencimento · {days} dias",
-    "remind": "Enviar lembrete por WhatsApp para {name}",
-    "showAll": "Ver todas ({count})",
-    "showLess": "Ver menos"
+    "remind": "Enviar lembrete por WhatsApp para {name}"
   },
   "dueDate": {
     "title": "Vencimento",
