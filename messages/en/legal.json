@@ -102,7 +102,8 @@
           "Account data: name, email address, password (stored only as an irreversible hash), language preference, and the dates you accepted these documents and verified your email.",
           "Business data: business name, type, phone, address and tax ID, plus the records you enter (sales, expenses, debts, products, quotes, cash closings).",
           "Third-party data you record: names, phones, emails, ID numbers and notes about your clients and suppliers.",
-          "Technical data: session identifiers, the browser's user agent, and IP addresses used to protect the Service against abuse (for example, limiting login attempts)."
+          "Technical data: session identifiers, the browser's user agent, and IP addresses used to protect the Service against abuse (for example, limiting login attempts).",
+          "Usage statistics: pages visited, referring site, approximate location, device type, operating system and browser. We use them to understand and improve the Service. They are processed by Vercel Web Analytics without cookies, and we remove search text, links' security codes and record identifiers before sending them."
         ]
       },
       {

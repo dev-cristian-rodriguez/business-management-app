@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { ServiceWorkerRegister } from "@/components/swRegister";
+import { WebAnalytics } from "@/components/webAnalytics";
 import { LOCALE_TAG } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/provider";
 import { getUiLocale } from "@/i18n/server";
@@ -33,6 +34,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <I18nProvider>{children}</I18nProvider>
         <ServiceWorkerRegister />
+        {/* `VERCEL` is set by the platform; its script does not exist in dev or on Docker hosts. */}
+        {process.env.VERCEL && <WebAnalytics />}
       </body>
     </html>
   );
