@@ -102,7 +102,8 @@
           "Datos de la cuenta: nombre, correo electrónico, contraseña (guardada solo como un hash irreversible), idioma preferido y las fechas en que aceptaste estos documentos y verificaste tu correo.",
           "Datos del negocio: nombre, tipo, teléfono, dirección y NIT del negocio, además de los registros que ingresas (ventas, gastos, deudas, productos, cotizaciones, cierres de caja).",
           "Datos de terceros que registras: nombres, teléfonos, correos, números de documento y notas sobre tus clientes y proveedores.",
-          "Datos técnicos: identificadores de sesión, el agente de usuario del navegador y las direcciones IP usadas para proteger el Servicio contra abusos (por ejemplo, limitar los intentos de inicio de sesión)."
+          "Datos técnicos: identificadores de sesión, el agente de usuario del navegador y las direcciones IP usadas para proteger el Servicio contra abusos (por ejemplo, limitar los intentos de inicio de sesión).",
+          "Estadísticas de uso: páginas visitadas, sitio de procedencia, ubicación aproximada, tipo de dispositivo, sistema operativo y navegador. Las usamos para entender y mejorar el Servicio. Las procesa Vercel Web Analytics sin cookies, y antes de enviarlas quitamos los textos de búsqueda, los códigos de seguridad de los enlaces y los identificadores de los registros."
         ]
       },
       {

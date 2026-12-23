@@ -165,7 +165,13 @@ The `X-Powered-By` header is disabled.
 
 If you add a third-party service (analytics, Sentry, an S3 or CDN domain for images), extend the CSP in `next.config.ts`, or the browser will block it. Your reverse proxy shouldn't add a second, conflicting CSP. Once you're sure every subdomain is HTTPS, consider submitting the domain to the HSTS preload list.
 
-## 9. Upgrade checklist
+## 9. Web analytics (Vercel only)
+
+On Vercel, `src/components/webAnalytics.tsx` loads [Vercel Web Analytics](https://vercel.com/docs/analytics), which counts visitors and page views. Turn it on in the project's **Analytics** tab, then redeploy: deployments made before that don't serve the script. It is served from the app's own domain, so the CSP needs no changes. Outside Vercel (development, Docker) nothing is loaded.
+
+`redactUrl` (`src/lib/analytics.ts`) removes query strings and record ids from every URL before it is sent, because they can hold reset tokens, client names or searches. Never put customer or business data in a custom event.
+
+## 10. Upgrade checklist
 
 1. Read the changes since your deployed version. Look especially for new migrations in `prisma/migrations` and new environment variables in `.env.example`.
 2. Back up: `scripts/backupDb.sh`. Confirm that the new file exists and isn't tiny.

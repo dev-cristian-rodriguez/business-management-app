@@ -42,5 +42,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js|offline.html|icons/|.*\\.(?:png|jpg|svg|webp)$).*)"],
+  // `_vercel/` is the platform's own (analytics script and events): never send it to /login.
+  matcher: ["/((?!_vercel/|_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js|offline.html|icons/|.*\\.(?:png|jpg|svg|webp)$).*)"],
 };

@@ -3,7 +3,7 @@ import { getFmt } from "@/i18n/server";
 import { PublicShell } from "./publicShell";
 
 /** Date the legal templates were last revised (YYYY-MM-DD). Update it with every change. */
-export const LEGAL_UPDATED = "2026-12-19";
+export const LEGAL_UPDATED = "2026-12-23";
 
 type Section = { title: string; body: string[] };
 
