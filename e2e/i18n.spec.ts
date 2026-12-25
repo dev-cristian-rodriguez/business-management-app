@@ -26,12 +26,13 @@ test("switching language translates the navigation", async ({ page }) => {
   }
 });
 
-test("language picker on the login page translates it before signing in", async ({ page, context }) => {
+test("language picker on the login page starts in Spanish and translates it before signing in", async ({ page, context }) => {
   await context.clearCookies();
   await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-  await page.getByLabel("Language").selectOption("es");
+  // No saved choice: Spanish, even though the test browser is in English (playwright.config.ts).
   await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
   await page.getByLabel("Idioma").selectOption("en");
   await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  await page.getByLabel("Language").selectOption("es");
+  await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
 });

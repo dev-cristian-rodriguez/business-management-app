@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
-import { LOCALES, NAMESPACES, matchAcceptLanguage } from "@/i18n/config";
+import { LOCALES, NAMESPACES, DEFAULT_LOCALE } from "@/i18n/config";
 import { formatCOP, formatDate, formatQty, formatTime } from "@/lib/format";
 
 type Tree = { [k: string]: string | Tree };
@@ -22,10 +22,8 @@ describe("message catalogs", () => {
 });
 
 describe("locale helpers", () => {
-  it("matches Accept-Language", () => {
-    expect(matchAcceptLanguage("pt-BR,pt;q=0.9,en;q=0.8")).toBe("pt");
-    expect(matchAcceptLanguage("fr-FR,es;q=0.5")).toBe("es");
-    expect(matchAcceptLanguage("de")).toBeNull();
+  it("defaults to Spanish", () => {
+    expect(DEFAULT_LOCALE).toBe("es");
   });
   it("formats per locale (money stays COP)", () => {
     expect([formatCOP(1234567, "en"), formatCOP(1234567, "es"), formatCOP(-80000, "pt")]).toEqual(["$1,234,567", "$1.234.567", "-$80.000"]);
