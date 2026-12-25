@@ -90,15 +90,15 @@ describe("editing transactions", () => {
 });
 
 describe("default text stored in records", () => {
-  it("uses the acting user's language (English when none is given)", async () => {
+  it("uses the acting user's language (Spanish when none is given)", async () => {
     const { actor } = await newBusiness();
     const c = await client(actor, "Ana");
     await createSale(actor, sale({ mode: "free", items: [], amount: 10_000, status: "CREDIT", clientId: c.id }));
-    const free = await createSale({ ...actor, locale: "es" }, sale({ mode: "free", items: [], amount: 5_000 }));
+    const free = await createSale(actor, sale({ mode: "free", items: [], amount: 5_000 }));
     expect(free.description).toBe("Venta libre");
     const { transaction } = await recordDebtPayment({ ...actor, locale: "pt" }, payment({ partyId: c.id, amount: 5_000 }));
     expect(transaction.description).toBe("(50%) Pagamento de Ana");
-    const en = await createSale(actor, sale({ mode: "free", items: [], amount: 1_000 }));
+    const en = await createSale({ ...actor, locale: "en" }, sale({ mode: "free", items: [], amount: 1_000 }));
     expect(en.description).toBe("Quick sale");
   });
 });

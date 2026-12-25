@@ -33,8 +33,8 @@ model User {
   passwordHash       String
   /// Set when someone else chose the password (e.g. a team owner): forced change on next login.
   mustChangePassword Boolean   @default(false)
-  /// UI language: "en" (default), "es", "pt".
-  locale             String    @default("en")
+  /// UI language: "es" (default), "en", "pt".
+  locale             String    @default("es")
   /// Set when the user opened the verification link sent by email.
   emailVerifiedAt    DateTime?
   /// Terms of service + privacy policy accepted at sign-up (Ley 1581 de 2012).

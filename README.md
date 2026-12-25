@@ -1,6 +1,6 @@
 # Business Management
 
-A multi-business ledger in the style of Treinta for any small business (shops, butcher shops, poultry farms, restaurants, services). It tracks **sales, expenses, debts (fiados), inventory, clients, suppliers and quotes**, and supports **user accounts, teams and roles**. The UI is mobile-first with a responsive desktop layout, available in **English (default), Spanish and Portuguese**, with money in COP (`$201,000` / `$201.000`). It runs 100% locally on Next.js + PostgreSQL. No paid SaaS is involved.
+A multi-business ledger in the style of Treinta for any small business (shops, butcher shops, poultry farms, restaurants, services). It tracks **sales, expenses, debts (fiados), inventory, clients, suppliers and quotes**, and supports **user accounts, teams and roles**. The UI is mobile-first with a responsive desktop layout, available in **Spanish (default), English and Portuguese**, with money in COP (`$201,000` / `$201.000`). It runs 100% locally on Next.js + PostgreSQL. No paid SaaS is involved.
 
 ## Quick start
 
@@ -113,8 +113,8 @@ Also:
   - Lists are bounded: Balance, debt detail, quotes, contacts and inventory grow with "See more" (`?limit=`), and product search uses keyset paging.
   - Name and description search uses `pg_trgm` GIN indexes.
 - **API** (`src/app/api/`): JSON route handlers, validated with Zod (`src/lib/validators.ts`), wrapped by `route()` in `src/lib/http.ts`, which turns errors into translated `{ error, code? }` responses. See [docs/API.md](docs/API.md).
-- **Languages**: English (default), Spanish and Portuguese, with [next-intl](https://next-intl.dev).
-  - Each user's choice is saved on their account (Settings → Account → Language). Before login it is kept in the `bm_locale` cookie (picker on the login and sign-up pages), with the browser language as the fallback.
+- **Languages**: Spanish (default), English and Portuguese, with [next-intl](https://next-intl.dev).
+  - Each user's choice is saved on their account (Settings → Account → Language). Before login it is kept in the `bm_locale` cookie (picker on the login and sign-up pages), and Spanish is used until a language is chosen (the browser language is ignored).
   - Texts live in `messages/<locale>/<namespace>.json`.
   - Numbers and dates follow the language: `$1,234,567` / `$1.234.567`, `Dec 07, 2026` / `07 dic 2026`. Money is always COP.
   - API errors are message keys, translated per request.

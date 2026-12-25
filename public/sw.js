@@ -4,7 +4,7 @@
  * - API calls and everything else: always network (financial data must never be stale).
  */
 // Bump on every change to this file: the new worker deletes caches of older versions.
-const VERSION = "bm-v2";
+const VERSION = "bm-v3";
 const STATIC = `${VERSION}-static`;
 const OFFLINE_URL = "/offline.html";
 

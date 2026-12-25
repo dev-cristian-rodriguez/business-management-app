@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, matchAcceptLanguage, type Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { SESSION_COOKIE, SESSION_MS, sessionCookieOptions } from "@/lib/session";
 
 /**
@@ -13,10 +13,10 @@ const PUBLIC_API = ["/api/auth/", "/api/locale", "/api/health"];
 /** Runs as middleware (no next-intl here): tiny inline copy of `errors.auth.signInRequired`. */
 const SIGN_IN_REQUIRED: Record<Locale, string> = { en: "Sign in to continue", es: "Inicia sesión para continuar", pt: "Entre para continuar" };
 
-/** bm_locale cookie, then Accept-Language, then English. */
+/** bm_locale cookie, then the default language (same order as resolveLocale before sign-in). */
 function requestLocale(req: NextRequest): Locale {
   const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
-  return isLocale(cookie) ? cookie : (matchAcceptLanguage(req.headers.get("accept-language")) ?? DEFAULT_LOCALE);
+  return isLocale(cookie) ? cookie : DEFAULT_LOCALE;
 }
 
 export function proxy(req: NextRequest) {

@@ -4,14 +4,15 @@ import { addDays, addMonths, atBusinessTime, dayEnd, dayStart, keyOf, periodRang
 import { formatCOP, formatQty, parseCOP } from "@/lib/format";
 
 describe("money & quantity formatting", () => {
-  it("formats COP with dot thousands (es, pt) and no decimals", () => {
+  it("formats COP with dot thousands (es, pt) and no decimals; Spanish is the default", () => {
+    expect(formatCOP(201000)).toBe("$201.000");
     expect(formatCOP(201000, "es")).toBe("$201.000");
     expect(formatCOP(0, "es")).toBe("$0");
     expect(formatCOP(-25000, "es")).toBe("-$25.000");
     expect(formatCOP(1234567, "pt")).toBe("$1.234.567");
   });
-  it("formats COP with comma thousands in English (the default)", () => {
-    expect(formatCOP(201000)).toBe("$201,000");
+  it("formats COP with comma thousands in English", () => {
+    expect(formatCOP(201000, "en")).toBe("$201,000");
     expect(formatCOP(-25000, "en")).toBe("-$25,000");
   });
   it("parses user-typed COP", () => {
@@ -19,13 +20,14 @@ describe("money & quantity formatting", () => {
     expect(parseCOP("12000")).toBe(12000);
     expect(parseCOP("")).toBeNull();
   });
-  it("formats decimal quantities with comma (es, pt)", () => {
+  it("formats decimal quantities with comma (es, pt); Spanish is the default", () => {
+    expect(formatQty(2.5)).toBe("2,5");
     expect(formatQty(2.5, "es")).toBe("2,5");
     expect(formatQty(3, "es")).toBe("3");
     expect(formatQty(1.25, "pt")).toBe("1,25");
   });
-  it("formats decimal quantities with a point in English (the default)", () => {
-    expect(formatQty(2.5)).toBe("2.5");
+  it("formats decimal quantities with a point in English", () => {
+    expect(formatQty(2.5, "en")).toBe("2.5");
     expect(formatQty(1234.5, "en")).toBe("1,234.5");
   });
 });

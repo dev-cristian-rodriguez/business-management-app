@@ -5,8 +5,8 @@ const MSG = {
   pt: { expired: "Sua sessão expirou", offline: "Não foi possível conectar ao servidor" },
 };
 const msg = (k: keyof (typeof MSG)["en"]) => {
-  const lang = (typeof document === "undefined" ? "en" : document.documentElement.lang.slice(0, 2)) as keyof typeof MSG;
-  return (MSG[lang] ?? MSG.en)[k];
+  const lang = (typeof document === "undefined" ? "es" : document.documentElement.lang.slice(0, 2)) as keyof typeof MSG;
+  return (MSG[lang] ?? MSG.es)[k];
 };
 
 /** fetch wrapper for client components → `{ data }` or `{ error }` (already translated). */
